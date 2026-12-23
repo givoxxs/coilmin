@@ -1,0 +1,48 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+  padding: var(--s4) var(--s5);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s3);
+}
+
+.head h3 {
+  font-size: var(--t-head);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s10);
+  margin: 0;
+  font-size: var(--t-table);
+}
+
+.facts dt {
+  color: var(--ink-2);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.panel summary {
+  color: var(--action);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panel details[open] summary {
+  margin-bottom: var(--s2);
+}
+
+.unserved {
+  color: var(--problem);
+}

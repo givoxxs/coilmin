@@ -1,0 +1,24 @@
+.projection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4) var(--s5);
+}
+
+.days {
+  max-width: 260px;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+}
+
+.result strong {
+  font: 600 var(--t-figure) / 1.2 var(--cond);
+}
+
+.result span {
+  color: var(--gap-ink);
+  font-weight: 600;
+}

@@ -1,0 +1,49 @@
+.table {
+  padding: var(--s4) var(--s5);
+}
+
+.table table {
+  width: 100%;
+  margin-top: var(--s2);
+  border-collapse: collapse;
+  font-size: var(--t-table);
+}
+
+.table th,
+.table td {
+  padding: 3px 0 3px var(--s3);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table tbody th {
+  padding-left: 0;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+}
+
+.table thead th {
+  border-bottom: 1px solid var(--control);
+  color: var(--ink-2);
+  font: 600 var(--t-table) var(--cond);
+}
+
+.table tr.sum > * {
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.table tr.sum + tr > *,
+.table tbody + tbody tr:first-child > * {
+  padding-top: var(--s2);
+}
+
+.table tbody + tbody tr:first-child > * {
+  border-top: 1px solid var(--control);
+}
+
+.difference {
+  font-family: var(--cond);
+  font-weight: 600;
+}

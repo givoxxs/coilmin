@@ -1,0 +1,155 @@
+.scroll {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--t-table);
+  table-layout: fixed;
+}
+
+.table th {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  height: 32px;
+  padding: 0;
+  border-bottom: 1px solid var(--control);
+  background: var(--sunken);
+  color: var(--ink-2);
+  font-family: var(--cond);
+  font-weight: 600;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 32px;
+  padding: var(--s1) var(--s2);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.2;
+  text-align: inherit;
+}
+
+button.head {
+  cursor: pointer;
+}
+
+button.head:hover {
+  color: var(--ink);
+}
+
+button.head:focus-visible {
+  outline-offset: -2px;
+}
+
+.unit {
+  font-weight: 500;
+}
+
+.table td {
+  height: var(--row-height);
+  padding: var(--s1) var(--s2);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table.fixed td {
+  padding-block: 0;
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* so that a row scrolled into view is not hidden behind the heading or the totals */
+.table tbody tr {
+  scroll-margin-block: 42px 33px; /* the heading may have two lines */
+}
+
+/* cells that hold an input give it the whole space */
+.table td.control {
+  padding: 0;
+}
+
+.table .right {
+  text-align: right;
+}
+
+.table .right .head {
+  justify-content: flex-end;
+}
+
+.table .center {
+  text-align: center;
+}
+
+.table .center .head {
+  justify-content: center;
+}
+
+.active {
+  cursor: pointer;
+}
+
+.active:hover td {
+  background: var(--hover);
+}
+
+.table tr:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+
+.table tr[aria-selected='true'] td {
+  background: var(--selected);
+}
+
+.problem td:first-child {
+  box-shadow: inset 3px 0 0 var(--problem);
+}
+
+.warning td:first-child {
+  box-shadow: inset 3px 0 0 var(--gap);
+}
+
+.quiet td {
+  color: var(--ink-2);
+}
+
+.table td.gap {
+  padding: 0;
+  border: 0;
+}
+
+.table tfoot td {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  height: 32px;
+  border-top: 1px solid var(--control);
+  border-bottom: 0;
+  background: var(--sunken);
+  font-weight: 600;
+}
+
+.empty {
+  padding: var(--s5) var(--s3);
+  color: var(--ink-2);
+}

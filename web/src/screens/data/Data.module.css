@@ -1,0 +1,220 @@
+.view {
+  padding-top: var(--s3);
+}
+
+.intro {
+  margin-bottom: var(--s3);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  margin-bottom: var(--s2);
+}
+
+.space {
+  flex: 1;
+}
+
+.search {
+  width: 220px;
+}
+
+.undo {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.undo span {
+  overflow: hidden;
+  max-width: 260px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.below {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  margin-top: var(--s2);
+}
+
+.below p {
+  max-width: none;
+}
+
+/* --- cells --- */
+
+.cell {
+  display: block;
+}
+
+.missing {
+  background: var(--gap-soft);
+}
+
+.missing::placeholder {
+  color: var(--gap-ink);
+}
+
+/* what the rules say while the cell is empty; must not look like a value somebody has entered */
+.standard::placeholder {
+  font-style: italic;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.state {
+  display: flex;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.state svg {
+  margin-top: 2px;
+}
+
+/* two lines at most; the whole text is in the title and, for problems, in the summary above */
+.state span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.3;
+}
+
+.problem {
+  color: var(--problem);
+}
+
+.warning {
+  color: var(--gap-ink);
+}
+
+.quiet {
+  color: var(--ink-2);
+}
+
+.emptySheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+/* a word in a text that does something */
+.link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--action);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--action-strong);
+}
+
+/* --- what is wrong with the data --- */
+
+.issues {
+  padding: var(--s2) var(--s4);
+}
+
+.issues details + details,
+.allGood + details {
+  border-top: 1px solid var(--line);
+}
+
+.issues summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) 0;
+  cursor: pointer;
+}
+
+.issues summary::-webkit-details-marker {
+  display: none;
+}
+
+.issues summary svg {
+  display: block;
+}
+
+.issues summary > svg {
+  margin-left: auto;
+  color: var(--ink-2);
+}
+
+.issues details[open] summary > svg {
+  transform: rotate(180deg);
+}
+
+.allGood {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) 0;
+}
+
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0 0 var(--s3) var(--s6);
+  list-style: none;
+}
+
+.ids {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s2);
+}
+
+/* --- exclusions --- */
+
+.pairForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  align-items: start;
+}
+
+.pairForm > button {
+  margin-top: 23px; /* beside the boxes, below their labels */
+}
+
+.pairField {
+  width: 260px;
+}
+
+.skipped {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 0 var(--s6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skipped li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s1) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.skipped li button {
+  margin-left: auto;
+}

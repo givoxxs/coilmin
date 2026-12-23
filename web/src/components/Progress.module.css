@@ -1,0 +1,47 @@
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.text {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  font-size: var(--t-table);
+}
+
+.track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.bar {
+  height: 100%;
+  background: var(--action);
+  transition: width 300ms linear;
+}
+
+.open {
+  width: 30%;
+  animation: slide 1.6s ease-in-out infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(333%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .open {
+    width: 100%;
+    animation: none;
+    opacity: 0.4;
+  }
+}

@@ -1,0 +1,79 @@
+.bar {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  margin: 0 calc(-1 * var(--gutter)) calc(-1 * var(--s10));
+  padding: var(--s2) var(--gutter);
+  border-top: 2px solid var(--gap);
+  background: var(--surface);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s6);
+  min-height: 44px;
+}
+
+.what {
+  display: flex;
+  flex-direction: column;
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s6);
+  margin: 0;
+}
+
+.figures[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+.figures dt {
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+
+.figures dd {
+  margin: 0;
+  font-family: var(--cond);
+  font-weight: 600;
+}
+
+.worse {
+  color: var(--problem);
+}
+
+.better {
+  color: var(--action-strong);
+}
+
+.bar .broken {
+  color: var(--problem);
+}
+
+.fine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--ink-2);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-left: auto;
+}
+
+.problems {
+  max-height: 180px;
+  margin: 0 0 var(--s2);
+  padding-left: var(--s5);
+  overflow: auto;
+  color: var(--problem);
+  font-size: var(--t-table);
+}

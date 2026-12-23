@@ -1,0 +1,87 @@
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.detail p {
+  max-width: none;
+}
+
+.strips {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-table);
+}
+
+.strips th {
+  padding: 0 var(--s2) var(--s1);
+  color: var(--ink-2);
+  font: 600 var(--t-table) var(--cond);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.strips td {
+  padding: var(--s1) var(--s2);
+  border-top: 1px solid var(--line);
+}
+
+.strips td:first-child > :first-child {
+  white-space: nowrap;
+}
+
+.strips .right {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.strips .center {
+  text-align: center;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.stepper input {
+  width: 48px;
+  height: var(--control-h-small);
+  text-align: center;
+}
+
+.bad {
+  color: var(--problem);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+}
+
+.add {
+  width: 260px;
+}
+
+.weight,
+.used {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+
+.used {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.used input {
+  width: 92px;
+}

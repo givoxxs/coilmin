@@ -1,0 +1,54 @@
+.frame {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.frame svg {
+  display: block;
+  touch-action: pan-y;
+}
+
+.grid,
+.base,
+.cross {
+  stroke: var(--line);
+  shape-rendering: crispEdges;
+}
+
+.base {
+  stroke: var(--control);
+}
+
+.cross {
+  stroke: var(--ink-2);
+}
+
+.xTick,
+.yTick,
+.title {
+  fill: var(--ink-2);
+  font: 500 11px var(--cond);
+}
+
+.xTick {
+  text-anchor: middle;
+}
+
+.yTick,
+.title {
+  text-anchor: end;
+}
+
+.readout {
+  position: absolute;
+  z-index: 3;
+  top: 6px;
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--control);
+  border-radius: var(--r);
+  background: var(--surface);
+  font-size: var(--t-small);
+  white-space: nowrap;
+  pointer-events: none;
+}

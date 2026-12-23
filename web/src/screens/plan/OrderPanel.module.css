@@ -1,0 +1,74 @@
+.panel {
+  position: sticky;
+  top: var(--s2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+  /* leaves room for the bar with unsaved changes */
+  height: calc(100vh - 88px);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.panel .search {
+  width: 180px;
+  height: var(--control-h-small);
+}
+
+.chosen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s2) var(--s3);
+  font-size: var(--t-table);
+}
+
+.chosen :global(.row) {
+  max-height: 92px;
+  overflow: auto;
+}
+
+.table {
+  flex: 1;
+  min-height: 0;
+}
+
+.bad {
+  color: var(--problem);
+  font-weight: 600;
+}
+
+.short {
+  color: var(--gap-ink);
+  font-weight: 600;
+}
+
+.left {
+  max-height: 30%;
+  overflow: auto;
+  font-size: var(--t-table);
+}
+
+.left summary {
+  color: var(--problem);
+  cursor: pointer;
+}
+
+.left ul {
+  margin: var(--s1) 0 0;
+  padding-left: var(--s5);
+}
+
+@media (max-width: 1100px) {
+  .panel {
+    position: static;
+    height: 420px;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "coilmin-check",
+  "private": true,
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "type": "module",
+  "engines": { "node": ">=20" }
+}

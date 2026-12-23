@@ -1,0 +1,28 @@
+.gauge {
+  width: 100%;
+}
+
+.gauge svg {
+  display: block;
+  overflow: visible;
+}
+
+.name {
+  fill: var(--ink-2);
+  font: 400 12px var(--sans);
+}
+
+.value {
+  fill: var(--ink);
+  font: 600 16px var(--cond);
+}
+
+.gapText {
+  fill: var(--gap-ink);
+}
+
+.tick {
+  fill: var(--ink-2);
+  font: 500 11px var(--cond);
+  text-anchor: middle;
+}

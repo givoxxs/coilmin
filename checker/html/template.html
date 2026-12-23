@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<!-- Copyright (c) 2026 Phan Văn Toàn. All rights reserved. You may open, copy, store and pass on this page unchanged. -->
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>{{TITLE}}</title>
+<style>
+:root {
+  --ink: #16212b;
+  --soft: #55626e;
+  --rule: #c6ced4;
+  --accent: #0b6e6e;
+  --problem: #b3261e;
+}
+* { box-sizing: border-box; }
+html { background: #fff; color: var(--ink); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main { max-width: 980px; margin: 0 auto; padding: 28px 24px 64px; }
+h1, h2, h3, p, ul, ol, dl, dd, table { margin: 0; padding: 0; }
+h1 { font-size: 26px; line-height: 1.25; font-weight: 650; overflow-wrap: anywhere; }
+h2 { font-size: 17px; line-height: 1.3; font-weight: 650; border-top: 2px solid var(--ink); padding-top: 8px; margin: 40px 0 12px; }
+h3 { font-size: 15px; font-weight: 650; }
+p + p, p + ul, ul + p, ol + p, p + ol { margin-top: 10px; }
+ul, ol { padding-left: 20px; }
+li + li { margin-top: 6px; }
+.text { max-width: 72ch; }
+.soft { color: var(--soft); }
+.id { unicode-bidi: isolate; overflow-wrap: anywhere; }
+.nowrap { white-space: nowrap; }
+
+.masthead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 18px; }
+.masthead > span { font-weight: 650; }
+button {
+  font: inherit; color: var(--accent); background: none; border: 1px solid var(--rule); border-radius: 2px; padding: 5px 12px; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.languages button { border: 0; padding: 5px 8px; }
+.languages button[aria-pressed="true"] { color: var(--ink); font-weight: 650; text-decoration: underline; text-underline-offset: 5px; }
+
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); border: 1px solid var(--rule); margin-top: 16px; }
+.fields div { padding: 7px 12px 9px; box-shadow: 1px 1px 0 var(--rule); }
+.fields dt { font-size: 12px; color: var(--soft); }
+.fields dd { overflow-wrap: anywhere; }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--rule); }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { font-size: 12.5px; font-weight: 500; color: var(--soft); vertical-align: bottom; }
+.number { text-align: right; }
+td.number { white-space: nowrap; }
+
+.status { font-size: 19px; line-height: 1.35; font-weight: 650; color: var(--accent); }
+.status + p { margin-top: 4px; }
+.verdict table { margin-top: 18px; }
+.verdict tbody th { font-weight: 650; font-size: 16px; width: 34%; }
+.verdict tbody th span { display: block; font-weight: 400; font-size: 13px; color: var(--soft); }
+.verdict td { font-size: 19px; }
+.verdict td span { display: block; font-size: 13px; color: var(--soft); white-space: normal; }
+.verdict table + p { margin-top: 12px; }
+.verdict .conditions { margin-top: 18px; }
+.unfinished { color: var(--ink); }
+progress { display: block; width: 100%; max-width: 420px; height: 10px; margin-top: 12px; accent-color: var(--accent); }
+.scale { display: block; width: 100%; height: 10px; margin-top: 8px; }
+
+.bad { background: var(--problem); color: #fff; padding: 20px 22px 22px; border: 3px solid var(--problem); }
+.bad .status { color: #fff; font-size: 26px; }
+.bad ul { list-style: none; padding: 0; margin-top: 16px; }
+.bad li { border-top: 1px solid rgb(255 255 255 / 45%); padding-top: 10px; }
+.bad li + li { margin-top: 12px; }
+.bad li ul { margin-top: 4px; font-size: 13.5px; }
+.bad li li { border: 0; padding: 0; margin-top: 3px; overflow-wrap: anywhere; }
+.wrong td, .wrong td span, .wrong th { color: var(--problem); font-weight: 650; }
+
+.rules { display: grid; grid-template-columns: minmax(150px, 230px) 1fr; }
+.rules dt, .rules dd { padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.rules dt { color: var(--soft); padding-right: 20px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 12px 0 6px; font-size: 13.5px; }
+.legend svg { width: 26px; height: 14px; vertical-align: -2px; margin-right: 7px; }
+.run { padding: 14px 0 12px; border-bottom: 1px solid var(--rule); break-inside: avoid; }
+.run-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; }
+.bar { display: block; width: 100%; height: 44px; margin: 8px 0 6px; overflow: visible; }
+.bar text { font-size: 12px; fill: var(--ink); text-anchor: middle; }
+.bar text.small { font-size: 10.5px; }
+.parts { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 13.5px; }
+
+.outline { fill: #fff; stroke: var(--ink); stroke-width: 1; }
+.strip { stroke: var(--ink); stroke-width: 0.8; }
+.tint-0 { fill: #cfe3e3; }
+.tint-1 { fill: #eaf3f3; }
+.tint-2 { fill: #a9cdcd; }
+.trim { fill: url(#hatch); stroke: var(--ink); stroke-width: 0.8; }
+.remnant { fill: #fff; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.proven { fill: var(--accent); }
+.open { fill: url(#hatch); stroke: var(--soft); stroke-width: 0.8; }
+
+.alert { color: var(--problem); font-weight: 650; }
+pre {
+  font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 1px solid var(--rule); padding: 9px 12px; margin: 10px 0; overflow-x: auto;
+}
+.defs { position: absolute; width: 0; height: 0; }
+
+@media (max-width: 640px) {
+  main { padding: 18px 16px 48px; }
+  .rules { grid-template-columns: 1fr; }
+  .rules dt { border: 0; padding-bottom: 0; }
+  .rules dd { padding-top: 0; }
+  .verdict thead { display: none; }
+  .verdict tr { display: block; border-bottom: 1px solid var(--rule); padding: 8px 0; }
+  .verdict tbody th, .verdict td, .verdict td.number { display: block; width: auto; border: 0; padding: 3px 0; text-align: left; }
+  .verdict td::before { content: attr(data-label); display: block; font-size: 12.5px; color: var(--soft); }
+}
+@media print {
+  @page { margin: 14mm 13mm; }
+  body { font-size: 9.5pt; }
+  main { max-width: none; padding: 0; }
+  button, .screen-only { display: none; }
+  h1 { font-size: 17pt; }
+  h2 { font-size: 12pt; margin-top: 20pt; break-after: avoid; }
+  .bad { color: var(--problem); background: none; }
+  .bad .status { color: var(--problem); }
+  .bad li { border-color: var(--problem); }
+  .scroll { overflow: visible; }
+  thead { display: table-header-group; }
+  tr, li, .rules div { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+  <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="5" height="5" fill="#fff"/><rect width="1.1" height="5" fill="#16212b"/>
+  </pattern>
+</defs></svg>
+<main id="page">
+<h1>{{TITLE}}</h1>
+<p>Nothing has been checked yet. This page checks itself with JavaScript. If this text stays, JavaScript is switched off or blocked here:
+save the page and open the file from your computer, in a browser with JavaScript switched on.</p>
+<p lang="vi">Chưa kiểm tra gì cả. Trang này tự kiểm tra bằng JavaScript. Nếu dòng chữ này không biến mất thì JavaScript đang bị tắt hoặc bị chặn ở đây:
+hãy lưu trang về máy rồi mở tệp đó bằng trình duyệt có bật JavaScript.</p>
+</main>
+<script type="application/json" id="certificate">{{CERTIFICATE}}</script>
+<script type="application/json" id="words">
+{
+"en": {
+  "document": "Slitting plan certificate",
+  "untitled": "Untitled plan",
+  "made": "Made on",
+  "currency": "Currency",
+  "coils": "Master coils in stock list",
+  "orders": "Orders",
+  "runs": "Runs in the plan",
+  "language": "Language",
+
+  "verdict": "Verdict",
+  "checking": "Checking the plan on this computer …",
+  "checking_note": "Nothing is sent anywhere. A large plan can take a few minutes.",
+  "progress": "Share of the check that is done",
+  "ok": "The plan can be run as written, and both floors are proven.",
+  "checked": "Checked on this computer just now ({time}) with exact whole-number arithmetic. Nothing was sent or loaded over the network.",
+  "this_plan": "This plan",
+  "no_plan_below": "No plan under these rules can go below",
+  "left": "So at most this is left to find",
+  "left_nothing": "Nothing",
+  "left_nothing_note": "no plan can beat this one",
+  "left_share": "{share} of the cost of this plan",
+  "metal": "Metal loss",
+  "metal_note": "Trim sold as scrap, value lost on remnants and rewound rests, orders delivered short",
+  "total": "Total cost",
+  "total_note": "Metal loss plus handling the coils, their scrapped heads and tails, and setting up the knives",
+  "scale_proven": "proven to be unavoidable",
+  "scale_open": "might be saved by a better plan, if there is one",
+  "conditions": "Decisions made by hand that the floors take as given:",
+  "condition_locked": "Locked coils: {count} of {all}. The floors only cover plans that contain exactly their runs.",
+  "condition_forbidden": "Forbidden combinations of a coil and an order: {count}. The floors only cover plans without them.",
+  "condition_coils": "Coils left out: {count}. The floors do not cover plans that use them.",
+  "condition_orders": "Orders left out: {count}. They are in none of these numbers.",
+
+  "unfinished": "Not finished: this file is too large to check completely in the browser.",
+  "unfinished_note": "Nothing wrong was found so far ({time}): the plan can be run as written and costs what the file claims. Not every floor could be recomputed here, so do not rely on the ones marked below yet. The Python checker allows itself more work; the last section of this page says how to use it.",
+  "stopped": "Not finished: the check stopped before it had a result.",
+  "stopped_note": "Probably this browser ran out of memory ({time}). That says nothing about the plan, good or bad. Try the Python checker; the last section of this page says how to use it.",
+
+  "bad": "NOT VALID",
+  "bad_note": "Do not rely on this certificate. It was checked on this computer just now ({time}) and this is what is wrong:",
+  "bad_unreadable": "The data inside this page cannot be read.",
+  "claimed": "The file claims",
+  "recomputed": "Recomputed here",
+  "not_recomputed": "not recomputed here",
+  "exact": "exactly {units} units",
+  "metal_cost": "Metal loss of this plan",
+  "metal_floor": "Metal loss, no plan below",
+  "total_cost": "Total cost of this plan",
+  "total_floor": "Total cost, no plan below",
+  "DATA": "The data is damaged or incomplete, so nothing else was checked.",
+  "R1": "A run is not described properly.",
+  "R2": "A strip is cut from a coil that this order does not allow.",
+  "R3": "The strips leave too little metal for the two scrap edges.",
+  "R4": "More strips side by side than the line can wind.",
+  "R5": "A side remnant is not allowed, too narrow or too light.",
+  "R6": "A coil is run too often, or gives more metal than it has.",
+  "R7": "A coil may not be left over like this.",
+  "R8": "An order gets more than its upper limit.",
+  "R9": "A finished strip coil is too heavy or too light.",
+  "COST": "The claimed cost is wrong.",
+  "FLOOR": "The claimed floor is not proven.",
+
+  "limits": "What this certificate does not prove",
+  "limits_data": "That the input is true. If a coil is lighter than its label or a price is out of date, the result is wrong in the same way.",
+  "limits_rules": "That rules nobody typed in are respected: a customer who wants one heat number only, a coil at the back of the store, a delivery date.",
+  "limits_exists": "That a better plan exists. The last column above is an upper limit for what could still be saved, not a promise.",
+
+  "rules": "Rules the plan had to follow",
+  "rule_material": "Setups",
+  "rule_material_text": "Coils of different material or thickness never share a knife setup. A setup costs {cost}.",
+  "rule_edges": "Scrap edges",
+  "rule_edges_text": "At least {min} on each side of the coil. A coil that already has the ordered width may stay uncut.",
+  "rule_scrap_wide": "A scrap edge wider than {max} cannot be wound as scrap; the surplus is wound as an extra strip.",
+  "rule_strips": "Strips side by side",
+  "rule_strips_text": "At most {max}, counting a side remnant and a wound scrap strip.",
+  "rule_remnant": "Side remnants",
+  "rule_remnant_text": "May go back to stock when they are at least {width} wide.",
+  "rule_remnant_weight": "May go back to stock when they are at least {width} wide and weigh at least {weight}.",
+  "rule_remnant_none": "Not allowed: whatever is left beside the strips is scrap.",
+  "rule_runs": "Runs per coil",
+  "rule_runs_text": "At most {max}.",
+  "rule_partial": "Partly used coils",
+  "rule_partial_text": "Allowed for {count} of {all} coils: a run uses at least {run}, and at least {rest} goes back to stock.",
+  "rule_partial_none": "Not allowed: a coil that is started is used up.",
+  "rule_orders": "Order weights",
+  "rule_orders_text": "No order gets more than its upper limit. An order below its lower limit costs a penalty, which counts as metal loss.",
+  "rule_strip_weight": "Weight of one strip coil",
+  "rule_strip_weight_text": "{count} of {all} orders set limits for the weight of a finished strip coil.",
+  "rule_locked": "Locked coils",
+  "rule_locked_text": "{count} of {all}. The runs on these coils were fixed by hand. The floor only speaks about plans with exactly these runs: {ids}",
+  "rule_forbidden": "Forbidden combinations",
+  "rule_forbidden_text": "{count} combinations of a coil and an order were forbidden by hand. The floor only speaks about plans without them. The number comes from the planner; the check cannot confirm it.",
+  "rule_money": "Values used",
+  "rule_money_text": "Metal {metal}, scrap {scrap}, side remnants {remnant}. Every run costs {handling} for handling the coil and for the head and tail that are cut off.",
+  "from_to": "{from} to {to} (depending on the coil)",
+
+  "plan": "The plan, run by run",
+  "plan_note": "All bars have the same scale; the widest coil fills the page. The order of the strips across the coil is up to the operator.",
+  "plan_sum": "{weight} of metal are used: {orders} go to orders, {remnants} go back to stock as side remnants, {scrap} become scrap.",
+  "plan_empty": "The plan contains no runs.",
+  "strip": "Strip for an order",
+  "trim": "Trim",
+  "trim_strip": "Scrap strip",
+  "remnant": "Side remnant",
+  "run": "Run {number}, coil {coil}",
+  "coil_width": "{width} wide",
+  "uses_all": "uses the whole coil, {weight}",
+  "uses_part": "uses {weight} of {all}, {rest} goes back to stock",
+  "uses_several": "uses {weight} of {all}",
+  "cut_across": "cut across into {count} equal lengths",
+  "uncut": "not cut",
+
+  "order_table": "Orders",
+  "order": "Order",
+  "width": "Width",
+  "ordered": "Ordered",
+  "accepted": "Accepted",
+  "delivered": "Delivered",
+  "remark": "Remark",
+  "short": "{weight} short",
+  "nothing_delivered": "nothing delivered",
+  "too_much": "{weight} too much",
+  "orders_fine": "All orders are within their limits.",
+  "orders_short": "{count} of {all} orders get less than their lower limit.",
+
+  "aside": "Left out by hand",
+  "aside_note": "Somebody took these coils and orders out before the planning. They are in none of the numbers above, and the floor does not speak about plans that use them.",
+  "aside_coil": "Coils",
+  "aside_order": "Orders",
+  "aside_count": "{count}, and {aside} left out by hand",
+  "left_out": "Rows the planner could not use",
+  "left_out_note": "The planner left these rows of the input out. They are in none of the numbers above, and the check cannot tell whether the reasons are right.",
+  "scope_coil": "Coil",
+  "scope_order": "Order",
+  "scope_other": "Row",
+  "reason": "Reason",
+  "issue_coil_too_thick": "Thicker than any thickness band of the line.",
+  "issue_coil_too_wide": "Wider than the line takes.",
+  "issue_coil_all_edge": "Nothing is left between the two edge trims.",
+  "issue_coil_all_head": "The head and tail loss uses up the whole coil.",
+  "issue_coil_no_order": "No open order matches this coil.",
+  "issue_order_no_grade": "No coil of this grade in stock.",
+  "issue_order_no_gauge": "No coil of this thickness in stock.",
+  "issue_order_no_finish": "No matching coil has this finish.",
+  "issue_order_too_narrow": "Narrower than the line can cut at this thickness.",
+  "issue_order_too_wide": "Wider than what any matching coil gives between its edges.",
+  "issue_order_strip_too_heavy": "No matching coil gives strip coils as heavy as the order wants.",
+  "issue_order_all_forbidden": "Every matching coil is forbidden for this order.",
+  "issue_order_coils_aside": "Every coil that matches this order was left out by hand.",
+
+  "floor": "How the floor works",
+  "floor_1": "Nobody can try all plans; there are far too many. The floor uses a trick with price tags instead.",
+  "floor_2": "Give every order a price tag: so much money per kilogram. Whenever a coil delivers metal to an order, the order pays the coil that price. In a complete plan nothing changes, because what one side pays the other side receives.",
+  "floor_3": "Now let everybody choose alone. Each order takes the weight that is cheapest for it. Each coil takes the strip pattern that earns it the most, without caring whether anyone else wants the same order. That puzzle is small enough to be solved exactly, coil by coil.",
+  "floor_4": "A real plan is just one way to choose for everybody at once. Those who may choose freely can only do better or equally well. So the sum of all the free choices is never above the cost of any real plan: it is a floor.",
+  "floor_example": "An example",
+  "floor_example_text": "One coil, 1,000 mm wide, 10,000 kg. Metal costs 1.00 per kg, scrap brings 0.40. One order wants 9,000 kg in strips of 300 mm and costs 9,000 if it gets nothing. Put a price tag of 1.00 per kg on it.",
+  "floor_example_order": "The order pays 9,000 for the metal, or 9,000 for getting nothing. Whatever it chooses, at least 9,000.",
+  "floor_example_coil": "The best the coil can do is three strips: it receives 9,000 and loses 1,000 kg of trim at 0.60, which is 600. That is 8,400 earned.",
+  "floor_example_sum": "9,000 − 8,400 = 600. No plan can lose less than 600. Three strips lose exactly 600, so that plan cannot be beaten.",
+  "floor_5": "The price tags in this file come from the planner, but nobody has to trust them. Bad price tags only make the floor lower; they can never make it wrong.",
+  "floor_6": "Your browser has just worked out all choices for {coils} coils and {orders} orders again, once for metal loss and once for total cost.",
+
+  "again": "Check it again, independently",
+  "again_1": "This page brought its own checker with it. If you do not know where the page comes from, check the data with a program from another source: the Coilmin source code contains two checkers, written separately from the planner and from each other.",
+  "again_2": "Save the data of this page as a file:",
+  "save": "Save plan.json",
+  "again_3": "Then run the Python checker. It needs Python 3.10 or newer and no other packages:",
+  "again_4": "Or the JavaScript checker, with Node 20 or newer:",
+  "again_5": "Both print the numbers above. The exit code is 0 if everything is right, 1 if something is wrong, 2 if the file cannot be read, and 3 if nothing wrong was found but the file is too large to finish. The complete rules are on one page, docs/CERTIFICATE.md, so anybody can write a third checker."
+},
+"vi": {
+  "document": "Chứng nhận kế hoạch xả băng",
+  "untitled": "Kế hoạch chưa đặt tên",
+  "made": "Thời điểm lập",
+  "currency": "Tiền tệ",
+  "coils": "Cuộn mẹ trong danh sách tồn",
+  "orders": "Đơn hàng",
+  "runs": "Lần xả trong kế hoạch",
+  "language": "Ngôn ngữ",
+
+  "verdict": "Kết luận",
+  "checking": "Đang kiểm tra kế hoạch ngay trên máy này …",
+  "checking_note": "Không gửi gì đi đâu cả. Kế hoạch lớn có thể mất vài phút.",
+  "progress": "Phần đã kiểm tra xong",
+  "ok": "Kế hoạch chạy được đúng như ghi, và cả hai mức sàn đều đã được chứng minh.",
+  "checked": "Vừa kiểm tra xong trên máy này ({time}) bằng phép tính số nguyên chính xác. Không gửi hay tải gì qua mạng.",
+  "this_plan": "Kế hoạch này",
+  "no_plan_below": "Theo các quy tắc này, không kế hoạch nào thấp hơn",
+  "left": "Vậy chỉ còn có thể bớt nhiều nhất",
+  "left_nothing": "Không còn gì",
+  "left_nothing_note": "không kế hoạch nào tốt hơn kế hoạch này",
+  "left_share": "{share} chi phí của kế hoạch này",
+  "metal": "Hao hụt kim loại",
+  "metal_note": "Phế biên bán phế liệu, giá trị mất ở phần dư và phần cuộn quấn lại, đơn hàng giao thiếu",
+  "total": "Tổng chi phí",
+  "total_note": "Hao hụt kim loại cộng chi phí lên xuống cuộn, phế đầu và đuôi cuộn, và gá dao",
+  "scale_proven": "đã chứng minh là không tránh được",
+  "scale_open": "có thể bớt được, nếu có kế hoạch tốt hơn",
+  "conditions": "Các quyết định bằng tay mà mức sàn coi là cho trước:",
+  "condition_locked": "Cuộn đã khóa: {count} trong {all}. Mức sàn chỉ nói về những kế hoạch có đúng các lần xả đã khóa.",
+  "condition_forbidden": "Cặp cuộn và đơn hàng bị loại trừ: {count}. Mức sàn chỉ nói về những kế hoạch không dùng các cặp đó.",
+  "condition_coils": "Cuộn đã bỏ ra khỏi kế hoạch: {count}. Mức sàn không nói về những kế hoạch có dùng các cuộn đó.",
+  "condition_orders": "Đơn hàng đã bỏ ra khỏi kế hoạch: {count}. Các đơn này không có trong số nào ở đây.",
+
+  "unfinished": "Chưa kiểm tra xong: tệp này quá lớn để kiểm tra trọn vẹn trong trình duyệt.",
+  "unfinished_note": "Cho đến lúc này ({time}) chưa thấy lỗi nào: kế hoạch chạy được đúng như ghi và tốn đúng chi phí ghi trong tệp. Nhưng ở đây không tính lại được hết các mức sàn, nên chưa thể dựa vào những mức sàn được đánh dấu bên dưới. Bộ kiểm tra Python được phép tính lâu hơn; cách dùng nằm ở mục cuối trang.",
+  "stopped": "Chưa kiểm tra xong: phép kiểm tra dừng giữa chừng, chưa có kết quả.",
+  "stopped_note": "Có lẽ trình duyệt đã hết bộ nhớ ({time}). Điều đó không nói lên kế hoạch đúng hay sai. Hãy thử bộ kiểm tra Python; cách dùng nằm ở mục cuối trang.",
+
+  "bad": "KHÔNG HỢP LỆ",
+  "bad_note": "Đừng dựa vào chứng nhận này. Vừa kiểm tra trên máy này ({time}) và thấy các lỗi sau:",
+  "bad_unreadable": "Không đọc được dữ liệu trong trang này.",
+  "claimed": "Tệp ghi",
+  "recomputed": "Tính lại tại đây",
+  "not_recomputed": "chưa tính lại tại đây",
+  "exact": "chính xác là {units} đơn vị",
+  "metal_cost": "Hao hụt kim loại của kế hoạch này",
+  "metal_floor": "Mức sàn của hao hụt kim loại",
+  "total_cost": "Tổng chi phí của kế hoạch này",
+  "total_floor": "Mức sàn của tổng chi phí",
+  "DATA": "Dữ liệu bị hỏng hoặc thiếu, nên không kiểm tra tiếp phần còn lại.",
+  "R1": "Có lần xả ghi không đúng cách.",
+  "R2": "Có dải được cắt từ cuộn mà đơn hàng không cho phép dùng.",
+  "R3": "Các dải không chừa đủ phế biên ở hai mép.",
+  "R4": "Số dải cạnh nhau nhiều hơn mức máy quấn được.",
+  "R5": "Phần dư không được phép, quá hẹp hoặc quá nhẹ.",
+  "R6": "Có cuộn bị xả quá số lần, hoặc lấy ra nhiều hơn khối lượng của cuộn.",
+  "R7": "Không được để lại phần cuộn chưa xả như vậy.",
+  "R8": "Có đơn hàng được giao vượt mức tối đa.",
+  "R9": "Có cuộn dải thành phẩm quá nặng hoặc quá nhẹ.",
+  "COST": "Chi phí ghi trong tệp bị sai.",
+  "FLOOR": "Mức sàn ghi trong tệp không được chứng minh.",
+
+  "limits": "Chứng nhận này không chứng minh điều gì",
+  "limits_data": "Rằng số liệu nhập vào là đúng. Nếu cuộn nhẹ hơn trên tem hoặc giá đã cũ thì kết quả cũng sai theo.",
+  "limits_rules": "Rằng các quy tắc chưa ai nhập vào vẫn được tuân thủ: khách chỉ nhận một số mẻ nấu, cuộn nằm trong cùng của kho, ngày giao hàng.",
+  "limits_exists": "Rằng có kế hoạch tốt hơn. Cột cuối ở trên là mức tối đa còn có thể bớt, không phải lời hứa.",
+
+  "rules": "Các quy tắc kế hoạch phải theo",
+  "rule_material": "Gá dao",
+  "rule_material_text": "Cuộn khác vật liệu hoặc khác độ dày không bao giờ dùng chung một lần gá dao. Mỗi lần gá dao tốn {cost}.",
+  "rule_edges": "Phế biên",
+  "rule_edges_text": "Mỗi mép cuộn chừa ít nhất {min}. Cuộn đã đúng khổ đơn hàng thì có thể để nguyên, không cắt.",
+  "rule_scrap_wide": "Phế biên rộng hơn {max} thì máy không cuốn phế được; phần thừa phải quấn thành một dải riêng.",
+  "rule_strips": "Số dải cạnh nhau",
+  "rule_strips_text": "Nhiều nhất {max}, tính cả phần dư và dải phế phải quấn.",
+  "rule_remnant": "Phần dư",
+  "rule_remnant_text": "Được nhập lại kho khi rộng ít nhất {width}.",
+  "rule_remnant_weight": "Được nhập lại kho khi rộng ít nhất {width} và nặng ít nhất {weight}.",
+  "rule_remnant_none": "Không cho phép: phần thừa bên cạnh các dải đều là phế.",
+  "rule_runs": "Số lần xả mỗi cuộn",
+  "rule_runs_text": "Nhiều nhất {max}.",
+  "rule_partial": "Xả một phần cuộn",
+  "rule_partial_text": "Cho phép với {count} trong {all} cuộn: mỗi lần xả dùng ít nhất {run}, và phần quấn lại nhập kho ít nhất {rest}.",
+  "rule_partial_none": "Không cho phép: cuộn đã lên máy thì xả hết.",
+  "rule_orders": "Khối lượng đơn hàng",
+  "rule_orders_text": "Không đơn hàng nào được giao quá mức tối đa. Đơn giao dưới mức tối thiểu bị tính tiền phạt, gộp vào hao hụt kim loại.",
+  "rule_strip_weight": "Khối lượng một cuộn dải",
+  "rule_strip_weight_text": "{count} trong {all} đơn hàng có giới hạn khối lượng cho mỗi cuộn dải thành phẩm.",
+  "rule_locked": "Cuộn đã khóa",
+  "rule_locked_text": "{count} trong {all} cuộn. Lần xả trên các cuộn này do người lập kế hoạch cố định. Mức sàn chỉ nói về những kế hoạch có đúng các lần xả đó: {ids}",
+  "rule_forbidden": "Cặp bị loại trừ",
+  "rule_forbidden_text": "{count} cặp cuộn và đơn hàng đã bị loại trừ bằng tay. Mức sàn chỉ nói về những kế hoạch không dùng các cặp đó. Con số này do phần mềm lập kế hoạch ghi; phép kiểm tra không xác nhận được.",
+  "rule_money": "Đơn giá đã dùng",
+  "rule_money_text": "Kim loại {metal}, phế liệu {scrap}, phần dư {remnant}. Mỗi lần xả tốn {handling} cho việc lên xuống cuộn và phần đầu, đuôi cuộn bị cắt bỏ.",
+  "from_to": "{from} đến {to} (tùy cuộn)",
+
+  "plan": "Kế hoạch, từng lần xả",
+  "plan_note": "Mọi thanh vẽ cùng một tỷ lệ; cuộn rộng nhất chiếm hết bề ngang. Thứ tự các dải trên khổ cuộn do người đứng máy quyết định.",
+  "plan_sum": "Dùng {weight} kim loại: {orders} vào đơn hàng, {remnants} nhập lại kho dưới dạng phần dư, {scrap} thành phế.",
+  "plan_empty": "Kế hoạch không có lần xả nào.",
+  "strip": "Dải cho đơn hàng",
+  "trim": "Phế biên",
+  "trim_strip": "Dải phế",
+  "remnant": "Phần dư",
+  "run": "Lần xả {number}, cuộn {coil}",
+  "coil_width": "khổ {width}",
+  "uses_all": "xả hết cuộn, {weight}",
+  "uses_part": "dùng {weight} trong {all}, quấn lại nhập kho {rest}",
+  "uses_several": "dùng {weight} trong {all}",
+  "cut_across": "cắt ngang thành {count} đoạn bằng nhau",
+  "uncut": "không cắt",
+
+  "order_table": "Đơn hàng",
+  "order": "Đơn hàng",
+  "width": "Khổ",
+  "ordered": "Đặt",
+  "accepted": "Chấp nhận",
+  "delivered": "Giao",
+  "remark": "Ghi chú",
+  "short": "thiếu {weight}",
+  "nothing_delivered": "không giao",
+  "too_much": "thừa {weight}",
+  "orders_fine": "Mọi đơn hàng đều trong giới hạn.",
+  "orders_short": "{count} trong {all} đơn hàng được giao dưới mức tối thiểu.",
+
+  "aside": "Đã bỏ ra khỏi kế hoạch bằng tay",
+  "aside_note": "Có người đã bỏ các cuộn và đơn hàng này ra trước khi lập kế hoạch. Chúng không có trong số nào ở trên, và mức sàn không nói về những kế hoạch có dùng chúng.",
+  "aside_coil": "Cuộn",
+  "aside_order": "Đơn hàng",
+  "aside_count": "{count}, và {aside} đã bỏ ra bằng tay",
+  "left_out": "Các dòng phần mềm không dùng được",
+  "left_out_note": "Phần mềm lập kế hoạch đã bỏ các dòng nhập này ra. Chúng không có trong số nào ở trên, và phép kiểm tra không biết được lý do có đúng hay không.",
+  "scope_coil": "Cuộn",
+  "scope_order": "Đơn hàng",
+  "scope_other": "Dòng",
+  "reason": "Lý do",
+  "issue_coil_too_thick": "Dày hơn mọi khoảng độ dày của dây chuyền.",
+  "issue_coil_too_wide": "Rộng hơn khổ tối đa của dây chuyền.",
+  "issue_coil_all_edge": "Không còn gì giữa hai phế biên.",
+  "issue_coil_all_head": "Hao hụt đầu và đuôi chiếm hết cả cuộn.",
+  "issue_coil_no_order": "Không có đơn hàng nào hợp với cuộn này.",
+  "issue_order_no_grade": "Trong kho không có cuộn nào đúng mác này.",
+  "issue_order_no_gauge": "Trong kho không có cuộn nào đúng độ dày này.",
+  "issue_order_no_finish": "Không có cuộn phù hợp nào có bề mặt này.",
+  "issue_order_too_narrow": "Hẹp hơn mức dây chuyền cắt được ở độ dày này.",
+  "issue_order_too_wide": "Rộng hơn phần dùng được giữa hai mép của mọi cuộn phù hợp.",
+  "issue_order_strip_too_heavy": "Không cuộn phù hợp nào cho ra cuộn dải nặng như đơn hàng yêu cầu.",
+  "issue_order_all_forbidden": "Mọi cuộn phù hợp đều bị loại trừ cho đơn hàng này.",
+  "issue_order_coils_aside": "Mọi cuộn phù hợp với đơn hàng này đều đã được bỏ ra khỏi kế hoạch bằng tay.",
+
+  "floor": "Mức sàn được tính ra sao",
+  "floor_1": "Không ai thử hết được mọi kế hoạch vì có quá nhiều. Thay vào đó, mức sàn dùng một mẹo với bảng giá.",
+  "floor_2": "Gắn cho mỗi đơn hàng một giá: bao nhiêu tiền một kilôgam. Mỗi khi một cuộn giao kim loại cho đơn hàng, đơn hàng trả cho cuộn đúng giá đó. Với một kế hoạch trọn vẹn thì không có gì thay đổi, vì bên này trả bao nhiêu bên kia nhận bấy nhiêu.",
+  "floor_3": "Bây giờ cho mỗi bên tự chọn một mình. Mỗi đơn hàng lấy khối lượng rẻ nhất cho nó. Mỗi cuộn chọn cách chia dải có lợi nhất cho nó, không cần biết cuộn khác có nhắm cùng đơn hàng hay không. Bài toán đó đủ nhỏ để giải chính xác cho từng cuộn.",
+  "floor_4": "Một kế hoạch thật chỉ là một cách chọn chung cho tất cả. Ai được chọn tự do thì chỉ có thể tốt hơn hoặc bằng. Vì vậy tổng của mọi lựa chọn tự do không bao giờ cao hơn chi phí của bất kỳ kế hoạch thật nào: đó là mức sàn.",
+  "floor_example": "Ví dụ",
+  "floor_example_text": "Một cuộn khổ 1.000 mm, nặng 10.000 kg. Kim loại giá 1,00 một kg, phế bán được 0,40. Một đơn hàng cần 9.000 kg dải 300 mm, và nếu không giao gì thì mất 9.000. Gắn cho đơn hàng giá 1,00 một kg.",
+  "floor_example_order": "Đơn hàng trả 9.000 tiền kim loại, hoặc chịu 9.000 vì không được giao. Chọn cách nào cũng ít nhất 9.000.",
+  "floor_example_coil": "Cách tốt nhất của cuộn là ba dải: nhận 9.000 và mất 1.000 kg phế biên, mỗi kg 0,60, tức là 600. Vậy cuộn lãi 8.400.",
+  "floor_example_sum": "9.000 − 8.400 = 600. Không kế hoạch nào hao hụt dưới 600. Ba dải hao hụt đúng 600, nên không có kế hoạch nào tốt hơn.",
+  "floor_5": "Bảng giá trong tệp này do phần mềm lập kế hoạch đưa ra, nhưng không ai phải tin nó. Giá đặt dở chỉ làm mức sàn thấp đi, không bao giờ làm nó sai.",
+  "floor_6": "Trình duyệt của bạn vừa tính lại mọi lựa chọn cho {coils} cuộn và {orders} đơn hàng, một lần cho hao hụt kim loại và một lần cho tổng chi phí.",
+
+  "again": "Tự kiểm tra lại bằng chương trình khác",
+  "again_1": "Trang này mang theo bộ kiểm tra của chính nó. Nếu không rõ trang từ đâu đến, hãy kiểm tra dữ liệu bằng chương trình lấy từ nguồn khác: mã nguồn Coilmin có hai bộ kiểm tra, viết tách biệt với phần mềm lập kế hoạch và tách biệt với nhau.",
+  "again_2": "Lưu dữ liệu của trang này thành tệp:",
+  "save": "Lưu plan.json",
+  "again_3": "Sau đó chạy bộ kiểm tra Python. Cần Python 3.10 trở lên, không cần cài thêm gói nào:",
+  "again_4": "Hoặc bộ kiểm tra JavaScript, chạy bằng Node 20 trở lên:",
+  "again_5": "Cả hai in ra các con số ở trên. Mã thoát là 0 nếu mọi thứ đúng, 1 nếu có lỗi, 2 nếu không đọc được tệp, và 3 nếu chưa thấy lỗi nào nhưng tệp quá lớn nên không kiểm tra hết. Toàn bộ quy tắc nằm gọn trong một trang, docs/CERTIFICATE.md, nên ai cũng có thể tự viết bộ kiểm tra thứ ba."
+}
+}
+</script>
+<script type="module" id="checker">{{CHECKER}}
+globalThis.coilminCheck = checkText;
+</script>
+<script type="module" id="viewer">
+const source = (id) => document.getElementById(id).textContent;
+const words = JSON.parse(source("words"));
+const page = document.getElementById("page");
+const SVG = "http://www.w3.org/2000/svg";
+
+let language = document.documentElement.lang === "vi" ? "vi" : "en";
+/** What the worker does with the text of the certificate, after the checker itself. */
+const TASK = `
+self.onmessage = ({ data }) => {
+  let shown = 0;
+  const steps = coilminCheck(data);
+  let step = { value: 0 };
+  for (; !step.done; step = steps.next()) {
+    if (Date.now() - shown < 200) continue;
+    shown = Date.now();
+    self.postMessage({ share: step.value });
+  }
+  self.postMessage({ result: step.value });
+};`;
+
+// A checker that fails has not found anything wrong, so this counts as a check that could not be finished.
+const failed = { valid: false, problems: [{ code: "LIMIT", where: "", message: "" }], total: null };
+
+let certificate = null; // stays null if the data in the page is not JSON
+let result = null; // what the checker says; null while it is working
+let checkedAt = null;
+let progress = 0; // how much of the check is done, from 0 to 1
+
+try {
+  certificate = JSON.parse(source("certificate"));
+} catch {
+  result = { valid: false, problems: null, total: null };
+  checkedAt = new Date();
+}
+draw();
+if (!result) {
+  checkInWorker().catch(() => checkHere()).catch(() => failed).then((outcome) => {
+    result = outcome;
+    checkedAt = new Date();
+    draw();
+  });
+}
+addEventListener("resize", fitLabels);
+addEventListener("beforeprint", fitLabels);
+
+/**
+ * Checks in a worker, so that the page stays alive with a huge file. It has to be a classic worker: a module worker does not start on
+ * a page without an origin of its own, such as a file on disk or the view inside Coilmin. Rejects if there are no workers here.
+ */
+function checkInWorker() {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(new Blob([source("checker"), TASK], { type: "text/javascript" }));
+    const worker = new Worker(url);
+    let started = false;
+    worker.onmessage = ({ data }) => {
+      started = true;
+      if (!data.result) return showShare(data.share);
+      worker.terminate();
+      resolve(data.result);
+    };
+    worker.onerror = () => {
+      worker.terminate();
+      // A worker that started and then failed would fail here too, and take the page with it.
+      if (started) resolve(failed);
+      else reject(new Error("no worker"));
+    };
+    worker.postMessage(source("certificate"));
+  });
+}
+
+/** Checks on the page itself, in short turns, so that it can be read and scrolled meanwhile. */
+async function checkHere() {
+  const steps = globalThis.coilminCheck(source("certificate"));
+  for (;;) {
+    const asked = Date.now();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    // A page in the background gets a turn only once per second, so a turn may take as long as the wait for it.
+    const until = Date.now() + Math.min(1000, Math.max(50, Date.now() - asked));
+    let step = steps.next();
+    while (!step.done && Date.now() < until) step = steps.next();
+    if (step.done) return step.value;
+    showShare(step.value);
+  }
+}
+
+function showShare(value) {
+  progress = value;
+  page.querySelector("progress")?.setAttribute("value", progress);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Building blocks. Text from the certificate only ever becomes text nodes or attribute values, never markup.
+
+function element(node, attributes, children) {
+  for (const [name, value] of Object.entries(attributes)) {
+    if (typeof value === "function") node.addEventListener(name, value);
+    else if (value !== undefined) node.setAttribute(name, value);
+  }
+  for (const child of children.flat()) if (child !== null) node.append(child);
+  return node;
+}
+function h(tag, attributes = {}, ...children) {
+  return element(document.createElement(tag), attributes, children);
+}
+function s(tag, attributes = {}, ...children) {
+  return element(document.createElementNS(SVG, tag), attributes, children);
+}
+function id(text) {
+  return h("bdi", { class: "id" }, text);
+}
+function t(key, values = {}) {
+  return words[language][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+}
+/** Like t(), but the values may be elements. */
+function mixed(key, values) {
+  return words[language][key].split(/\{(\w+)\}/).map((part, i) => (i % 2 ? values[part] : part));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Numbers in the units of the reader
+
+function locale() {
+  if (language === "vi") return "vi-VN";
+  return certificate?.display?.width === "in" ? "en-US" : "en-GB";
+}
+function number(value, digits) {
+  return new Intl.NumberFormat(locale(), { maximumFractionDigits: digits }).format(value);
+}
+function width(nm) {
+  return certificate.display?.width === "in" ? `${number(nm / 25_400_000, 4)} in` : `${number(nm / 1_000_000, 3)} mm`;
+}
+function weight(grams) {
+  const unit = certificate.display?.weight ?? "kg";
+  if (unit === "t") return `${number(grams / 1_000_000, 3)} t`;
+  const value = unit === "lb" ? grams / 453.59237 : grams / 1000;
+  return `${number(value, value < 100 ? 1 : 0)} ${unit}`;
+}
+function share(part, whole) {
+  const percent = whole > 0 ? (100 * part) / whole : 0;
+  return percent > 0 && percent < 0.1 ? `< ${number(0.1, 1)}%` : `${number(percent, 1)}%`;
+}
+function currency() {
+  return certificate.currency ?? "";
+}
+/** Digits after the point that the currency uses: 2 for EUR, 0 for VND. */
+function currencyDigits() {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency: currency() }).resolvedOptions().maximumFractionDigits;
+  } catch {
+    return 2;
+  }
+}
+/** Exact units to hundredths (or whatever the currency uses). A floor is rounded down: the page must not promise more than is proven. */
+function toCents(units, direction = "nearest") {
+  const scale = BigInt(certificate.units_per_currency);
+  const value = BigInt(units) * 10n ** BigInt(currencyDigits());
+  const nudged = direction === "down" ? value : value + scale / 2n;
+  return nudged >= 0n ? nudged / scale : (nudged - scale + 1n) / scale;
+}
+function money(cents) {
+  const digits = currencyDigits();
+  const text = String(cents < 0n ? -cents : cents).padStart(digits + 1, "0");
+  const whole = new Intl.NumberFormat(locale()).format(BigInt(text.slice(0, text.length - digits)));
+  const point = new Intl.NumberFormat(locale()).formatToParts(0.5).find((part) => part.type === "decimal").value;
+  return `${cents < 0n ? "−" : ""}${whole}${digits ? point + text.slice(-digits) : ""} ${currency()}`.trim();
+}
+function rate(unitsPerKg) {
+  const unit = certificate.display?.weight ?? "kg";
+  const value = (unitsPerKg * { kg: 1, lb: 0.45359237, t: 1000 }[unit]) / certificate.units_per_currency;
+  const digits = { minimumFractionDigits: currencyDigits(), maximumFractionDigits: unit === "t" ? currencyDigits() : 4 };
+  return `${new Intl.NumberFormat(locale(), digits).format(value)} ${currency()}/${unit}`;
+}
+function moment(date) {
+  const options = { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" };
+  return new Intl.DateTimeFormat(locale(), options).format(date);
+}
+/** "5 mm", or "5 mm to 8 mm (depending on the coil)" when the rows differ. */
+function range(values, format) {
+  const from = format(values.reduce((a, b) => Math.min(a, b)));
+  const to = format(values.reduce((a, b) => Math.max(a, b)));
+  return from === to ? from : t("from_to", { from, to });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The page
+
+function draw() {
+  document.documentElement.lang = language;
+  const title = text(certificate?.title) || t("untitled");
+  document.title = `${title} | ${t("document")}`;
+  const complete = Boolean(result?.total); // otherwise the data is not fit to be shown
+  page.replaceChildren(
+    ...masthead(title),
+    verdict(),
+    ...(complete ? [limits(), rules(), plan(), orders(), aside(), leftOut(), floor()].filter(Boolean) : []),
+    ...(result ? [again()] : []),
+  );
+  fitLabels();
+}
+
+/** The title and date are shown even if the check fails, so they may be anything. */
+function text(value) {
+  return typeof value === "string" ? value : "";
+}
+
+function section(key, ...children) {
+  return h("section", {}, h("h2", {}, t(key)), ...children);
+}
+
+function masthead(title) {
+  const created = text(certificate?.created_at);
+  const date = new Date(created);
+  const fields = [[t("made"), Number.isNaN(date.getTime()) ? created || "?" : moment(date)]];
+  if (result?.total) {
+    fields.push(
+      [t("currency"), currency() || "?"],
+      [t("coils"), countWithAside("coil", certificate.coils)],
+      [t("orders"), countWithAside("order", certificate.orders)],
+      [t("runs"), number(certificate.plan.runs.length, 0)],
+    );
+  }
+  const languages = [["en", "English"], ["vi", "Tiếng Việt"]].map(([code, name]) =>
+    h("button", { type: "button", lang: code, "aria-pressed": String(code === language), click: () => choose(code) }, name),
+  );
+  return [
+    h("div", { class: "masthead" }, h("span", {}, t("document")), h("div", { class: "languages", role: "group", "aria-label": t("language") }, languages)),
+    h("h1", { class: "id" }, title),
+    h("dl", { class: "fields" }, fields.map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, value)))),
+  ];
+}
+
+function choose(code) {
+  language = code;
+  draw();
+  page.querySelector(`.languages [lang="${code}"]`).focus();
+}
+
+function verdict() {
+  let content;
+  if (!result) {
+    content = [
+      h("p", { class: "status" }, t("checking")),
+      h("p", { class: "soft" }, t("checking_note")),
+      h("progress", { max: "1", value: String(progress), "aria-label": t("progress") }),
+    ];
+  } else if (result.valid) content = goodVerdict();
+  else if (result.problems?.every(({ code }) => code === "LIMIT")) content = unfinishedVerdict();
+  else content = badVerdict();
+  return h("section", { class: "verdict", "aria-live": "polite" }, h("h2", {}, t("verdict")), ...content);
+}
+
+function goodVerdict() {
+  const rows = ["metal", "total"].map((name) => {
+    const { cost, floor } = result[name];
+    const proven = cost === floor;
+    const shownCost = toCents(cost);
+    const shownFloor = proven ? shownCost : toCents(floor, "down");
+    const gap = shownCost - shownFloor;
+    const left = proven
+      ? [t("left_nothing"), h("span", {}, t("left_nothing_note"))]
+      : [gap > 0n ? money(gap) : `< ${money(1n)}`, h("span", {}, t("left_share", { share: share(Number(cost) - Number(floor), Number(cost)) }))];
+    return h(
+      "tr",
+      {},
+      h("th", { scope: "row" }, t(name), h("span", {}, t(`${name}_note`)), scale(Number(floor), Number(cost))),
+      h("td", { class: "number", "data-label": t("this_plan") }, money(shownCost)),
+      h("td", { class: "number", "data-label": t("no_plan_below") }, money(shownFloor)),
+      h("td", { class: "number", "data-label": t("left") }, left),
+    );
+  });
+  const heads = ["this_plan", "no_plan_below", "left"].map((key) => h("th", { class: "number", scope: "col" }, t(key)));
+  return [
+    h("p", { class: "status" }, t("ok")),
+    h("p", { class: "soft" }, t("checked", { time: moment(checkedAt) })),
+    h("table", {}, h("thead", {}, h("tr", {}, h("td"), heads)), h("tbody", {}, rows)),
+    h("div", { class: "legend soft" }, sample("proven", t("scale_proven")), sample("open", t("scale_open"))),
+    ...conditions(),
+  ];
+}
+
+/** Neither good nor bad, and it must not look like either of them. */
+function unfinishedVerdict() {
+  const kind = result.total ? "unfinished" : "stopped";
+  const text = [h("p", { class: "status unfinished" }, t(kind)), h("p", {}, t(`${kind}_note`, { time: moment(checkedAt) }))];
+  return result.total ? [...text, comparison(), ...conditions()] : text;
+}
+
+/** What people decided before the planning. The floor holds only for plans that go along with it. */
+function conditions() {
+  const locked = certificate.coils.filter((coil) => coil.locked).length;
+  const lines = [
+    ["locked", locked],
+    ["forbidden", forbiddenPairs()],
+    ["coils", setAside("coil").length],
+    ["orders", setAside("order").length],
+  ].filter(([, count]) => count > 0);
+  if (lines.length === 0) return [];
+  const all = number(certificate.coils.length, 0);
+  const items = lines.map(([key, count]) => h("li", {}, t(`condition_${key}`, { count: number(count, 0), all })));
+  return [h("p", { class: "conditions" }, t("conditions")), h("ul", { class: "text" }, items)];
+}
+
+/** How much of the cost is proven to be unavoidable. */
+function scale(floor, cost) {
+  const proven = cost > 0 ? (100 * floor) / cost : 100;
+  return s(
+    "svg",
+    { class: "scale", "aria-hidden": "true" },
+    s("rect", { class: "open", x: "0", y: "1", width: "100%", height: "8" }),
+    s("rect", { class: "proven", x: "0", y: "1", width: `${proven}%`, height: "8" }),
+  );
+}
+
+function badVerdict() {
+  const byCode = new Map();
+  // A floor that was not recomputed is not among the things that are wrong; the table below the list says so.
+  for (const problem of (result.problems ?? []).filter(({ code }) => code !== "LIMIT")) {
+    byCode.set(problem.code, [...(byCode.get(problem.code) ?? []), problem]);
+  }
+  const reasons = [...byCode].map(([code, problems]) =>
+    h("li", {}, h("strong", {}, t(code)), h("ul", { lang: "en" }, problems.map(({ where, message }) => h("li", {}, `${code}  ${where}  ${message}`)))),
+  );
+  const box = h(
+    "div",
+    { class: "bad", role: "alert" },
+    h("p", { class: "status" }, t("bad")),
+    h("p", {}, t("bad_note", { time: moment(checkedAt) })),
+    h("ul", {}, result.problems ? reasons : h("li", {}, h("strong", {}, t("bad_unreadable")))),
+  );
+  return result.total ? [box, comparison()] : [box];
+}
+
+/** Claimed and recomputed numbers side by side. */
+function comparison() {
+  const rows = ["metal", "total"].flatMap((name) =>
+    ["cost", "floor"].map((key) => {
+      const claimed = BigInt(certificate.claims[name][key]);
+      const found = result[name][key] === null ? null : BigInt(result[name][key]);
+      const wrong = found !== null && (key === "cost" ? claimed !== found : claimed > found);
+      // A difference can be smaller than a cent, so wrong rows also show the exact numbers.
+      const amount = (units) => [money(toCents(units, key === "floor" ? "down" : "nearest")), wrong ? h("span", {}, t("exact", { units: number(units, 0) })) : null];
+      return h(
+        "tr",
+        wrong ? { class: "wrong" } : {},
+        h("th", { scope: "row" }, t(`${name}_${key}`)),
+        h("td", { class: "number", "data-label": t("claimed") }, ...amount(claimed)),
+        h("td", { class: "number", "data-label": t("recomputed") }, ...(found === null ? [t("not_recomputed")] : amount(found))),
+      );
+    }),
+  );
+  const heads = ["claimed", "recomputed"].map((key) => h("th", { class: "number", scope: "col" }, t(key)));
+  return h("table", {}, h("thead", {}, h("tr", {}, h("td"), heads)), h("tbody", {}, rows));
+}
+
+function limits() {
+  return section("limits", h("ul", { class: "text" }, ["limits_data", "limits_rules", "limits_exists"].map((key) => h("li", {}, t(key)))));
+}
+
+function rules() {
+  const { coils, orders: demand, rules: set } = certificate;
+  const list = [];
+  const rule = (key, ...content) => list.push(h("dt", {}, t(key)), h("dd", {}, ...content));
+
+  if (coils.length > 0) {
+    const maxEdges = coils.map((coil) => coil.max_edge_nm).filter((edge) => edge !== null);
+    const edges = [t("rule_edges_text", { min: range(coils.map((coil) => coil.edge_nm), width) })];
+    if (maxEdges.length > 0) edges.push(" ", t("rule_scrap_wide", { max: range(maxEdges, width) }));
+    rule("rule_edges", ...edges);
+    rule("rule_strips", t("rule_strips_text", { max: range(coils.map((coil) => coil.max_strips), (count) => number(count, 0)) }));
+  }
+  if (set.min_remnant_nm === null) rule("rule_remnant", t("rule_remnant_none"));
+  else {
+    const key = set.min_remnant_g > 0 ? "rule_remnant_weight" : "rule_remnant_text";
+    rule("rule_remnant", t(key, { width: width(set.min_remnant_nm), weight: weight(set.min_remnant_g) }));
+  }
+  rule("rule_runs", t("rule_runs_text", { max: number(set.max_runs_per_coil, 0) }));
+  const partial = coils.filter((coil) => coil.allow_partial);
+  if (partial.length === 0) rule("rule_partial", t("rule_partial_none"));
+  else {
+    const limit = (key) => range(partial.map((coil) => coil[key]), weight);
+    rule("rule_partial", t("rule_partial_text", { count: partial.length, all: coils.length, run: limit("min_run_g"), rest: limit("min_return_g") }));
+  }
+  rule("rule_material", t("rule_material_text", { cost: money(toCents(set.setup_cost)) }));
+  rule("rule_orders", t("rule_orders_text"));
+  const limited = demand.filter((order) => order.min_strip_g !== null || order.max_strip_g !== null);
+  if (limited.length > 0) rule("rule_strip_weight", t("rule_strip_weight_text", { count: limited.length, all: demand.length }));
+  const locked = coils.filter((coil) => coil.locked).flatMap((coil, i) => (i ? [", ", id(coil.id)] : [id(coil.id)]));
+  if (locked.length > 0) {
+    const count = number(coils.filter((coil) => coil.locked).length, 0);
+    rule("rule_locked", mixed("rule_locked_text", { count, all: number(coils.length, 0), ids: h("span", {}, locked) }));
+  }
+  if (forbiddenPairs() > 0) rule("rule_forbidden", t("rule_forbidden_text", { count: number(forbiddenPairs(), 0) }));
+  if (coils.length > 0) {
+    const values = (key, format) => range(coils.map((coil) => coil[key]), format);
+    rule(
+      "rule_money",
+      t("rule_money_text", {
+        metal: values("cost_rate", rate),
+        scrap: values("scrap_rate", rate),
+        remnant: values("remnant_rate", rate),
+        handling: values("handling_cost", (units) => money(toCents(units))),
+      }),
+    );
+  }
+  return section("rules", h("dl", { class: "rules" }, list));
+}
+
+/** Runs that can be drawn; the others are already listed as problems. */
+function drawableRuns() {
+  return certificate.plan.runs
+    .map((run, index) => ({ ...run, index, coil: certificate.coils[run.coil] }))
+    .filter(({ coil, strips }) => coil && strips.every(([o, count]) => certificate.orders[o] && count > 0 && count <= 1000))
+    .map((run) => {
+      const strips = run.strips.map(([o, count]) => ({ order: certificate.orders[o], count }));
+      const used = strips.reduce((sum, { order, count }) => sum + count * order.width_nm, 0);
+      return { ...run, strips, used, trim: run.coil.width_nm - used - run.remnant_nm };
+    });
+}
+
+function plan() {
+  const runs = drawableRuns();
+  if (runs.length === 0) return section("plan", h("p", {}, t("plan_empty")));
+  const widest = runs.reduce((most, run) => Math.max(most, run.coil.width_nm), 0);
+  const grams = (part) => runs.reduce((sum, run) => sum + (run.consumed_g * part(run)) / run.coil.width_nm, 0);
+  const all = grams((run) => run.coil.width_nm);
+  const sums = {
+    weight: weight(all),
+    orders: share(grams((run) => run.used), all),
+    remnants: share(grams((run) => run.remnant_nm), all),
+    scrap: share(grams((run) => run.trim), all),
+  };
+  const runsOn = new Map();
+  for (const { coil } of runs) runsOn.set(coil, (runsOn.get(coil) ?? 0) + 1);
+  return section(
+    "plan",
+    h("p", { class: "text" }, t("plan_sum", sums)),
+    h("p", { class: "text soft" }, t("plan_note")),
+    h("div", { class: "legend" }, sample("strip tint-0", t("strip")), sample("trim", t("trim")), sample("remnant", t("remnant"))),
+    runs.map((run) => drawRun(run, widest, runsOn.get(run.coil) > 1)),
+  );
+}
+
+function sample(kind, label) {
+  return h("span", {}, s("svg", { "aria-hidden": "true" }, s("rect", { class: kind, x: "1", y: "1", width: "24", height: "12" })), label);
+}
+
+function drawRun(run, widest, sharing) {
+  const { coil, strips, trim, remnant_nm: remnant } = run;
+  const rects = [];
+  const labels = [];
+  let x = 0;
+  const add = (kind, nm, label, small) => {
+    if (nm <= 0) return;
+    const at = (100 * x) / widest;
+    const size = (100 * nm) / widest;
+    rects.push(s("rect", { class: kind, x: `${at}%`, y: "1", width: `${size}%`, height: "40" }));
+    const middle = `${at + size / 2}%`;
+    if (label) labels.push(s("text", { x: middle, y: small ? "18" : "26", "data-share": size }, label));
+    if (small) labels.push(s("text", { class: "small", x: middle, y: "33", "data-share": size }, small));
+    x += nm;
+  };
+  // The certificate only knows the sum of the trim: half goes to each side, up to the widest edge the line can wind.
+  const edge = Math.min(trim / 2, coil.max_edge_nm ?? Infinity);
+  const surplus = trim - 2 * edge;
+  const plain = (nm) => width(nm).replace(/ \S+$/, "");
+  add("trim", edge);
+  strips.forEach(({ order, count }, i) => {
+    for (let n = 0; n < count; n++) add(`strip tint-${i % 3}`, order.width_nm, plain(order.width_nm), order.id);
+  });
+  add("remnant", remnant, plain(remnant));
+  add("trim", surplus);
+  add("trim", edge);
+
+  const parts = strips.map(({ order, count }, i) => h("span", {}, swatch(`strip tint-${i % 3}`), `${number(count, 0)} × ${width(order.width_nm)}  `, id(order.id)));
+  if (remnant > 0) parts.push(h("span", {}, swatch("remnant"), `${t("remnant")} ${width(remnant)}`));
+  if (trim > 0) parts.push(h("span", {}, swatch("trim"), `${t("trim")} ${width(2 * edge)}`));
+  if (surplus > 0) parts.push(h("span", {}, swatch("trim"), `${t("trim_strip")} ${width(surplus)}`));
+  if (strips.length === 1 && strips[0].count === 1 && run.used === coil.width_nm) parts.push(h("span", {}, t("uncut")));
+  if (run.segments > 1) parts.push(h("span", {}, t("cut_across", { count: number(run.segments, 0) })));
+
+  const rest = coil.weight_g - run.consumed_g;
+  const amounts = { weight: weight(run.consumed_g), all: weight(coil.weight_g), rest: weight(rest) };
+  const use = rest === 0 ? "uses_all" : sharing ? "uses_several" : "uses_part";
+  return h(
+    "div",
+    { class: "run" },
+    h(
+      "div",
+      { class: "run-head" },
+      h("h3", {}, ...mixed("run", { number: number(run.index + 1, 0), coil: id(coil.id) })),
+      h("span", { class: "soft" }, id(coil.tooling), ", ", t("coil_width", { width: width(coil.width_nm) })),
+      h("span", {}, t(use, amounts)),
+    ),
+    s("svg", { class: "bar", "aria-hidden": "true" }, s("rect", { class: "outline", x: "0", y: "1", width: `${(100 * coil.width_nm) / widest}%`, height: "40" }), rects, labels),
+    h("div", { class: "parts" }, parts),
+  );
+}
+
+function swatch(kind) {
+  const box = s("svg", { width: "13", height: "11", "aria-hidden": "true" }, s("rect", { class: kind, x: "1", y: "1", width: "10", height: "9" }));
+  return h("span", { class: "nowrap" }, box, " ");
+}
+
+/** Shows a label only where it fits its strip, also on paper, which is narrower than most screens. */
+function fitLabels() {
+  const available = Math.min(page.clientWidth || 640, 640);
+  for (const label of page.querySelectorAll(".bar text")) {
+    const room = (available * Number(label.dataset.share)) / 100;
+    const needed = label.textContent.length * (label.classList.contains("small") ? 6.6 : 7.4) + 4;
+    label.setAttribute("visibility", needed <= room ? "visible" : "hidden");
+  }
+}
+
+function orders() {
+  const rows = certificate.orders.map((order, i) => {
+    const { delivered_lo: delivered, delivered_hi: most, short } = result.orders[i];
+    let remark = "";
+    if (short !== "0") remark = h("span", { class: "alert" }, t("short", { weight: weight(Number(short)) }));
+    else if (BigInt(most) > BigInt(order.max_g)) remark = h("span", { class: "alert" }, t("too_much", { weight: weight(Number(most) - order.max_g) }));
+    else if (delivered === "0") remark = t("nothing_delivered");
+    return h(
+      "tr",
+      {},
+      h("td", {}, id(order.id)),
+      h("td", { class: "number" }, width(order.width_nm)),
+      h("td", { class: "number" }, weight(order.target_g)),
+      h("td", { class: "number" }, `${weight(order.min_g).replace(/ \S+$/, "")} – ${weight(order.max_g)}`),
+      h("td", { class: "number" }, weight(Number(delivered))),
+      h("td", {}, remark),
+    );
+  });
+  const heads = [["order", ""], ["width", "number"], ["ordered", "number"], ["accepted", "number"], ["delivered", "number"], ["remark", ""]];
+  const short = result.orders.filter((order) => order.short !== "0").length;
+  return section(
+    "order_table",
+    h("p", {}, short ? t("orders_short", { count: number(short, 0), all: number(rows.length, 0) }) : t("orders_fine")),
+    h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, heads.map(([key, kind]) => h("th", { class: kind, scope: "col" }, t(key))))), h("tbody", {}, rows))),
+  );
+}
+
+// Not covered by the check, so every field may be missing or odd.
+
+function leftOutEntries() {
+  return Array.isArray(certificate.left_out) ? certificate.left_out.filter((entry) => entry && typeof entry === "object") : [];
+}
+
+/** The coils or orders that a person took out before the planning. */
+function setAside(scope) {
+  return leftOutEntries().filter((entry) => entry.code === "set_aside" && entry.scope === scope);
+}
+
+function forbiddenPairs() {
+  const count = certificate.forbidden_pairs;
+  return Number.isSafeInteger(count) && count > 0 ? count : 0;
+}
+
+function countWithAside(scope, rows) {
+  const count = number(rows.length, 0);
+  const taken = setAside(scope).length;
+  return taken > 0 ? t("aside_count", { count, aside: number(taken, 0) }) : count;
+}
+
+function aside() {
+  const lists = ["coil", "order"].map((scope) => [scope, setAside(scope)]).filter(([, entries]) => entries.length > 0);
+  if (lists.length === 0) return null;
+  const rows = lists.flatMap(([scope, entries]) => [
+    h("dt", {}, `${t(`aside_${scope}`)} (${number(entries.length, 0)})`),
+    h("dd", {}, ...entries.flatMap((entry, i) => (i ? [", ", id(text(entry.id))] : [id(text(entry.id))]))),
+  ]);
+  return section("aside", h("p", { class: "text" }, t("aside_note")), h("dl", { class: "rules" }, rows));
+}
+
+function leftOut() {
+  const entries = leftOutEntries().filter((entry) => entry.code !== "set_aside");
+  if (entries.length === 0) return null;
+  const rows = entries.map((entry) => {
+    const scope = ["coil", "order"].includes(entry.scope) ? entry.scope : "other";
+    return h("tr", {}, h("td", { class: "nowrap" }, t(`scope_${scope}`)), h("td", {}, id(text(entry.id))), h("td", {}, reason(entry)));
+  });
+  return section(
+    "left_out",
+    h("p", { class: "text" }, t("left_out_note")),
+    h("table", {}, h("thead", {}, h("tr", {}, h("td"), h("td"), h("th", { scope: "col" }, t("reason")))), h("tbody", {}, rows)),
+  );
+}
+
+/** The planner writes an English sentence with the numbers of the case. Other languages use their own words where they know the code. */
+function reason(entry) {
+  const key = `issue_${entry.code}`;
+  const known = Object.hasOwn(words[language], key) ? t(key) : "";
+  return language === "en" ? text(entry.reason) || known : known || text(entry.reason);
+}
+
+function floor() {
+  const counts = { coils: number(certificate.coils.length, 0), orders: number(certificate.orders.length, 0) };
+  return section(
+    "floor",
+    h(
+      "div",
+      { class: "text" },
+      ["floor_1", "floor_2", "floor_3", "floor_4"].map((key) => h("p", {}, t(key))),
+      h("p", {}, h("strong", {}, `${t("floor_example")}. `), t("floor_example_text")),
+      h("ul", {}, ["order", "coil", "sum"].map((part) => h("li", {}, t(`floor_example_${part}`)))),
+      h("p", {}, t("floor_5")),
+      result.total.floor !== null && result.metal.floor !== null ? h("p", {}, t("floor_6", counts)) : null,
+    ),
+  );
+}
+
+function again() {
+  return section(
+    "again",
+    h(
+      "div",
+      { class: "text" },
+      h("p", {}, t("again_1")),
+      h("p", { class: "screen-only" }, t("again_2"), " ", h("button", { type: "button", click: save }, t("save"))),
+      h("p", {}, t("again_3")),
+      h("pre", {}, "python3 checker/python/coilmin_check.py plan.json"),
+      h("p", {}, t("again_4")),
+      h("pre", {}, "node checker/js/coilmin-check.js plan.json"),
+      h("p", {}, t("again_5")),
+    ),
+  );
+}
+
+function save() {
+  const url = URL.createObjectURL(new Blob([source("certificate")], { type: "application/json" }));
+  h("a", { href: url, download: "plan.json" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.head,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s3);
+}
+
+.head h2 {
+  font-size: var(--t-title);
+}
+
+.plans {
+  width: 220px;
+}
+
+.rules {
+  margin: var(--s1) 0 0;
+  padding-left: var(--s5);
+}
+
+.headline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4) var(--s5);
+}
+
+.headline p {
+  max-width: 110ch;
+}
+
+.headline .loss {
+  font-size: var(--t-figure);
+  line-height: 1.2;
+}
+
+.verdict {
+  font-size: var(--t-head);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: var(--s4);
+  align-items: start;
+}
+
+.limits ul {
+  margin: var(--s1) 0 0;
+  padding-left: var(--s5);
+}
+
+.limits li {
+  max-width: 110ch;
+}
+
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A4 is 703 px wide between these margins and Letter 725; usePrinting has the drawings made for this width */
+.report.paper {
+  display: block;
+  width: 680px;
+  font-size: 12px;
+  line-height: 1.35;
+  print-color-adjust: exact;
+}
+
+.paper > * + * {
+  margin-top: var(--s3);
+}
+
+.paper .columns {
+  display: block;
+}
+
+/* a day with many remarks should not cost more pages than it must */
+.report.paper > [role='status'],
+.report.paper > [role='alert'] {
+  margin-top: var(--s2);
+  padding-block: 6px;
+}
+
+.report.paper p {
+  max-width: none;
+}
+
+.paper .headline {
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+}
+
+.paper .headline .loss {
+  font-size: 20px;
+}
+
+.paper .verdict {
+  font-size: var(--t-body);
+}
+
+/* the figures fit on the first page, the runs begin the second; both classes, to win over the table's own spacing */
+.report.paper td,
+.report.paper table th {
+  padding-block: 1px;
+  font-size: 11px;
+}
+
+.paper .second {
+  break-before: page;
+}
+
+.paper section {
+  break-inside: avoid;
+}
+
+@page {
+  margin: 12mm;
+}

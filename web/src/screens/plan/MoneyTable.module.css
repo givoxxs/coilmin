@@ -1,0 +1,86 @@
+.money {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s4) var(--s5);
+}
+
+.money table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-table);
+}
+
+.money th {
+  padding: var(--s1) var(--s2) var(--s1) 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.money td {
+  padding: var(--s1) 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.money td:last-child {
+  padding-left: var(--s3);
+}
+
+.money td.amount {
+  padding-right: var(--s3);
+  color: var(--ink-2);
+}
+
+.money td.bar {
+  width: 34%;
+  text-align: left;
+}
+
+.bar span {
+  display: block;
+  min-width: 1px;
+  height: 10px;
+  border-radius: 0 var(--r) var(--r) 0;
+  background: var(--ink-2);
+}
+
+.money tr.none {
+  color: var(--ink-2);
+}
+
+.none .bar span {
+  visibility: hidden;
+}
+
+.money tr.sum > * {
+  padding-block: 6px;
+  border-top: 1px solid var(--control);
+  font-weight: 600;
+}
+
+.sum + tr > * {
+  padding-top: var(--s3);
+}
+
+.sumFloor {
+  margin-left: var(--s2);
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.money summary {
+  color: var(--action);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.money ul {
+  margin: var(--s2) 0 0;
+  padding-left: var(--s5);
+}
+
+.money li {
+  max-width: 72ch;
+  margin-bottom: var(--s1);
+}

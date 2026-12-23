@@ -1,0 +1,26 @@
+.versions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+  padding: var(--s4) var(--s5);
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.stale,
+.broken {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--gap-ink);
+  font-size: var(--t-small);
+}
+
+.broken {
+  color: var(--problem);
+}

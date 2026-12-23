@@ -1,0 +1,50 @@
+.notice {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--s1) var(--s2);
+  padding: 10px var(--s3);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ink-2);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.mark {
+  margin-top: 2px;
+  color: var(--ink-2);
+}
+
+.title {
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+
+.warning {
+  border-left-color: var(--gap);
+}
+
+.warning .mark {
+  color: var(--gap-ink);
+}
+
+.problem {
+  border-left-color: var(--problem);
+}
+
+.problem .mark {
+  color: var(--problem);
+}
+
+.done {
+  border-left-color: var(--action);
+}
+
+.done .mark {
+  color: var(--action);
+}

@@ -1,0 +1,34 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s3) var(--s6);
+}
+
+.head h2 {
+  font-size: var(--t-title);
+}
+
+.head p {
+  max-width: 90ch;
+}
+
+.step {
+  width: 200px;
+}
+
+.working {
+  padding: var(--s4) var(--s5);
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(540px, 100%), 1fr));
+  gap: var(--s4);
+  align-items: start;
+}
+
+.panels[aria-busy='true'] {
+  opacity: 0.5;
+}

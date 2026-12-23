@@ -1,0 +1,152 @@
+@import './fonts.css';
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 var(--t-body) / 1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--cond);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--t-title);
+}
+
+h2 {
+  font-size: var(--t-head);
+}
+
+h3 {
+  font-size: var(--t-body);
+}
+
+p {
+  margin: 0;
+  max-width: 72ch;
+}
+
+a {
+  color: var(--action);
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--action-strong);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 1px;
+}
+
+/* shared helpers, usable everywhere */
+.muted {
+  color: var(--ink-2);
+}
+
+.small {
+  font-size: var(--t-small);
+}
+
+.figure {
+  font-family: var(--cond);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* a white area with a hairline around it */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+/* things in a row that may wrap, and things under each other */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+/* menus, buttons and forms that make no sense on paper */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: none;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+}
+
+/* waiting for the server; not worth a flicker when it answers at once */
+[inert] {
+  opacity: 0.6;
+  transition: opacity 0.2s 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

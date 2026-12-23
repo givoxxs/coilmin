@@ -1,0 +1,53 @@
+.head {
+  margin: calc(-1 * var(--s5)) calc(-1 * var(--gutter)) var(--s5);
+  padding: var(--s3) var(--gutter) 0;
+  background: var(--surface);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  margin-bottom: var(--s1);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.name h1 {
+  overflow-wrap: anywhere;
+}
+
+.name input {
+  width: min(440px, 80vw);
+  font-family: var(--cond);
+  font-size: var(--t-title);
+  font-weight: 600;
+}
+
+.tag {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+
+.late {
+  color: var(--gap-ink);
+  font-weight: 600;
+}

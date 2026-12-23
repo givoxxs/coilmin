@@ -1,0 +1,22 @@
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
+}
+
+.name {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.running {
+  color: var(--action);
+  font-weight: 600;
+}
+
+.short {
+  color: var(--problem);
+  font-weight: 600;
+}

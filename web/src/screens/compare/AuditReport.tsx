@@ -1,0 +1,252 @@
+import { type ReactNode, useCallback, useMemo } from 'react'
+import { api } from '../../api/client'
+import type { Batch, PlanSummary, View } from '../../api/types'
+import { Button, LinkButton } from '../../components/Button'
+import { Select } from '../../components/Field'
+import { FloorGauge } from '../../components/FloorGauge'
+import { Notice } from '../../components/Notice'
+import { useI18n } from '../../i18n'
+import { errorText, whereText } from '../../i18n/describe'
+import { to } from '../../lib/router'
+import { useFormat } from '../../lib/useFormat'
+import { useRemote } from '../../lib/useRemote'
+import { lossOf, percentOf } from '../plan/figures'
+import { ruleText } from '../plan/ruleText'
+import { tooWide } from '../plan/runGroups'
+import { compareTotals, costliestRuns, leftOut } from './comparison'
+import css from './AuditReport.module.css'
+import { CostlyRuns } from './CostlyRuns'
+import { DifferenceTable } from './DifferenceTable'
+import { Projection } from './Projection'
+import { usePrinting } from './usePrinting'
+
+const COSTLY = 5
+const RULES_LISTED = { screen: 8, paper: 3 }
+
+/** The comparison as a report: on screen, and on two pages of paper. */
+export function AuditReport({ batch, plan, plans, onPlan, tools }: {
+  batch: Batch
+  plan: PlanSummary | null // null: nothing to compare with yet
+  plans: readonly PlanSummary[]
+  onPlan: (id: string) => void
+  tools: ReactNode
+}) {
+  const { t, lang } = useI18n()
+  const f = useFormat()
+  const printing = usePrinting()
+  const { id, rev, actual } = batch
+  const [planId, stale] = [plan?.id ?? null, plan?.stale ?? false]
+
+  const load = useCallback(
+    async (signal: AbortSignal) => {
+      const [ran, stored] = await Promise.all([
+        api.check(id, { runs: actual, floor_from: planId }, signal),
+        planId === null ? null : api.plan(planId, signal),
+      ])
+      // both sides on the data of today, and split into the same costs: old plans count head and tail as handling
+      const split = (view: View) => view.totals.breakdown.head_tail !== undefined
+      const old = stored && (stale || split(ran.view) !== split(stored.view))
+      const again = stored && old ? await api.check(id, { runs: stored.runs, floor_from: planId }, signal) : null
+      const outdated = again !== null && (!again.feasible || again.run_problems.length > 0)
+      const best = outdated ? null : ((again ?? stored)?.view ?? null)
+      return { rev, ran, best, outdated, at: new Date().toISOString() }
+    },
+    [id, rev, actual, planId, stale],
+  )
+  const { data, error, reload } = useRemote(load)
+  const worst = useMemo(
+    () => (data ? costliestRuns(data.ran.view.runs, data.best?.runs ?? [], COSTLY, batch) : []),
+    [data, batch],
+  )
+
+  if (error) {
+    return (
+      <Notice tone="problem" title={t('error.title')} actions={<Button onClick={reload}>{t('do.retry')}</Button>}>
+        {errorText(error, lang)}
+      </Notice>
+    )
+  }
+  if (!data) return <p className="muted">{t('state.loading')}</p>
+
+  const { ran, best, outdated } = data
+  const { currency } = f.units
+  const totals = ran.view.totals
+  const own = lossOf(totals, currency)
+  const counted = own.pct !== null // otherwise none of the metal that was run is known
+  const difference = best && counted ? compareTotals(totals, best.totals, currency) : null
+  const share = (value: number) => `${f.money(value)} (${f.percent(percentOf(value, totals.metal_value))})`
+  const headTail = { ran: totals.breakdown.head_tail ?? 0, best: best?.totals.breakdown.head_tail ?? 0 }
+  const problems = ran.view.problems
+  const listed = printing ? RULES_LISTED.paper : RULES_LISTED.screen
+  const impossible = ran.view.runs.filter(tooWide)
+  const left = leftOut(ran.view.orders)
+  const projection = difference && impossible.length === 0 && <Projection batch={batch.id} perDay={difference.metalPerDay} headTail={difference.headTail} />
+
+  return (
+    <article className={`${css.report} ${printing ? css.paper : ''}`}>
+      <header className={css.head}>
+        <div>
+          <h2>{t('compare.title')}</h2>
+          <p className="muted">
+            {[
+              batch.name,
+              batch.settings.name,
+              plan && t('compare.againstPlan', { name: plan.name }),
+              t('compare.asOf', { date: f.dateTime(data.at) }),
+            ]
+              .filter(Boolean)
+              .join(', ')}
+          </p>
+        </div>
+        <div className={`${css.tools} no-print`}>
+          {plans.length > 1 && plan && (
+            <Select
+              className={css.plans}
+              aria-label={t('compare.against')}
+              value={plan.id}
+              options={plans.map((p) => ({ value: p.id, label: t('compare.againstPlan', { name: p.name }) }))}
+              onChange={onPlan}
+            />
+          )}
+          {tools}
+          <Button onClick={() => print()}>{t('compare.print')}</Button>
+        </div>
+      </header>
+
+      {batch.sample && <Notice title={t('compare.demo.title')}>{t('compare.demo.text')}</Notice>}
+      {ran.run_problems.length > 0 && (
+        <Notice tone="warning" title={t('compare.uncounted.title', { count: new Set(ran.run_problems.map((p) => p.run)).size })}>
+          <p>{t('compare.uncounted.text')}</p>
+          {ran.run_problems.slice(0, listed).map((p) => (
+            <div key={`${p.run} ${p.message}`}>{f.runProblem(p)}</div>
+          ))}
+        </Notice>
+      )}
+      {impossible.length > 0 && (
+        <Notice tone="problem" title={t('compare.impossible.title', { count: impossible.length })}>
+          {t('compare.impossible.text', {
+            coils: [...impossible.slice(0, listed).map((run) => run.coil), ...(impossible.length > listed ? ['…'] : [])].join(', '),
+          })}
+        </Notice>
+      )}
+      {problems.length > 0 && (
+        <Notice tone="warning" title={t('compare.broken.title', { count: problems.length })}>
+          <p>{t('compare.broken.text')}</p>
+          <ul className={css.rules}>
+            {problems.slice(0, listed).map((p) => (
+              <li key={`${p.where} ${p.message}`}>
+                {whereText(p.where, lang)}: {ruleText(p, batch.settings, t, f)}
+              </li>
+            ))}
+            {problems.length > listed && <li>{t('compare.broken.more', { count: problems.length - listed })}</li>}
+          </ul>
+        </Notice>
+      )}
+      {counted && left.count > 0 && (
+        <Notice
+          tone="warning"
+          title={t('compare.leftOut.title', { count: left.count })}
+          actions={
+            <LinkButton href={to.batch(batch.id, 'data', { view: 'orders' })} className="no-print">
+              {t('compare.leftOut.go')}
+            </LinkButton>
+          }
+        >
+          {t('compare.leftOut.text', { money: f.money(left.cost) })}
+        </Notice>
+      )}
+      {stale && !outdated && (
+        <Notice tone="warning" title={t('compare.stale.title', { name: plan?.name ?? '' })}>
+          {t('compare.stale.text')}
+        </Notice>
+      )}
+
+      {best && plan?.verified === null && (
+        <Notice tone="warning" title={t('compare.unchecked.title', { name: plan.name })}>
+          {t('compare.unchecked.text')}
+        </Notice>
+      )}
+
+      <section className={`panel ${css.headline}`}>
+        <h2 className={css.loss}>
+          {counted ? t('compare.lost', { money: f.money(own.loss), percent: f.percent(own.pct) }) : t('compare.noMetal')}
+        </h2>
+        {counted && !difference && totals.breakdown.shortage >= 0.005 && (
+          <p>
+            {t('plan.shortInside', {
+              money: f.money(totals.breakdown.shortage),
+              count: totals.orders_short,
+              weight: f.weight(totals.short_kg),
+            })}
+          </p>
+        )}
+        {counted && !difference && headTail.ran >= 0.005 && (
+          <p className="muted">{t('plan.headTail', { money: f.money(headTail.ran), weight: f.weight(totals.head_tail_kg ?? 0) })}</p>
+        )}
+        {difference ? (
+          <>
+            <p className={css.verdict}>
+              {difference.avoidable > 0
+                ? t('compare.avoidable', {
+                    best: f.money(difference.best.loss),
+                    money: f.money(difference.avoidable),
+                    percent: f.percent(difference.avoidableShare, 0),
+                  })
+                : t('compare.nothingAvoidable', { best: f.money(difference.best.loss) })}{' '}
+              {difference.atMost !== null &&
+                own.floor !== null &&
+                t('compare.atMost', { floor: f.money(own.floor), money: f.money(difference.atMost) })}
+            </p>
+            {difference.avoidable > 0 && difference.shortage >= 0.005 && (
+              <p>
+                {difference.shortage > difference.avoidable
+                  ? t('compare.shortageOnly', {
+                      money: f.money(difference.shortage),
+                      metal: f.money(difference.shortage - difference.avoidable),
+                    })
+                  : t('compare.shortagePart', { money: f.money(difference.shortage), metal: f.money(difference.metal) })}
+              </p>
+            )}
+            {Math.max(headTail.ran, headTail.best) >= 0.005 && (
+              <p className="muted">{t('compare.headTail', { ran: f.money(headTail.ran), best: f.money(headTail.best) })}</p>
+            )}
+            <FloorGauge
+              key={String(printing)}
+              plan={{ value: difference.best.loss, label: t('compare.best') }}
+              floor={own.floor}
+              other={{ value: own.loss, label: t('compare.ran') }}
+              format={share}
+            />
+            <p className="muted small">{t('compare.sameBase')}</p>
+          </>
+        ) : best ? null : (
+          <div className="row">
+            <p>{outdated && plan ? t('compare.outdated', { name: plan.name }) : t('compare.noPlan')}</p>
+            <LinkButton look="primary" href={to.batch(batch.id, 'plan')} className="no-print">
+              {t('compare.findPlan')}
+            </LinkButton>
+          </div>
+        )}
+      </section>
+
+      <div className={css.columns}>
+        {counted && <DifferenceTable actual={totals} best={best?.totals ?? null} />}
+        {!printing && projection}
+      </div>
+      {worst.length > 0 && (
+        <div className={css.second}>
+          <CostlyRuns key={String(printing)} worst={worst} actual={ran.view} best={best} settings={batch.settings} />
+        </div>
+      )}
+      {printing && projection}
+      <section className={css.limits}>
+        <h3>{t('compare.limits.title')}</h3>
+        <ul>
+          <li>{t('compare.limits.rules')}</li>
+          <li>{t('compare.limits.data')}</li>
+          <li>{t('compare.limits.setups')}</li>
+        </ul>
+      </section>
+    </article>
+  )
+}

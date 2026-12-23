@@ -1,0 +1,12 @@
+.origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s6);
+  padding: var(--s3) var(--s4);
+}
+
+.rules {
+  padding: var(--s4);
+}

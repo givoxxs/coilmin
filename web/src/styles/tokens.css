@@ -1,0 +1,69 @@
+:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --page: #eef1f3;
+  --surface: #ffffff;
+  --sunken: #f6f8f9; /* table heads, read-only cells */
+  --hover: #f1f5f6;
+  --selected: #e2eeee;
+
+  /* ink */
+  --ink: #16212b;
+  --ink-2: #55636f;
+  --line: #d3dae0; /* hairlines between things */
+  --control: #7c8a96; /* borders of inputs, 3:1 on white */
+
+  /* the one action colour */
+  --action: #0b6e6e;
+  --action-strong: #085656;
+  --action-soft: #e2eeee;
+
+  /* meaning; the *-ink steps are for text, the plain ones for lines and areas */
+  --floor: #16212b;
+  --gap: #b56a00; /* still on the table */
+  --gap-ink: #8f5300;
+  --gap-soft: #f8eedd;
+  --problem: #b3261e;
+  --problem-soft: #fbeceb;
+
+  /* type */
+  --sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --cond: 'IBM Plex Sans Condensed', 'Arial Narrow', 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  --t-small: 12px;
+  --t-table: 13px;
+  --t-body: 14px;
+  --t-head: 16px;
+  --t-title: 20px;
+  --t-figure: 24px;
+
+  /* 4 px spacing scale */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+
+  --r: 3px;
+  --control-h: 32px;
+  --control-h-small: 26px;
+  --row-h: 32px;
+  --gutter: 24px; /* page margin left and right */
+}
+
+@media (max-width: 720px) {
+  :root {
+    --gutter: 12px;
+  }
+}
+
+/* fingers instead of a mouse */
+@media (pointer: coarse) {
+  :root {
+    --control-h: 40px;
+    --control-h-small: 36px;
+  }
+}

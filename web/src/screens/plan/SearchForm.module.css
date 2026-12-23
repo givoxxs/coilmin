@@ -1,0 +1,38 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  max-width: 760px;
+  padding: var(--s5);
+}
+
+.list {
+  margin: var(--s1) 0 0;
+  padding-left: var(--s5);
+}
+
+.exclusions {
+  max-height: 160px;
+  margin: var(--s1) 0 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.exclusions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s4) var(--s8);
+}
+
+.custom {
+  width: 220px;
+}

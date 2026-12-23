@@ -1,0 +1,49 @@
+.keys {
+  display: flex;
+  gap: var(--s4);
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.key i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.line {
+  fill: none;
+  stroke: var(--action);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.dot {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.inStock {
+  background: var(--ink);
+  fill: var(--ink);
+}
+
+.lowest {
+  background: var(--action);
+  fill: var(--action);
+}
+
+.name {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font: 600 12px var(--cond);
+  text-anchor: middle;
+}

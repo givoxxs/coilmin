@@ -1,0 +1,11 @@
+.git
+**/node_modules
+web/dist
+data
+tests
+docs
+**/__pycache__
+**/.hypothesis
+**/.pytest_cache
+.env
+coilmin.backup*

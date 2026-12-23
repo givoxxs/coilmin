@@ -1,0 +1,6 @@
+-r requirements.txt
+httpx==0.29.0
+hypothesis==6.177.3
+pytest==9.2.0
+pytest-xdist==3.9.0
+ruff==0.17.8

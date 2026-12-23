@@ -1,0 +1,13 @@
+/* Only the subsets for English and Vietnamese; the browser downloads a file when a character needs it. */
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-400.css';
+@import '@fontsource/ibm-plex-sans/vietnamese-400.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-600.css';
+@import '@fontsource/ibm-plex-sans/vietnamese-600.css';
+@import '@fontsource/ibm-plex-sans-condensed/latin-500.css';
+@import '@fontsource/ibm-plex-sans-condensed/latin-ext-500.css';
+@import '@fontsource/ibm-plex-sans-condensed/vietnamese-500.css';
+@import '@fontsource/ibm-plex-sans-condensed/latin-600.css';
+@import '@fontsource/ibm-plex-sans-condensed/latin-ext-600.css';
+@import '@fontsource/ibm-plex-sans-condensed/vietnamese-600.css';

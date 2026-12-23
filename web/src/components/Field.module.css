@@ -1,0 +1,139 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.label {
+  font-weight: 600;
+  font-size: var(--t-table);
+}
+
+.optional {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.hint {
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+
+.error {
+  display: flex;
+  gap: var(--s1);
+  color: var(--problem);
+  font-size: var(--t-table);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 var(--s2);
+  border: 1px solid var(--control);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.input::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+
+.input:focus-visible {
+  outline-offset: -1px;
+}
+
+.input:disabled {
+  border-color: var(--line);
+  background: var(--sunken);
+  color: var(--ink-2);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--problem);
+  background: var(--problem-soft);
+}
+
+.input[aria-invalid='true']:focus-visible {
+  outline-color: var(--problem);
+}
+
+.number {
+  text-align: right;
+}
+
+/* inside a table cell the cell is the box */
+/* in a table cell: the text stands exactly where the text of a plain cell would */
+.bare {
+  height: calc(var(--row-h) - 1px);
+  min-height: 0;
+  padding-block: 0;
+  padding-inline: 7px;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+}
+
+.bare:hover:not(:disabled, :focus) {
+  border-color: var(--control);
+}
+
+.bare:focus {
+  background: var(--surface);
+}
+
+.withUnit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.unit {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.select {
+  appearance: none;
+  padding-right: 28px;
+  /* a chevron in the colour of --ink-2 */
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2355636f' stroke-width='1.5'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 6px center / 16px;
+  text-overflow: ellipsis;
+}
+
+.check {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  column-gap: var(--s2);
+  align-items: start;
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--action);
+}
+
+.check .hint {
+  grid-column: 2;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group legend {
+  margin-bottom: var(--s2);
+  padding: 0;
+}

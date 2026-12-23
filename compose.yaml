@@ -1,0 +1,28 @@
+# docker compose up -d --build    then open http://localhost:8460
+name: coilmin
+services:
+  coilmin:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: coilmin:1.0.0
+    init: true
+    restart: unless-stopped
+    ports:
+      # only this computer can reach it; see README "Let colleagues use it" before opening it to a network
+      - "${COILMIN_BIND:-127.0.0.1}:${COILMIN_PORT:-8460}:8000"
+    environment:
+      COILMIN_PASSWORD: ${COILMIN_PASSWORD:-}
+      COILMIN_BIND: ${COILMIN_BIND:-127.0.0.1} # only for a warning in the log if there is no password
+      COILMIN_HOSTS: ${COILMIN_HOSTS:-localhost,127.0.0.1,[::1]}
+      COILMIN_WORKERS: ${COILMIN_WORKERS:-}
+      COILMIN_JOBS: ${COILMIN_JOBS:-1}
+      # the address from which a reverse proxy reaches this container, see README; what it says about the visitor is believed
+      FORWARDED_ALLOW_IPS: ${COILMIN_PROXY:-127.0.0.1}
+    volumes:
+      - data:/data
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 15s
+volumes:
+  data:

@@ -1,0 +1,35 @@
+Coilmin
+Copyright (c) 2026 Phan Văn Toàn (https://github.com/givoxxs). All rights reserved.
+
+This is proprietary software. It is not open source.
+
+1. No rights without an agreement. You may not use, run, copy, change, publish, pass on, rent, sell or sublicense this
+   software, its source code or its documentation, in whole or in part, unless you have a written licence agreement with
+   the copyright holder. Being able to read this repository, or having received a copy, gives you no such right. Where a
+   written agreement exists, it goes before this text.
+
+2. Certificates. Coilmin writes certificates (JSON files and HTML pages) that others are meant to check. Whoever
+   receives a certificate may open, copy, store and pass on that certificate unchanged, and may run the checkers in the
+   folder "checker" unchanged, to check certificates. Nothing else in this software comes with this permission.
+
+3. Your data stays yours. The copyright holder claims no rights in the data you enter, or in the plans, tickets and
+   reports made from it.
+
+4. Third-party software. The parts listed in THIRD_PARTY.md belong to their authors and stay under their own licences.
+   Nothing here limits the rights those licences give you.
+
+5. No warranty. Unless a written agreement says otherwise, and as far as the law allows, the software is provided "as
+   is", without warranty of any kind, and the copyright holder is not liable for any damage that comes from its use.
+   Check a plan before you cut metal by it.
+
+To ask for a licence, contact the copyright holder through https://github.com/givoxxs.
+
+--------------------------------------------------------------------------------------------------------------------------
+
+Tóm tắt tiếng Việt (bản tiếng Anh ở trên là bản có hiệu lực)
+
+Bản quyền (c) 2026 Phan Văn Toàn. Bảo lưu mọi quyền. Đây là phần mềm độc quyền, không phải mã nguồn mở. Không ai được
+dùng, chạy, sao chép, sửa, công bố, chuyển giao, cho thuê hay bán phần mềm, mã nguồn hoặc tài liệu này nếu không có hợp
+đồng cấp phép bằng văn bản với chủ sở hữu. Người nhận một chứng nhận do Coilmin tạo ra được mở, lưu, chuyển tiếp nguyên
+vẹn chứng nhận đó và chạy chương trình kiểm tra trong thư mục "checker" để kiểm tra nó. Dữ liệu bạn nhập, cùng kế hoạch
+và báo cáo tạo ra từ đó, là của bạn. Phần mềm của bên thứ ba giữ giấy phép riêng của họ.

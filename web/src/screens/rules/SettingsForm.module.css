@@ -1,0 +1,137 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.section > h2 + p {
+  margin-top: calc(-1 * var(--s3));
+}
+
+.section + .section {
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line);
+}
+
+/* one rule per line: name, value, what it does */
+.section .rule {
+  display: grid;
+  grid-template-columns: 220px 190px minmax(0, 1fr);
+  gap: var(--s1) var(--s4);
+  align-items: start;
+}
+
+/* numbers of all kinds in one column, their units behind it */
+.section .rule input[inputmode='decimal'] {
+  flex: none;
+  width: 120px;
+}
+
+.section .rule > label {
+  padding-top: 7px;
+}
+
+.section .rule > [role='alert'] {
+  grid-row: 2;
+  grid-column: 2 / -1;
+}
+
+.section .rule > [id$='-hint'] {
+  grid-row: 1;
+  grid-column: 3;
+  max-width: 72ch;
+  padding-top: 7px;
+  font-size: var(--t-table);
+}
+
+.example {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink);
+}
+
+.unusual {
+  display: flex;
+  gap: var(--s1);
+  margin-top: 2px;
+  color: var(--gap-ink);
+  font-weight: 600;
+}
+
+.unusual svg {
+  margin-top: 2px;
+}
+
+.odd {
+  color: var(--gap-ink);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: calc(-1 * var(--s2)) 0 0 236px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s3);
+}
+
+.short {
+  width: 240px;
+}
+
+.short input {
+  width: 120px;
+}
+
+@media (max-width: 1000px) {
+  .section .rule {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .section .rule > span:not([id]) {
+    max-width: 190px;
+  }
+
+  .section .rule > [id$='-hint'] {
+    grid-row: auto;
+    grid-column: 2;
+    padding-top: 0;
+  }
+
+  .presets {
+    margin-left: 216px;
+  }
+}
+
+@media (max-width: 560px) {
+  .section .rule {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section .rule > [role='alert'],
+  .section .rule > [id$='-hint'] {
+    grid-row: auto;
+    grid-column: 1;
+  }
+
+  .presets {
+    margin-left: 0;
+  }
+}

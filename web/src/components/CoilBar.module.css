@@ -1,0 +1,90 @@
+.bar {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.bar svg {
+  display: block;
+  overflow: visible;
+}
+
+.group {
+  outline: none;
+  transition: opacity 120ms;
+}
+
+.pick {
+  cursor: pointer;
+}
+
+.group:focus-visible .ring {
+  stroke: var(--action);
+  stroke-width: 2.5;
+}
+
+.ring {
+  fill: none;
+  stroke: transparent;
+}
+
+.chosen .ring {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.dimmed {
+  opacity: 0.28;
+}
+
+.width {
+  font: 500 12px var(--cond);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.caption {
+  fill: var(--ink-2);
+  font: 500 12px var(--cond);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.bracket {
+  fill: none;
+  stroke: var(--control);
+}
+
+.tip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: 320px;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--control);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--t-table);
+  pointer-events: none;
+}
+
+.tip strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

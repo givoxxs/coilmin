@@ -1,0 +1,40 @@
+.headline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding: var(--s4) var(--s5);
+}
+
+.loss {
+  font-size: var(--t-figure);
+  line-height: 1.2;
+}
+
+.headline p {
+  max-width: none;
+}
+
+.floor {
+  margin-top: var(--s1);
+  font-size: var(--t-head);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  color: var(--ink-2);
+  font-size: var(--t-table);
+}
+
+.checked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--action-strong);
+  font-weight: 600;
+}
+
+.missing {
+  color: var(--problem);
+}

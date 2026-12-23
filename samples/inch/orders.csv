@@ -1,0 +1,68 @@
+Order,Customer,Grade,Finish,Thickness (in),Strip width (in),Quantity (lb),Max strip coil (lb),Due date,Priority,Type
+SO-7300,Shelving Co,A1011 CS,P&O,0.12,15.1875,33100,7600,2026-12-17,normal,order
+SO-7301,Furniture Plant,A1011 CS,P&O,0.12,5.25,11000,2600,2026-12-18,low,order
+SO-7302,Drywall Systems,A1011 CS,P&O,0.12,5.6875,5500,,2026-12-17,normal,order
+SO-7303,Auto Parts Ltd,A1011 CS,P&O,0.12,7.1875,17600,3600,2026-12-22,normal,order
+SO-7304,Tube works B,A1011 CS,P&O,0.12,9.8125,5500,5000,2026-12-16,normal,order
+SO-7305,Drywall Systems,A1011 CS,P&O,0.12,13.25,22000,,2026-12-17,normal,order
+SO-7306,Shelving Co,A1011 CS,P&O,0.12,8.125,26500,,2026-12-24,normal,order
+SO-7307,Shelving Co,A1011 CS,P&O,0.12,13.4375,5500,6800,2026-12-20,normal,order
+SO-7308,Tube works A,A1011 CS,P&O,0.12,6.9375,26500,,2026-12-18,normal,order
+SO-7309,Cable Tray Inc,A1011 CS,P&O,0.12,5.25,22000,2600,2026-12-25,normal,order
+SO-7310,Drywall Systems,A1011 CS,P&O,0.12,6.3125,26500,,2026-12-15,must,order
+SO-7311,Cable Tray Inc,A1011 CS,P&O,0.075,5.0625,5500,,2026-12-22,normal,order
+SO-7312,Tube works B,A1011 CS,P&O,0.075,7.0625,13200,3500,2026-12-17,normal,order
+SO-7313,Auto Parts Ltd,A1011 CS,P&O,0.075,2.375,11000,,2026-12-15,normal,order
+SO-7314,Tube works B,A1011 CS,P&O,0.075,7.875,33100,,2026-12-22,normal,order
+SO-7315,Drywall Systems,A1011 CS,P&O,0.075,14.0625,11000,,2026-12-23,normal,order
+SO-7316,Drywall Systems,A1011 CS,P&O,0.075,3.125,13200,1500,2026-12-21,normal,order
+SO-7317,Tube works A,A1011 CS,P&O,0.075,8.4375,11000,,2026-12-15,normal,order
+SO-7318,Furniture Plant,A1011 CS,P&O,0.075,13.75,5500,6900,2026-12-23,must,order
+SO-7319,Auto Parts Ltd,A1011 CS,P&O,0.075,6.6875,33100,,2026-12-25,must,order
+SO-7320,Auto Parts Ltd,A1011 CS,P&O,0.075,5.375,13200,2600,2026-12-18,low,order
+SO-7321,Auto Parts Ltd,A1011 CS,P&O,0.075,6.5625,11000,,2026-12-18,normal,order
+SO-7322,Cable Tray Inc,A1011 CS,P&O,0.075,2.9375,5500,,2026-12-18,normal,order
+SO-7323,Furniture Plant,A1008 CS,oiled,0.06,7.875,8400,4000,2026-12-16,must,order
+SO-7324,Tube works B,A1008 CS,oiled,0.06,14.125,16800,7200,2026-12-17,normal,order
+SO-7325,Furniture Plant,A1008 CS,oiled,0.06,4.0625,5300,2100,2026-12-20,normal,order
+SO-7326,Tube works B,A1008 CS,oiled,0.06,10.5,25100,,2026-12-17,normal,order
+SO-7327,Shelving Co,A1008 CS,oiled,0.06,5.25,16800,,2026-12-23,normal,order
+SO-7328,Profile Mill,A1008 CS,oiled,0.06,2.6875,31300,,2026-12-22,normal,order
+SO-7329,Auto Parts Ltd,A1008 CS,oiled,0.06,15.6875,16800,,2026-12-23,normal,order
+SO-7330,Drywall Systems,A1008 CS,oiled,0.06,10.375,10400,,2026-12-19,low,order
+SO-7331,Tube works A,A1008 CS,oiled,0.06,5.875,10400,,2026-12-25,normal,order
+SO-7332,Auto Parts Ltd,A1008 CS,oiled,0.06,5.5,31300,2800,2026-12-22,normal,order
+SO-7333,Tube works A,A1008 CS,oiled,0.036,10.3125,21800,,2026-12-17,normal,order
+SO-7334,Furniture Plant,A1008 CS,oiled,0.036,7.3125,9000,,2026-12-20,low,order
+SO-7335,Furniture Plant,A1008 CS,oiled,0.036,8.5625,18300,,2026-12-21,normal,order
+SO-7336,Tube works B,A1008 CS,oiled,0.036,6.25,14600,,2026-12-20,low,order
+SO-7337,Auto Parts Ltd,A1008 CS,oiled,0.036,5.375,21800,,2026-12-18,normal,order
+SO-7338,Furniture Plant,A1008 CS,oiled,0.036,3,18300,,2026-12-19,normal,order
+SO-7339,Cable Tray Inc,A1008 CS,oiled,0.036,2.5625,4600,,2026-12-15,normal,order
+SO-7340,Shelving Co,A1008 CS,oiled,0.036,8.25,11000,,2026-12-17,normal,order
+SO-7341,Drywall Systems,A1008 CS,oiled,0.036,13.9375,9000,7100,2026-12-19,normal,order
+SO-7342,Tube works A,A653 CS G60,G60,0.048,3,6600,,2026-12-25,low,order
+SO-7343,Auto Parts Ltd,A653 CS G60,G60,0.048,6.875,6600,,2026-12-15,normal,order
+SO-7344,Tube works B,A653 CS G60,G60,0.048,10.5,8400,,2026-12-17,normal,order
+SO-7345,Auto Parts Ltd,A653 CS G60,G60,0.048,11,6600,,2026-12-21,normal,order
+SO-7346,Furniture Plant,A653 CS G60,G60,0.048,4.375,9900,,2026-12-15,must,order
+SO-7347,Tube works A,A653 CS G60,G60,0.048,6.125,4200,,2026-12-24,normal,order
+SO-7348,Tube works A,A653 CS G60,G60,0.048,13.9375,24900,7100,2026-12-14,must,order
+SO-7349,Shelving Co,A653 CS G60,G60,0.048,3.4375,16500,,2026-12-15,normal,order
+SO-7350,Furniture Plant,A653 CS G60,G60,0.048,3.75,24900,,2026-12-14,normal,order
+SO-7351,Tube works B,A653 CS G60,G60,0.048,13.25,20100,,2026-12-16,normal,order
+SO-7352,Profile Mill,A653 CS G60,G60,0.048,11.125,20100,5600,2026-12-20,normal,order
+SO-7353,Tube works A,A653 CS G60,G60,0.024,9.75,13200,4900,2026-12-21,must,order
+SO-7354,Cable Tray Inc,A653 CS G60,G60,0.024,9.375,13200,,2026-12-14,normal,order
+SO-7355,Auto Parts Ltd,A653 CS G60,G60,0.024,2.8125,17600,,2026-12-19,low,order
+SO-7356,Tube works B,A653 CS G60,G60,0.024,6.6875,13200,,2026-12-20,normal,order
+SO-7357,Shelving Co,A653 CS G60,G60,0.024,5.375,17600,,2026-12-14,normal,order
+SO-7358,Drywall Systems,A653 CS G60,G60,0.024,2.625,22000,1300,2026-12-21,must,order
+SO-7359,Tube works A,A653 CS G60,G60,0.024,7,13200,3500,2026-12-16,must,order
+SO-7360,Drywall Systems,A1011 HSLAS 50,P&O,0.16,14.5,8800,,2026-12-16,normal,order
+SO-7361,Tube works B,A1011 HSLAS 50,P&O,0.16,6.75,8800,3400,2026-12-22,normal,order
+SO-7362,Auto Parts Ltd,A1011 HSLAS 50,P&O,0.16,4.5,13200,,2026-12-23,normal,order
+SO-7363,Shelving Co,A1011 HSLAS 50,P&O,0.16,4.3125,22000,,2026-12-24,normal,order
+SO-7390,Shelving Co,A1011 CS,P&O,0.105,5.5,8800,,2026-12-17,normal,order
+SO-7391,Profile Mill,304,,0.06,3.75,3300,,2026-12-19,normal,order
+STOCK-2.375x.075,,A1011 CS,P&O,0.075,2.375,13200,,,normal,stock
