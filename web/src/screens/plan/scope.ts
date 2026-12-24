@@ -1,4 +1,4 @@
-import type { Batch, Issue } from '../../api/types'
+import type { Batch, Issue, PlanIssue } from '../../api/types'
 
 type Amount = { count: number; kg: number }
 
@@ -15,11 +15,17 @@ const total = (rows: readonly { weight_kg: number }[]): Amount => ({
   kg: rows.reduce((sum, row) => sum + row.weight_kg, 0),
 })
 
+/** An order without a coil that can be used for it, so that it is in no plan. */
+export const isLeftOut = (issue: Issue) => issue.scope === 'order' && issue.level === 'error'
+
+export const leftToday = ({ issues, orders }: Pick<Batch, 'issues' | 'orders'>): PlanIssue[] =>
+  issues.filter(isLeftOut).map((issue) => ({ ...issue, order: orders.find((o) => o.id === issue.id) }))
+
 /** What a search would work on, from the batch and the data check the server made of it. */
 export function scopeOf({ coils, orders, constraints, issues }: Pick<Batch, 'coils' | 'orders' | 'constraints' | 'issues'>): Scope {
   const [skipCoils, skipOrders] = [new Set(constraints.skip_coils), new Set(constraints.skip_orders)]
   const badCoils = new Set(issues.filter((i) => i.scope === 'coil' && (i.level === 'error' || i.code === 'coil_no_order')).map((i) => i.id))
-  const badOrders = issues.filter((i) => i.scope === 'order' && i.level === 'error')
+  const badOrders = issues.filter(isLeftOut)
   const badIds = new Set(badOrders.map((i) => i.id))
   const wanted = orders.filter((o) => !skipOrders.has(o.id) && !badIds.has(o.id))
   return {

@@ -1,0 +1,8 @@
+/* one line where there is room: every line here is a row less in the table below */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  margin-block: -4px; /* the button is higher than the text, whose first line belongs beside the sign */
+}

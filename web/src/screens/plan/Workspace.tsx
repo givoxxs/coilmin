@@ -4,6 +4,7 @@ import { Button } from '../../components/Button'
 import { useI18n } from '../../i18n'
 import { assignStripColors } from '../../lib/stripColors'
 import { useFormat } from '../../lib/useFormat'
+import { isFlag, usePreference } from '../../lib/usePreference'
 import { AddRunDialog } from './AddRunDialog'
 import { DraftBar } from './DraftBar'
 import { addRun, reuse } from './edits'
@@ -33,7 +34,8 @@ export function Workspace({ batch, saved, draft, children, left = [], locks, onF
   saveUnknown?: boolean // runs whose coil or orders are not in the data may be saved as well
   tools?: ReactNode
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const [zoom, setZoom] = usePreference('zoomStrips', false, isFlag)
   const f = useFormat()
   const [picked, setPicked] = useState<string | null>(null)
   const [opened, setOpened] = useState<string | null>(null)
@@ -100,7 +102,7 @@ export function Workspace({ batch, saved, draft, children, left = [], locks, onF
 
   return (
     <>
-      <div className={css.columns}>
+      <div className={css.columns} data-zoom={zoom}>
         <section className={css.runs} aria-label={t('plan.runs.title')}>
           <div className={css.head}>
             <h2>{t('plan.runs.title')}</h2>
@@ -108,6 +110,14 @@ export function Workspace({ batch, saved, draft, children, left = [], locks, onF
               {t('count.runs', { count: items.length })}, {t('count.setups', { count: priced.totals.setups })}
             </span>
             <div className={css.tools}>
+              <details className="termHelp">
+                <summary>{lang === 'vi' ? 'Thuật ngữ' : 'Glossary'}</summary>
+                <div>
+                  <p><strong>{t('plan.runs.setup')}</strong>: {lang === 'vi' ? 'cách bố trí dao để cắt ra các khổ băng cần có.' : 'knife layout for the required strip widths.'}</p>
+                  <p><strong>{t('data.col.run')}</strong>: {lang === 'vi' ? 'một lần đưa cuộn qua máy. Nhiều lần xả có thể dùng chung một bộ dao.' : 'one pass of a coil. Several runs can share a setup.'}</p>
+                </div>
+              </details>
+              <Button small aria-pressed={zoom} onClick={() => setZoom(!zoom)}>{zoom ? (lang === 'vi' ? 'Thu gọn' : 'Collapse') : (lang === 'vi' ? 'Phóng to sơ đồ' : 'Zoom strips')}</Button>
               {tools}
               <Button small icon="plus" onClick={() => setAdding(true)}>
                 {t('plan.runs.add')}
@@ -134,7 +144,7 @@ export function Workspace({ batch, saved, draft, children, left = [], locks, onF
                 <div className={`panel ${css.setups}`}>
                   {group.setups.map((setup) => (
                     <div key={setup[0]?.row.key} className={css.setup}>
-                      <div className={css.setupName}>
+                      <div className={css.setupName} title={lang === 'vi' ? 'Các lần xả trong nhóm này dùng chung một bộ dao.' : 'Runs in this group share a knife layout.'}>
                         {setup[0]?.run && (
                           <>
                             <span className="small">{t('plan.runs.setup')}</span>

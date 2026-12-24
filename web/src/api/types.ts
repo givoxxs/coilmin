@@ -239,7 +239,8 @@ export type BatchSummary = {
   grades: string[]
   running_job: string | null
   plans: number
-  latest: { plan_id: string; metal_pct: number | null; metal_floor_pct: number | null; orders_short: number } | null
+  /** The newest plan that breaks no rule. Only when all break some it is one of those: `feasible` is false and the loss means nothing. */
+  latest: { plan_id: string; feasible: boolean; metal_pct: number | null; metal_floor_pct: number | null; orders_short: number } | null
 }
 
 export type StopReason = 'time' | 'user' | 'proven' | 'settled' | 'stalled' | 'broken'
@@ -278,11 +279,14 @@ export type Batch = {
 /** The fields a user may change; each one is replaced as a whole. */
 export type BatchPatch = Partial<Pick<Batch, 'name' | 'settings' | 'coils' | 'orders' | 'constraints' | 'actual'>>
 
+/** An order without a usable coil is not in the view; `order` is what it was when the plan was made. */
+export type PlanIssue = Issue & { order?: OrderRow }
+
 export type Plan = PlanSummary & {
   batch_id: string
   runs: RunRow[]
   view: View
-  issues: Issue[]
+  issues: PlanIssue[]
   groups: { all: number; settled: number } | null
   width_unit: WidthUnit
   weight_unit: WeightUnit

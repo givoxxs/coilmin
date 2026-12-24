@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "samples"))
 
 from coilmin.domain import CoilRow, Constraints, OrderRow, RunRow, Settings
 from coilmin.quick import check
-from coilmin_server.exporter import number, plan_csv, plan_xlsx
+from coilmin_server.exporter import TEXT, number, plan_csv, plan_xlsx
 from coilmin_server.importer import inspect, read
 from make import by_hand
 from make import rows as demo_rows
@@ -115,8 +115,7 @@ def test_summary_tells_cost_loss_floor_and_where_the_money_goes(plain):
     )
     whole = totals["total_cost"]
     for part, name in PARTS.items():
-        if part != "shortage":  # its name comes back among the quantities
-            assert got[name][:2] == pytest.approx((totals["breakdown"][part], totals["breakdown"][part] / whole)), name
+        assert got[name][:2] == pytest.approx((totals["breakdown"][part], totals["breakdown"][part] / whole)), name
     assert totals["breakdown"].keys() == PARTS.keys()
     assert sum(totals["breakdown"].values()) == pytest.approx(whole)
     assert got["Head and tail scrap (kg)"][0] == 123.4
@@ -264,6 +263,36 @@ def test_orders_that_need_attention_stand_out(plain):
     marked = {r[0].value for r in rows if r[0].fill.fill_type}
     assert marked == {o["id"] for o in view["orders"] if o["state"] in ("short", "none", "over")}
     assert marked
+
+
+@pytest.mark.parametrize("lang", ["en", "vi"])
+def test_orders_that_no_coil_can_serve_are_listed_first(plain, lang):
+    settings, _, _, _, view = plain
+    lost = [
+        OrderRow(id="=X1", customer="Nam Á", grade="DX51D", thickness_mm=3, width_mm=140, weight_kg=4000, due="2026-12-30"),
+        OrderRow(id="S1", grade="DX51D", thickness_mm=3, width_mm=90, weight_kg=9000, kind="stock"),
+    ]
+    data = plan_xlsx(view, settings, "Week 51", lang, [o.model_dump(mode="json") for o in lost])
+    book = load_workbook(io.BytesIO(data))
+    ws = book[SHEETS[lang][3]]
+    rows, total = table(ws)
+    assert len(rows) == len(view["orders"]) + 2
+    say = {name: text[lang == "vi"] for name, text in TEXT.items()}
+    first = rows[0]
+    assert [first[say[k]] for k in ("order", "customer", "state", "grade", "in_runs")] == [
+        "=X1", "Nam Á", say["state.unserved"], "DX51D", None,
+    ]  # fmt: skip
+    assert [first[f"{say[k]} (kg)"] for k in ("ordered", "least", "most", "planned", "missing")] == [4000, None, None, 0, None]
+    assert ws["A2"].fill.fill_type and ws["A3"].fill.fill_type
+    assert total[f"{say['planned']} (kg)"] == pytest.approx(sum(o["delivered_kg"] for o in view["orders"]))
+    got = summary(book[SHEETS[lang][0]])
+    assert got[say["orders_unserved"]][0] == 1 and got[f"{say['unserved_kg']} (kg)"][0] == 4000  # stock is no order
+    assert got[say["orders_short"]][0] == view["totals"]["orders_short"]
+
+
+def test_no_word_about_orders_without_a_coil_where_there_are_none(plain):
+    settings, _, _, _, view = plain
+    assert TEXT["orders_unserved"][0] not in summary(sheets(view, settings)["Summary"])
 
 
 def test_sheets_are_ready_to_read_and_to_print(plain):
@@ -456,3 +485,14 @@ def test_the_name_of_a_shipped_line_is_written_in_the_language_of_the_reader():
     ):
         named = settings.model_copy(update={"name": name})
         assert sheets(view, named, lang=lang)["Summary"]["A2"].value.endswith(shown)
+
+
+@pytest.mark.parametrize("state", ["ok", "short", "over", "none", "stock"])
+def test_an_order_is_called_the_same_on_the_screen_and_in_excel(state):
+    screen = (ROOT / "web/src/i18n/common.vi.ts").read_text(encoding="utf-8")
+    assert f"'orderState.{state}': '{TEXT[f'state.{state}'][1]}'" in screen
+
+
+def test_an_order_without_a_coil_is_called_the_same_on_the_screen_and_in_excel():
+    for lang, text in zip(("en", "vi"), TEXT["state.unserved"], strict=True):
+        assert f"'plan.orders.noCoil': '{text}'" in (ROOT / f"web/src/i18n/plan.{lang}.ts").read_text(encoding="utf-8")

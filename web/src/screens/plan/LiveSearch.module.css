@@ -56,23 +56,25 @@
 }
 
 .planKey {
-  border-color: var(--action);
+  border-color: var(--plan-line);
 }
 
 .floorKey {
   border-color: var(--floor);
+  border-top-style: dashed;
 }
 
 .planLine,
 .floorLine {
   fill: none;
-  stroke: var(--action);
+  stroke: var(--plan-line);
   stroke-width: 2;
   stroke-linejoin: round;
 }
 
 .floorLine {
   stroke: var(--floor);
+  stroke-dasharray: 5 3;
 }
 
 .between {

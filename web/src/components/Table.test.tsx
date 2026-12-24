@@ -110,6 +110,19 @@ describe('Table', () => {
     expect(document.activeElement).toBe(widthOf('C-900'))
   })
 
+  it('brings a row of a long list into view when told to go there, not only near it', () => {
+    const columns: Column<Row>[] = [{ key: 'width', header: 'Width', control: true, cell: (r) => <input aria-label={`Width of ${r.id}`} /> }]
+    const rows = Array.from({ length: 1000 }, (_, i): Row => ({ id: `C-${i + 1}`, width: i }))
+    const seen: string[] = []
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+      seen.push(`${this.tagName} ${this.querySelector('input')?.getAttribute('aria-label')}`)
+    })
+    show(<Table label="Coils" columns={columns} rows={rows} rowKey={(r) => r.id} height={400} goTo={{ row: 'C-900', column: 'width' }} />)
+    expect(document.activeElement).toBe(widthOf('C-900'))
+    expect(seen).toContain('TR Width of C-900')
+    scroll.mockRestore()
+  })
+
   it('opens rows with the mouse and with the keyboard', async () => {
     const open = vi.fn()
     show(<Harness count={12} onOpen={open} />)
@@ -149,5 +162,19 @@ describe('Table', () => {
   it('says that it is empty', () => {
     show(<Harness count={0} />)
     expect(screen.getByText('No rows')).toBeInstanceOf(HTMLElement)
+  })
+
+  it('brings a list that gets the focus out from under a column that stays in place', async () => {
+    const shown = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const list = (name: string): Column<Row> => ({
+      key: name, header: name, control: true, cell: (r) => <select aria-label={`${name} of ${r.id}`}><option>1</option></select>,
+    })
+    show(<Table label="Coils" columns={[list('Kind'), list('State')]} rows={[{ id: 'C-1', width: 1 }]} rowKey={(r) => r.id} />)
+    const user = userEvent.setup()
+    screen.getByLabelText('Kind of C-1').focus()
+    shown.mockClear()
+    await user.tab()
+    expect(shown.mock.contexts).toEqual([screen.getByLabelText('State of C-1').closest('td')])
+    shown.mockRestore()
   })
 })

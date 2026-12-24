@@ -9,6 +9,14 @@
   overflow: visible;
 }
 
+/* drawn for the width of the window; paper has its own */
+@media print {
+  .bar svg {
+    width: 100%;
+    height: auto;
+  }
+}
+
 /* the ring inside the drawing shows the focus */
 .group:focus-visible {
   outline: none;
@@ -123,3 +131,4 @@
   align-items: center;
   gap: 6px;
 }
+.dim:not(:hover,:focus) { opacity:.34 }

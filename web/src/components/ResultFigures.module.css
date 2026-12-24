@@ -61,7 +61,7 @@
   height: 13px;
   margin: 0 8px -2px 2px;
   border-radius: 0;
-  background: var(--action);
+  background: var(--plan-line);
 }
 
 .other {
@@ -119,8 +119,8 @@
   .value { margin-block: 3px; letter-spacing: -0.02em; }
   .figures > div:has(.gap) .value { color: var(--gap-ink); }
   .figures > div:first-child:has(.plan) .value,
-  .gain { color: var(--action); font-size: min(var(--t-figure) + 4px, var(--fit)); }
-  .figures > div:has(.gain) .detail { font-weight: 600; color: var(--action-strong); }
+  .gain { color: var(--ink); font-size: min(var(--t-figure) + 4px, var(--fit)); }
+  .figures > div:has(.gain) .detail { font-weight: 600; color: var(--success); }
 }
 
 @media screen and (min-width: 541px) {

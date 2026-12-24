@@ -32,9 +32,16 @@ class Line(Body):
     settings: Settings
 
 
+class Search(Body):
+    query: Name
+    exclude: PlanId | None = None
+    offset: int = Field(default=0, ge=0)
+
+
 class NewBatch(Body):
     name: Name | None = None  # only the demo has a name of its own
     line_id: str | None = None
+    settings: Settings | None = None  # instead of those of the line
     sample: Literal["metric", "inch"] | None = None
     lang: Annotated[str, Field(max_length=20)] = "en"  # of the names in the demo data
 

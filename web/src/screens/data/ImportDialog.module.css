@@ -41,6 +41,7 @@
 .file > div:first-child {
   min-width: 200px;
   overflow-wrap: anywhere;
+  outline: none;
 }
 
 .headerRow {
@@ -96,6 +97,35 @@
   font-weight: 600;
 }
 
-.space {
-  flex: 1;
+/* what the import comes to, beside its button and in sight however long the page above is */
+.outcome {
+  flex: 1 1 260px;
+  align-self: center;
+  max-width: none;
+  text-align: right;
+}
+
+.outcome button {
+  margin-left: var(--s1);
+}
+
+/* where "Show the errors" leads: marked, also after a click with the mouse */
+.errors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  scroll-margin-top: var(--s2);
+}
+
+.errors:focus {
+  outline: 2px solid var(--problem);
+  outline-offset: 4px;
+  border-radius: var(--r-sm);
+}
+
+.money {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin-top: var(--s2);
 }

@@ -1,14 +1,14 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useSyncExternalStore } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { Batch, BatchPatch, Check, Plan, Problem, RunProblem, RunRow, View } from '../../api/types'
+import type { Batch, BatchPatch, Check, Inspection, OrderRow, Plan, Problem, ReadError, RunProblem, RunRow, View } from '../../api/types'
 import { BatchStore } from '../../app/batchStore'
 import { SessionContext } from '../../app/session'
 import { demo } from '../../fixtures/demo'
 import { show } from '../../testing/render'
 import { type Call, fakeServer, refuse, session } from '../../testing/server'
-import { demoBatch, handRuns, somePlan, summaryOf } from '../plan/testData'
+import { demoBatch, demoOrders, handRuns, somePlan, summaryOf } from '../plan/testData'
 import { CompareTab } from './CompareTab'
 
 const plan = somePlan()
@@ -59,8 +59,16 @@ async function open(plans: Plan[], { problems = [], run_problems = [], oldFits =
 
 beforeEach(() => sessionStorage.clear())
 
-const lost = Math.round(demo.hand.totals.metal_cost)
+/** Metal alone, as the large figures say it: without the assumed charge for short orders. */
+const steel = ({ totals }: View) => Math.round(totals.metal_cost - totals.breakdown.shortage)
+const lost = steel(demo.hand)
 const money = (value: number) => `€${Math.round(value).toLocaleString('en-US')}`
+const lacking = (view: View, short_kg: number, shortage = view.totals.breakdown.shortage): View => {
+  const { totals } = view
+  const metal_cost = totals.metal_cost - totals.breakdown.shortage + shortage
+  return { ...view, totals: { ...totals, short_kg, metal_cost, breakdown: { ...totals.breakdown, shortage } } }
+}
+const warnings = () => screen.getAllByRole('status').filter((notice) => /cannot be compared|got nothing/.test(notice.textContent ?? ''))
 
 describe('CompareTab', () => {
   it('asks for the plan that was run', async () => {
@@ -72,17 +80,82 @@ describe('CompareTab', () => {
 
   it('states the avoidable part in money and percent against plan and floor', async () => {
     await open([plan])
-    await screen.findByRole('heading', { name: new RegExp(`What was run lost ${money(lost)}`.replace('$', '\\$')) })
-    const best = Math.round(demo.plan.totals.metal_cost)
+    await screen.findByRole('heading', { name: new RegExp(`What was run lost ${money(lost)} of metal`.replace('$', '\\$')) })
+    const best = steel(demo.plan)
     const verdict = screen.getByText(/was avoidable under the rules/)
-    expect(verdict.textContent).toContain(`${money(best)} for the same orders`)
-    expect(verdict.textContent).toContain(`So ${money(lost - best)} was avoidable`)
+    expect(verdict.textContent).toContain(`${money(best)} of metal for the same orders`)
+    expect(verdict.textContent).toContain(`So ${money(lost - best)} of metal was avoidable`)
     expect(verdict.textContent).toContain(`${Math.round(((lost - best) / lost) * 100)}% of the loss`)
-    expect(verdict.closest('section')?.textContent).toContain('No plan can lose less than €9,949')
+    expect(verdict.closest('section')?.textContent).toContain('No plan that delivers as well as the Coilmin plan can lose less than €9,770')
     expect(verdict.textContent).toMatch(/so at most €[\d,]+ was avoidable/)
     const row = screen.getByRole('rowheader', { name: 'Metal loss' }).closest('tr')
     expect(row?.lastElementChild?.textContent).toBe(`+${money(lost - best)}`)
     expect(screen.queryByText('This is invented data')).toBeNull()
+  })
+
+  it('says the assumed charge for short orders beside the figures, never in them', async () => {
+    await open([plan])
+    const heading = await screen.findByRole('heading', { name: /What was run lost/ })
+    const [ran, best] = [demo.hand, demo.plan].map((view) => view.totals.breakdown.shortage)
+    const line = within(heading.closest('section') as HTMLElement).getByText(/^Not included is the assumed charge for short orders/)
+    expect(line.textContent).toContain(`${money(ran ?? 0)} in what was run`)
+    expect(best).toBeLessThan(ran ?? 0)
+    expect(line.textContent).not.toContain('leaves more weight short')
+    expect(heading.closest('section')?.textContent).not.toContain(money(demo.hand.totals.metal_cost))
+    // in the table it stands below the metal, and only the last line has it in its sum
+    const names = screen.getAllByRole('rowheader').map((cell) => cell.textContent)
+    expect(names.indexOf('Short orders (assumed charge)')).toBeGreaterThan(names.indexOf('Metal loss'))
+    expect(names).toContain('All costs with the assumed charge')
+  })
+
+  it.each([
+    ['says that the plan delivers less, however little is charged for it', 800, -5000, true],
+    ['does not say so when only the charge is higher', -1000, 5000, false],
+  ])('%s', async (_, kg, charge, said) => {
+    const { short_kg, breakdown } = demo.hand.totals
+    await open([{ ...plan, view: lacking(demo.plan, short_kg + kg, breakdown.shortage + charge) }])
+    const line = await screen.findByText(/^Not included is the assumed charge for short orders/)
+    expect(line.textContent?.includes('The Coilmin plan leaves more weight short')).toBe(said)
+  })
+
+  /** Nothing on the page may call one side the better one, or speak of what could have been saved. */
+  const noVerdict = () => {
+    expect(document.body.textContent).not.toMatch(/avoidable|does not beat|Difference in metal|floor of|No plan that delivers|could have saved|% (less|more)|use the actual metal value/)
+    expect(screen.queryByRole('img', { name: /Proven floor/ })).toBeNull()
+    expect(screen.queryByRole('textbox', { name: /working days per year/ })).toBeNull()
+    expect(document.querySelector('svg[preserveAspectRatio=none]')).toBeNull() // the bars beside each other
+  }
+
+  it.each([
+    ['what was run only did a part of the orders', demo.hand.totals.short_kg + 100_000, 500, /Check that what was run is complete/],
+    ['the plan leaves much more short', demo.hand.totals.short_kg, demo.plan.totals.short_kg + 40_000, /Compare with a plan that delivers more/],
+    ['the plan looks better and leaves a little more short', demo.hand.totals.short_kg, demo.hand.totals.short_kg + 3000, /Compare with a plan that delivers more/],
+  ])('gives no verdict, on screen or on paper, when %s', async (_, ran, best, advice) => {
+    await open([{ ...plan, view: lacking(demo.plan, best) }], { hand: lacking(demo.hand, ran) })
+    const title = await screen.findByText('The two losses cannot be compared')
+    const kg = (value: number) => Math.round(value).toLocaleString('en-US')
+    const weights = `lacks ${kg(ran)} kg of the least it should deliver, the Coilmin plan ${kg(best)} kg`
+    const check = () => {
+      expect(screen.getByText(title.textContent ?? '').closest('[role=status]')?.textContent?.replace(/\s/g, ' ')).toContain(weights)
+      expect(warnings()).toHaveLength(1)
+      screen.getByText(advice)
+      noVerdict()
+    }
+    check()
+    screen.getByText(/There is no estimate for a year, because the two sides did not cut the same work/)
+    // each loss is a share of the metal of its own side: the metal of the smaller one would make the other look bad
+    const { metal_value } = demo.plan.totals
+    const share = `${((100 * steel(demo.plan)) / metal_value).toFixed(2)}%`
+    expect(screen.getByText('Metal lost in the Coilmin plan').closest('div')?.textContent).toContain(share)
+    act(() => void dispatchEvent(new Event('beforeprint')))
+    check()
+    act(() => void dispatchEvent(new Event('afterprint')))
+  })
+
+  it('promises nothing more from a new plan when an old one did other work', async () => {
+    await open([{ ...plan, stale: true }], { hand: lacking(demo.hand, 100_000) })
+    await screen.findByText('Its runs were calculated again with the data of today. Plan again, then compare.')
+    noVerdict()
   })
 
   it('never calls the plan the best one', async () => {
@@ -148,16 +221,83 @@ describe('CompareTab', () => {
     const orders = demo.hand.orders.map((o, i) => (i < 2 ? { ...o, state: 'none' as const, short_kg: 1000, cost: 5000 } : o))
     const { id } = await open([plan], { hand: { ...demo.hand, orders } })
     await screen.findByText('2 orders got nothing from what was run')
-    screen.getByText(/adds €10,000 to the loss below/)
+    screen.getByText(/without the assumed charge of €10,000 for these orders/)
+    screen.getByText(orders.slice(0, 2).map((o) => o.id).join(', '))
+    // they weigh little: the two sides can still be compared
+    screen.getByText(/was avoidable under the rules/)
+    expect(document.body.textContent).not.toMatch(/did not cut the same work/)
     expect(screen.getByRole('link', { name: 'Go to the orders' }).getAttribute('href')).toContain(`${id}/data?view=orders`)
+    // a year of days on which the two did different work says nothing
+    screen.getByText(/There is no estimate for a year, because 2 orders in the data got nothing from what was run/)
+    expect(screen.queryByRole('textbox', { name: /working days per year/ })).toBeNull()
   })
 
-  it('says so when only the short orders make the difference', async () => {
+  it('names the first orders that were left out, and gives one notice when they make the comparison unfair', async () => {
+    const orders = demo.hand.orders.map((o, i) => (i < 10 ? { ...o, state: 'none' as const, short_kg: 10_000, cost: 5000 } : o))
+    await open([plan], { hand: { ...lacking(demo.hand, 103_000), orders } })
+    await screen.findByText('10 orders got nothing from what was run')
+    screen.getByText(`${orders.slice(0, 8).map((o) => o.id).join(', ')} and 2 more`)
+    expect(warnings()).toHaveLength(1)
+    expect(warnings()[0]?.textContent).toMatch(/did not cut the same work: what was run lacks 103,000.kg/)
+    noVerdict()
+  })
+
+  it('speaks of a single order as one', async () => {
+    const orders = demo.hand.orders.map((o, i) => (i < 1 ? { ...o, state: 'none' as const, short_kg: 1000, cost: 5000 } : o))
+    await open([plan], { hand: { ...demo.hand, orders } })
+    await screen.findByText('1 order got nothing from what was run')
+    expect(warnings()[0]?.textContent).toMatch(/€5,000 for this order. If it was not meant for this day, take it out/)
+  })
+
+  it('claims nothing avoidable, and no floor, when what was run only lost less because it delivered less', async () => {
     const { totals } = demo.hand
-    const shortage = totals.breakdown.shortage + 50_000
-    await open([plan], { hand: { ...demo.hand, totals: { ...totals, breakdown: { ...totals.breakdown, shortage } } } })
-    await screen.findByText(/All of it is the charge for orders that came out short/)
-    expect(screen.queryByText(/of the avoidable part/)).toBeNull()
+    const hand = (short_kg: number): View =>
+      ({ ...demo.hand, totals: { ...totals, short_kg, breakdown: { ...totals.breakdown, shortage: totals.metal_cost - 5000 } } })
+    const { again } = await open([plan], { hand: hand(500) }) // hardly more than the plan lacks
+    await screen.findByRole('heading', { name: /What was run lost €5,000 of metal/ })
+    screen.getByText(/It does not beat what was run/)
+    screen.getByText(/The proven floor of €9,770 only speaks about plans that keep the rules and deliver as well as the Coilmin plan/)
+    expect(document.body.textContent).not.toMatch(/was avoidable|No plan that delivers as well as the Coilmin plan can lose less than/)
+    again()
+    cleanup()
+    await open([plan], { hand: hand(3000) })
+    await screen.findByText('The two losses cannot be compared')
+    noVerdict()
+  })
+
+  it('goes on saying which rows of the file are missing, on paper too', async () => {
+    const { store, user } = await open([plan], { actual: [] })
+    const bad: ReadError = { row: 3, column: 'coil', value: '', code: 'needed', message: 'Needed.', params: {} }
+    const inspection: Inspection = {
+      sheets: [], sheet: null, header_row: 1, rows: 3, columns: [{ index: 0, name: 'Coil', samples: ['C1'], currency: null }],
+      fields: [{ name: 'coil', required: true }], mapping: { coil: 0 }, width_unit: 'mm', thickness_unit: 'mm', weight_unit: 'kg',
+      price_unit: 'kg', decimal: '.', date_order: 'ymd', guessed_from: 'header', doubts: [],
+    }
+    const { id } = store.getState().batch as Batch
+    fakeServer({
+      'POST /import/inspect': () => inspection,
+      'POST /import/read': () => ({ rows: handRuns, errors: [bad], count: handRuns.length, skipped_blank: 0, skipped_totals: [], hidden_rows: 0 }),
+      [`PATCH /batches/${id}`]: () => ({ ...store.getState().batch, actual: handRuns, rev: 9 }),
+      [`POST /batches/${id}/check`]: () => ({ feasible: true, view: demo.hand, run_problems: [], issues: [] }),
+      [`GET /plans/${plan.id}`]: () => plan,
+    })
+    await user.click(screen.getByRole('button', { name: 'Import the plan that was run' }))
+    await user.upload(document.querySelector('input[type=file]') as HTMLInputElement, new File(['x'], 'shift.csv'))
+    const now = await screen.findByRole<HTMLButtonElement>('button', { name: /^Import \d+/ })
+    await waitFor(() => expect(now.disabled).toBe(false))
+    await user.click(now)
+    await screen.findByRole('heading', { name: /What was run lost/ })
+    const notice = screen.getByText(/row 3 of shift\.csv has errors, so its whole run was left out/).closest('[role=status]') as HTMLElement
+    for (const button of within(notice).getAllByRole('button')) expect(button.className).toContain('no-print')
+    await user.click(screen.getByRole('button', { name: 'Change what was run' }))
+    screen.getByText(/row 3 of shift\.csv has errors/)
+  })
+
+  it('says when the prices cannot belong together, as every figure is made of them', async () => {
+    const { coils } = demoBatch({})
+    await open([plan], { coils: coils.map((c) => ({ ...c, price_per_kg: 18_000 })) })
+    await screen.findByRole('heading', { name: /What was run lost/ })
+    screen.getByText(/^The coils have prices around .*too far apart/)
   })
 
   it('says when runs could not be counted', async () => {
@@ -173,7 +313,7 @@ describe('CompareTab', () => {
     const best = { ...plan, view: withHeadTail(demo.plan, 4000, 5000) }
     const { calls } = await open([best], { hand: withHeadTail(demo.hand, 3400, 4300) })
     await screen.findByText('Head and tail scrap is not part of these figures: €3,400 in what was run, €4,000 in the Coilmin plan.')
-    screen.getByText(new RegExp(`So ${money(lost - demo.plan.totals.metal_cost)} was avoidable`.replace('$', '\\$')))
+    screen.getByText(new RegExp(`So ${money(lost - steel(demo.plan))} of metal was avoidable`.replace('$', '\\$')))
     const last = (name: string) => screen.getByRole('rowheader', { name }).closest('tr')?.lastElementChild?.textContent
     expect(last('Head and tail scrap')).toBe('-€600')
     expect(last('Head and tail scrapped')).toMatch(/^-700.kg$/)
@@ -208,7 +348,7 @@ describe('CompareTab', () => {
   it('does without a plan and offers to find one', async () => {
     await open([])
     await screen.findByRole('heading', { name: /What was run lost/ })
-    screen.getByText(/of it is not lost metal but the charge for/)
+    screen.getByText(/^Not included is the assumed charge of €[\d,]+ for \d+ orders that together lack/)
     screen.getByRole('heading', { name: 'Costs of what was run' }) // there is no difference to speak of
     screen.getByRole('link', { name: 'Find a plan' })
     expect(screen.queryByText(/was avoidable/)).toBeNull()
@@ -220,10 +360,17 @@ describe('CompareTab', () => {
     expect(screen.queryByText(/An estimate from your own assumption/)).toBeNull()
     await user.type(screen.getByRole('textbox', { name: /working days per year/ }), '200{Enter}')
     await screen.findByText(/An estimate from your own assumption that 200 days/)
-    const { totals: a } = demo.hand
-    const { totals: b } = demo.plan
-    const metal = Math.round(a.metal_cost) - Math.round(b.metal_cost) - (a.breakdown.shortage - b.breakdown.shortage)
-    screen.getByText(money(Math.round(metal) * 200)) // the amount as it is written on the page, times the days
+    screen.getByText(money((lost - steel(demo.plan)) * 200)) // the amount as it is written on the page, times the days
+  })
+
+  it('finds the orders without a usable coil among those of the corrections too', async () => {
+    const order = { ...(demoOrders[0] as OrderRow), id: 'SO-9000', grade: 'DX51D' }
+    const issue = { level: 'error', scope: 'order', id: 'SO-9000', code: 'order_no_grade', params: { grade: 'DX51D' }, message: 'no coil of this grade' } as const
+    const { user } = await open([plan], { orders: [...demoOrders, order], issues: [issue] })
+    await screen.findByRole('heading', { name: /What was run lost/ })
+    await user.click(screen.getByRole('button', { name: 'Change what was run' }))
+    await user.type(await screen.findByRole('searchbox', { name: 'Find an order' }), 'so-9000')
+    within(screen.getByRole('table', { name: 'Orders' })).getByText('No usable coil')
   })
 
   it('keeps corrections of what was run', async () => {

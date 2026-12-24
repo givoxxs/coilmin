@@ -2,10 +2,11 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
-import type { Settings } from '../../api/types'
+import type { CoilRow, Settings } from '../../api/types'
 import { demo } from '../../fixtures/demo'
 import { UnitsProvider } from '../../lib/useFormat'
 import { show } from '../../testing/render'
+import { MoneyWarning } from './MoneyWarning'
 import { SettingsForm } from './SettingsForm'
 
 function open(change: Partial<Settings> = {}, problems?: Record<string, string>) {
@@ -144,10 +145,55 @@ describe('SettingsForm', () => {
   it('takes a currency in small letters and refuses a sign', async () => {
     const { user, kept } = open()
     await retype(user, 'Currency', 'vnd')
-    expect(kept.settings.currency).toBe('VND')
+    expect(screen.getByRole('dialog', { name: 'Change the currency to VND' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
     await retype(user, 'Currency', '$')
-    expect(kept.settings.currency).toBe('VND')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(kept.settings).toEqual(demo.settings)
     expect(screen.getByRole('alert').textContent).toContain('“$” is not a currency code')
+  })
+
+  it('changes the currency only together with the two prices that depend on it', async () => {
+    const { user, kept } = open()
+    await retype(user, 'Currency', 'VND')
+    const dialog = within(screen.getByRole('dialog'))
+    const prices = () => dialog.getAllByRole<HTMLInputElement>('textbox')
+    expect(document.activeElement).toBe(prices()[0])
+    expect(dialog.getByText(/So far they are 1\.10\sEUR\/kg and 420\sEUR\/h/)).toBeTruthy()
+    await user.keyboard('0{Enter}') // a price of nothing is none
+    await user.click(dialog.getByRole('button', { name: 'Change to VND' }))
+    expect(kept.settings.currency).toBe('EUR')
+    await user.clear(prices()[0] as HTMLInputElement)
+    await user.type(prices()[0] as HTMLInputElement, '17500')
+    await user.type(prices()[1] as HTMLInputElement, '1500000')
+    await user.click(dialog.getByRole('button', { name: 'Change to VND' }))
+    expect(kept.settings).toEqual({ ...demo.settings, currency: 'VND', price_per_kg: 17_500, line_cost_per_hour: 1_500_000 })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('changes nothing when the new prices are not filled in after all', async () => {
+    const { user, kept } = open()
+    await retype(user, 'Currency', 'VND')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.tab() // leaving the box must not ask again
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(box('Currency').value).toBe('EUR')
+    expect(kept.settings).toEqual(demo.settings)
+  })
+
+  it('warns for as long as an hour of the line costs less than a kilogram', async () => {
+    const { user } = open({ price_per_kg: 17_500 })
+    expect(screen.getByText(/One hour of the line costs only 420\sEUR\/h.*17,500(\.00)?\sEUR\/kg/)).toBeTruthy()
+    await retype(user, 'Price of metal', '1.1')
+    expect(screen.queryByText(/One hour of the line costs only/)).toBeNull()
+  })
+
+  it('names the coils whose price is in another currency, and does not send to the rules for them', () => {
+    const coils = Array.from({ length: 20 }, (_, i) => ({ id: `C${i + 1}`, price_per_kg: i < 7 ? 0.7 : 17_000 }) as CoilRow)
+    const settings = { ...demo.settings, currency: 'VND', price_per_kg: 17_500, line_cost_per_hour: 1_500_000 }
+    show(<MoneyWarning settings={settings} coils={coils} rules="#rules" />, { units: settings })
+    expect(screen.getByText(/^7 coils have prices that are too far from .* \(17,500\sVND\/kg\): C1, C2, C3, C4, C5 and 2 more\./)).toBeTruthy()
+    expect(screen.queryByRole('link')).toBeNull()
   })
 
   it('shows what the server has refused at the rule', () => {

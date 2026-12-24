@@ -32,7 +32,7 @@ const SECTIONS: readonly Section[] = [
 export function IssueSummary({ batch, onJump }: { batch: Batch; onJump: (sheet: Sheet, id: string) => void }) {
   const { t } = useI18n()
   const f = useFormat()
-  const [compact] = useState(() => window.matchMedia?.('(max-width: 720px)').matches ?? false)
+  const [phone] = useState(() => window.matchMedia?.('(max-width: 720px)').matches ?? false)
   const { issues, orders, coils } = batch
   if (orders.length === 0 || coils.length === 0) return null
 
@@ -58,7 +58,7 @@ export function IssueSummary({ batch, onJump }: { batch: Batch; onJump: (sheet: 
         const rows = scope === 'order' ? orders : coils
         const kg = rows.reduce((sum, r) => (ids.has(r.id) ? sum + r.weight_kg : sum), 0)
         return (
-          <details key={title} open={level !== 'info' && (blocked || !compact)}>
+          <details key={title} open={level !== 'info' && (blocked || !phone)}>
             <summary>
               <span className={level === 'error' && blocked ? css.problem : level !== 'info' ? css.warning : css.quiet}>
                 <Icon name={level === 'error' && !blocked ? 'warning' : icon} />

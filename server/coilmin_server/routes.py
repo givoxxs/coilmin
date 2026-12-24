@@ -137,6 +137,11 @@ def delete_line(line_id: str, ops: Ops) -> dict[str, bool]:
 # --- batches ---------------------------------------------------------------------------------------------------------
 
 
+@router.post("/search")
+def search(body: schemas.Search, ops: Ops) -> list[dict[str, str]]:
+    return ops.store.search(body.query, body.exclude, body.offset)
+
+
 @router.get("/batches")
 def batches(ops: Ops) -> list[dict[str, Any]]:
     return ops.planning.summaries()
@@ -149,7 +154,8 @@ def add_batch(body: schemas.NewBatch, ops: Ops) -> JSONResponse:
         name = body.name or NAMES[body.sample]
     elif body.name:
         line = ops.store.line(body.line_id) if body.line_id else ops.store.lines()[0]
-        empty = Data(Settings.model_validate_json(line["settings"]), [], [], schemas.Constraints())
+        settings = body.settings or Settings.model_validate_json(line["settings"])
+        empty = Data(settings, [], [], schemas.Constraints())
         columns = batch_columns(empty) | {"actual": "[]", "sample": 0}
         name = body.name
     else:

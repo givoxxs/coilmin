@@ -12,7 +12,7 @@ export function UndoButton({ changes }: { changes: Changes }) {
       <Button icon="undo" disabled={!last} onClick={() => undo()}>
         {t('do.undo')}
       </Button>
-      {last && <span className="muted small">{last.text}</span>}
+      {last && <span className="muted small" title={last.text}>{last.text}</span>}
     </span>
   )
 }

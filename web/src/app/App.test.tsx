@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '../i18n'
@@ -32,6 +32,20 @@ const open = (hash: string) => {
 
 const { settings } = someBatch()
 const line = (id: string, name: string) => ({ id, settings: { ...settings, name } })
+
+/** A window of this width (jsdom's is 1024, without a sidebar); the answer changes it. */
+function widthOf(width: number) {
+  const listeners = new Set<() => void>()
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: width >= Number(/min-width: (\d+)px/.exec(query)?.[1]),
+    addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+    removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+  }))
+  return (next: number) => act(() => {
+    width = next
+    for (const listener of listeners) listener()
+  })
+}
 
 beforeEach(() => {
   location.hash = ''
@@ -93,10 +107,10 @@ describe('the list of batches', () => {
     fakeServer({
       'GET /session': () => session,
       'GET /batches': () => [
-        someSummary({ id: 'a', name: 'Planned', plans: 2, latest: { plan_id: 'p', metal_pct: 2.57, metal_floor_pct: 1.94, orders_short: 3 } }),
+        someSummary({ id: 'a', name: 'Planned', plans: 2, latest: { plan_id: 'p', feasible: true, metal_pct: 2.57, metal_floor_pct: 1.94, orders_short: 3 } }),
         someSummary({ id: 'b', name: 'Busy', running_job: 'j' }),
         someSummary({ id: 'c', name: 'Fresh', grades: ['A', 'B', 'C', 'D'] }),
-        someSummary({ id: 'd', name: 'Hollow', plans: 1, latest: { plan_id: 'q', metal_pct: null, metal_floor_pct: null, orders_short: 7 } }),
+        someSummary({ id: 'd', name: 'Hollow', plans: 1, latest: { plan_id: 'q', feasible: true, metal_pct: null, metal_floor_pct: null, orders_short: 7 } }),
       ],
     })
     open('#/batches')
@@ -107,6 +121,28 @@ describe('the list of batches', () => {
     expect(await row('Fresh')).toMatch(/A, B and 2 more.*Not planned yet/)
     expect(screen.getByText('Planned').getAttribute('href')).toBe('#/batches/a/plan')
     expect(screen.getByText('Fresh').getAttribute('href')).toBe('#/batches/c/data')
+  })
+
+  it('has no figures for a batch that only has plans which break rules, and sorts it behind the others', async () => {
+    const latest = { plan_id: 'p', feasible: true, metal_pct: 2.57, metal_floor_pct: 1.94, orders_short: 0 }
+    fakeServer({
+      'GET /session': () => session,
+      'GET /batches': () => [
+        someSummary({ id: 'a', name: 'Broken', plans: 1, latest: { ...latest, feasible: false, metal_pct: 0.11, orders_short: 4 } }),
+        someSummary({ id: 'b', name: 'Worse', plans: 1, latest: { ...latest, metal_pct: 3.4 } }),
+        someSummary({ id: 'c', name: 'Better', plans: 1, latest }),
+      ],
+    })
+    const { user } = open('#/batches')
+    const row = (await screen.findByText('Broken')).closest('tr') as HTMLElement
+    within(row).getByText('Breaks rules')
+    expect(row.textContent).not.toContain('%')
+    const names = () => screen.getAllByRole('link', { name: /^(Broken|Worse|Better)$/ }).map((link) => link.textContent)
+    const head = screen.getByRole('button', { name: /Metal loss/ })
+    await user.click(head)
+    expect(names()).toEqual(['Better', 'Worse', 'Broken'])
+    await user.click(head)
+    expect(names()).toEqual(['Worse', 'Better', 'Broken'])
   })
 
   it('keeps the loss in view on a phone', async () => {
@@ -151,11 +187,53 @@ describe('the list of batches', () => {
     expect(screen.getByText('Give the batch a name.')).toBeInstanceOf(HTMLElement)
     await user.type(name, ' Week 1 ')
     await user.selectOptions(await screen.findByLabelText('Slitting line'), 'Line 2')
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
     await user.click(screen.getByRole('button', { name: 'Create batch' }))
     expect(calls.filter((c) => c.method === 'POST').map((c) => c.body)).toEqual([{ name: 'Week 1', line_id: 'l2' }])
-    // it did not work: say so and keep what was typed
-    expect(await screen.findByText(/went wrong on the server/)).toBeInstanceOf(HTMLElement)
+    // it did not work: say so where it can be seen, and keep what was typed
+    const why = await screen.findByText(/went wrong on the server/)
+    expect(scrolled.mock.contexts.some((e) => e instanceof HTMLElement && e.contains(why))).toBe(true)
+    scrolled.mockRestore()
     expect(screen.getByLabelText<HTMLInputElement>('Name').value).toBe(' Week 1 ')
+  })
+
+  it('creates a batch in another currency than its line with the prices that go with it', async () => {
+    const calls = fakeServer({
+      'GET /session': () => session,
+      'GET /batches': () => [someSummary()],
+      'GET /lines': () => [line('l1', 'Line 1')],
+      'POST /batches': () => someBatch({ id: 'new' }),
+      'GET /batches/new': () => someBatch({ id: 'new' }),
+    })
+    const { user } = open('#/batches')
+    await user.click(await screen.findByRole('button', { name: 'New batch' }))
+    const currency = await screen.findByLabelText<HTMLSelectElement>('Currency')
+    expect(currency.value).toBe('EUR')
+    await user.click(screen.getByLabelText(/inches and pounds/)) // a sample keeps its own
+    expect(screen.queryByLabelText('Currency')).toBeNull()
+    await user.click(screen.getByLabelText(/Empty tables/))
+    await user.selectOptions(screen.getByLabelText('Currency'), 'VND')
+    await user.click(screen.getByRole('button', { name: 'Create batch' }))
+    expect(calls.some((c) => c.method === 'POST')).toBe(false) // the prices are missing
+    await user.type(screen.getByLabelText(/^Price of metal/), '17500')
+    await user.type(screen.getByLabelText(/^One hour of the line/), '500k')
+    await user.click(screen.getByRole('button', { name: 'Create batch' }))
+    expect(calls.some((c) => c.method === 'POST')).toBe(false) // nor is that an amount
+    // the text that was refused goes with its box: what the new boxes show is good
+    await user.clear(screen.getByLabelText(/^One hour of the line/))
+    await user.type(screen.getByLabelText(/^One hour of the line/), '1500000')
+    await user.tab()
+    await user.type(screen.getByLabelText(/^One hour of the line/), 'x')
+    await user.tab()
+    await user.selectOptions(screen.getByLabelText('Currency'), 'EUR')
+    await user.selectOptions(screen.getByLabelText('Currency'), 'VND')
+    expect(screen.getByLabelText<HTMLInputElement>(/^One hour of the line/).value).toBe('1,500,000')
+    await user.click(screen.getByRole('button', { name: 'Create batch' }))
+    await waitFor(() => expect(location.hash).toBe('#/batches/new/data'))
+    // in one step, so that nothing half made can stay behind
+    expect(calls.filter((c) => c.method !== 'GET').map((c) => c.body)).toEqual([
+      { name: expect.any(String), settings: expect.objectContaining({ name: 'Line 1', currency: 'VND', price_per_kg: 17_500, line_cost_per_hour: 1_500_000 }) },
+    ])
   })
 
   it('says what a deletion destroys before doing it', async () => {
@@ -179,6 +257,70 @@ describe('the list of batches', () => {
 })
 
 describe('a batch', () => {
+  it('switches to bilingual terms and opens batch search with the keyboard', async () => {
+    fakeServer({ 'GET /session': () => session, 'GET /batches/b1': () => someBatch() })
+    const { user } = open('#/batches/b1/data')
+    await user.selectOptions(await screen.findByLabelText('Language'), 'dual')
+    expect(await screen.findByRole('link', { name: 'Kế hoạch cắt · Cut plan' })).toBeTruthy()
+    await user.keyboard('{Control>}k{/Control}')
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('searchbox')).toBeTruthy()
+    await user.keyboard('{Escape}')
+    await user.selectOptions(screen.getByLabelText('Ngôn ngữ'), 'en')
+  })
+
+  it('finds a matching order in another batch from the home screen', async () => {
+    fakeServer({
+      'GET /session': () => session, 'GET /batches': () => [],
+      'POST /search': () => [{ batch: 'b2', name: 'Alpha', id: 'SO-77', label: 'SO-77', kind: 'orders' }],
+    })
+    const { user } = open('#/batches')
+    await user.click(await screen.findByRole('button', { name: 'Search batches' }))
+    await user.type(screen.getByRole('searchbox'), 'SO-77')
+    const hit = await screen.findByRole('link', { name: /SO-77 Alpha/ })
+    expect(hit.getAttribute('href')).toBe('#/batches/b2/data?view=orders&row=SO-77')
+  })
+
+  it('keeps the batch navigation available when collapsed', async () => {
+    fakeServer({ 'GET /session': () => session, 'GET /batches/b1': () => someBatch() })
+    widthOf(1500)
+    const { user } = open('#/batches/b1/data')
+    await user.click(await screen.findByRole('button', { name: 'Collapse sidebar' }))
+    expect((await screen.findByRole('link', { name: 'Open plan' })).getAttribute('href')).toBe('#/batches/b1/plan')
+    await user.click(screen.getByRole('button', { name: 'Expand sidebar' }))
+    expect(screen.getByRole('button', { name: 'Collapse sidebar' }).getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('collapses its navigation where the window is narrow, until the user decides', async () => {
+    localStorage.clear()
+    const resize = widthOf(1366)
+    fakeServer({ 'GET /session': () => session, 'GET /batches/b1': () => someBatch({ name: 'Week 1' }) })
+    const { user, unmount } = open('#/batches/b1/data')
+    const collapsed = () => screen.queryByRole('button', { name: 'Expand sidebar' }) !== null
+    await screen.findByRole('button', { name: 'Expand sidebar' })
+    // still says which batch this is, once, and where to go
+    expect(screen.getAllByText('Week 1')).toEqual([screen.getByRole('heading', { level: 1 })])
+    expect(screen.getByRole('link', { name: 'Buying' }).textContent).toBe('Buying')
+    resize(1500)
+    expect(collapsed()).toBe(false)
+    expect(screen.getAllByText('Week 1')).toEqual([screen.getByRole('heading', { level: 1 })])
+    resize(1499)
+    expect(collapsed()).toBe(true)
+
+    await user.click(screen.getByRole('button', { name: 'Expand sidebar' }))
+    expect(collapsed()).toBe(false)
+    unmount()
+    open('#/batches/b1/data')
+    expect(await screen.findByRole('button', { name: 'Collapse sidebar' })).toBeInstanceOf(HTMLElement)
+
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
+    resize(1920)
+    expect(collapsed()).toBe(true)
+    resize(1000) // no sidebar there: the name stands in the bar at the top
+    expect(screen.getAllByText('Week 1')).toHaveLength(1)
+    localStorage.clear()
+  })
+
   it('can be renamed in its header; Escape and an empty name change nothing', async () => {
     const calls = fakeServer({
       'GET /session': () => session,

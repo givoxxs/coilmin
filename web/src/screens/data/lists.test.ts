@@ -133,6 +133,16 @@ describe('revert', () => {
     const later = after({ settings: { ...now, price_per_kg: 9 } })
     expect(revert(later, change).settings).toEqual({ ...batch.settings, price_per_kg: 9 })
   })
+
+  it('never leaves an amount behind in another currency than its own', () => {
+    const switched = { ...batch.settings, currency: 'VND', price_per_kg: 17_500, line_cost_per_hour: 1_500_000 }
+    const change = { before: { settings: batch.settings }, after: { settings: switched } }
+    const dearer = after({ settings: { ...switched, price_per_kg: 18_000, setup_minutes: 7 } })
+    expect(revert(dearer, change).settings).toEqual({ ...batch.settings, setup_minutes: 7 })
+    // on to a third currency since: that one stays, and so do the amounts, also one that is the same number by chance
+    const third = after({ settings: { ...switched, currency: 'JPY', price_per_kg: 110 } })
+    expect(revert(third, change)).toEqual({})
+  })
 })
 
 describe('coverage', () => {

@@ -1,67 +1,152 @@
-.head {
-  margin: calc(-1 * var(--s4)) calc(-1 * var(--gutter)) var(--s5);
-  padding: var(--s3) var(--gutter) 0;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
-}
-
-/* its line runs to both edges of the page, so the tabs need none */
-.head > nav {
-  border-bottom: 0;
-}
-
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s1) var(--s3);
-  margin-bottom: var(--s1);
-}
-
-.name {
+.name, .back, .state {
   display: flex;
   align-items: center;
-  gap: var(--s1);
+  gap: 6px;
   min-width: 0;
 }
 
-.name h1 {
-  overflow-wrap: anywhere;
+.name h1 { font-size: 23px; overflow-wrap: anywhere; }
+.name input { width: 100%; font-size: 16px; font-weight: 600; }
+.back { text-decoration: none; font-weight: 600; font-size: var(--t-small); }
+.back:hover { text-decoration: underline; }
+.state { color: var(--ink-2); font-size: var(--t-small); }
+.late { color: var(--gap-ink); font-weight: 600; }
+.state:has(svg) { color: var(--success); font-weight: 600; }
+
+@media screen {
+  .layout {
+    --sidebar: 222px;
+    margin: -16px calc(-1 * var(--gutter)) -40px;
+    display: grid;
+    grid-template-columns: var(--sidebar) minmax(0, 1fr);
+    min-height: calc(100dvh - 56px);
+    background: linear-gradient(to right, var(--rail) calc(var(--sidebar) - 1px), var(--line) 0 var(--sidebar), white 0);
+  }
+  .content { min-width: 0; padding: 22px var(--gutter) 40px; }
+  .head {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100dvh;
+    overflow-y: auto;
+    padding: 14px 10px;
+  }
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 0 0 17px 7px;
+    border-bottom: 1px solid var(--line);
+  }
+  .toggle { grid-area: 1 / 2; }
+  .name { grid-column: 1 / -1; justify-content: space-between; margin-top: 14px; }
+  .top :global(.tag) {
+    background: none;
+    padding: 0;
+    font-size: 13px;
+    margin-top: 3px;
+    grid-column: 1 / -1;
+  }
+  .head nav {
+    flex-direction: column;
+    gap: 3px;
+    border-bottom: 1px solid var(--line);
+    padding: 16px 0;
+  }
+  .head nav a {
+    font: 500 14px/1.4 var(--sans);
+    padding: 10px 12px;
+    margin: 0;
+    border: none;
+    gap: 11px;
+    color: var(--ink);
+    border-radius: 4px;
+  }
+  .head nav a:hover { background: #eaece9; }
+  .head nav a[aria-current] { background: #ffe6c9; }
+  .head nav a[aria-current] svg { color: #b54400; }
+  .state { margin: 18px 10px; }
 }
 
-.name input {
-  width: min(440px, 80vw);
-  font-size: var(--t-title);
-  font-weight: 600;
+/* a rail: every icon keeps its word below it; the name of the batch stands above the content instead */
+@media screen and (min-width: 1081px) {
+  .compact { --sidebar: 88px; }
+  .compact .head { padding-inline: 6px; }
+  .compact .top { display: flex; padding: 0 0 12px; flex-direction: column-reverse; gap: 8px; }
+  .compact .top :global(.finder) { margin: 0; padding: 6px 2px; }
+  .compact :is(.back, .state, .top :global(.finder), .head nav a) {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .compact .back { padding: 4px 2px; }
+  .compact .head nav { padding: 12px 0; }
+  .compact .head nav a { padding: 8px 2px; }
+  .compact .head nav a small { display: none; }
+  .compact .state { margin: 14px 0; }
+
+  .slim {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 41px;
+    margin: -22px calc(-1 * var(--gutter)) 16px;
+    padding: 2px var(--gutter);
+    border-bottom: 1px solid var(--line);
+    background: var(--rail);
+  }
+  .slim .name { flex: 0 1 auto; margin: 0; }
+  .slim .name:has(input) { flex-basis: 420px; }
+  .slim .name h1 { font-size: 16px; }
 }
 
-.state {
-  display: flex;
-  align-items: center;
-  gap: var(--s1);
-  margin-left: auto;
-  color: var(--ink-2);
-  font-size: var(--t-small);
+@media screen and (max-width: 1080px) {
+  .layout { display: block; background: white; }
+  .head {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 4px var(--gutter) 0;
+    overflow: visible;
+    max-height: none;
+    border-bottom: 1px solid var(--line);
+    background: var(--rail);
+  }
+  .top { display: flex; gap: 8px; padding: 0; border: 0; }
+  .toggle, .back span { display: none; }
+  .back { padding: 6px; }
+  .name { margin: 0; }
+  .name h1 { font-size: 18px; }
+  .state { grid-area: 1 / 2; margin: 0; }
+  .head nav { grid-column: 1 / -1; flex-direction: row; padding: 0; border: 0; }
+  .head nav a { min-height: 36px; padding: 5px 10px; font-size: 13px; border-radius: 0; }
+  .head nav a[aria-current] { background: none; box-shadow: inset 0 -3px var(--accent); }
+  .content { padding-top: 14px; }
 }
 
-.late {
-  color: var(--gap-ink);
-  font-weight: 600;
+@media screen and (max-width: 560px) {
+  .head nav { justify-content: space-between; gap: 0; }
+  .head nav a { padding: 4px 2px; font: 600 13px/1.4 var(--sans); }
+  .top :global(.tag) { display: none; }
 }
-
-.back {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  color: var(--ink-2);
-  border-radius: var(--r);
+@media(min-width:1081px) {
+ .head nav a:is(:nth-child(3),:nth-child(5)) { margin-top:14px; position:relative }
+ .head nav a:is(:nth-child(3),:nth-child(5))::before { content:''; position:absolute; inset:-8px 6px auto; border-top:1px solid var(--line) }
+ .compact :global(.finder) kbd { display:none }
 }
-
-.back:hover { background: var(--hover); }
-.top :global(.tag) { background: var(--action-soft); color: var(--action-strong); font-weight: 600; }
-.state:has(svg) { color: var(--action); font-weight: 600; }
-@media (max-width: 720px) {
-  .head { padding-top: 4px; margin-bottom: 12px; }
-  .top { gap: 6px; margin-bottom: 0; }
+@media(max-width:1080px) {
+ .top { position:relative }
+ .top :global(.finder) { width:auto; margin:0 5px; }
+ .top :global(.finder) :is(kbd,span) { display:none }
 }
+.top :global(.finder) { grid-column:1/-1 }
+@media (min-width:1081px) {
+ .head nav a { white-space:normal; text-align:left; }
+ .head nav a svg { flex:none }
+ .head nav a small { display:block; color:var(--ink-2); font-size:12px }
+}
+@media(max-width:1080px) { .head nav a small { display:none } .head nav { gap:14px; scrollbar-width:thin } }

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -117,6 +117,22 @@ describe('FileDrop', () => {
     expect(screen.getByText(reason)).toBeInstanceOf(HTMLElement)
     expect(onFile).not.toHaveBeenCalled()
   })
+})
+
+it('a toast goes by itself, also a warning; only a problem waits to be closed', () => {
+  vi.useFakeTimers()
+  function Page() {
+    const toast = useToast()
+    return (['done', 'warning', 'problem'] as const).map((tone) => (
+      <button key={tone} type="button" onClick={() => toast({ text: `Told: ${tone}`, tone })}>{tone}</button>
+    ))
+  }
+  show(<Page />)
+  for (const name of ['done', 'warning', 'problem']) fireEvent.click(screen.getByRole('button', { name }))
+  expect(screen.getAllByText(/^Told/)).toHaveLength(3)
+  act(() => void vi.advanceTimersByTime(8000))
+  vi.useRealTimers()
+  expect(screen.getAllByText(/^Told/).map((e) => e.textContent)).toEqual(['Told: problem'])
 })
 
 it('a toast offers to undo', async () => {

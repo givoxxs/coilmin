@@ -28,6 +28,9 @@ export type FloorGaugeProps = {
   format?: (value: number) => string
   /** Where ResultFigures with the same marks stand above it: the texts they say already are left out, all or those of the plans. */
   bare?: 'all' | 'plans'
+  /** Other words behind the name of the floor, and in the place of a floor that is missing. */
+  floorNote?: string
+  noFloor?: string
 }
 
 const rowCount = (places: Placed[]) => Math.max(0, ...places.map((p) => p.row + 1))
@@ -41,7 +44,7 @@ type Text = Flag & { key: 'floor' | 'gap' | 'plan' | 'other'; name: string; valu
  * One scale from zero. Grey up to the floor: money nobody can avoid losing. Amber from there to the plan: what is still
  * on the table. Hatched on to the second plan.
  */
-export function FloorGauge({ plan, floor, other = null, format, bare }: FloorGaugeProps) {
+export function FloorGauge({ plan, floor, other = null, format, bare, floorNote, noFloor }: FloorGaugeProps) {
   const { t } = useI18n()
   const f = useFormat()
   const box = useRef<HTMLDivElement>(null)
@@ -72,7 +75,7 @@ export function FloorGauge({ plan, floor, other = null, format, bare }: FloorGau
 
   const below: Text[] = []
   if (floor !== null) {
-    const note = total < 480 ? '' : closed ? `. ${t('gauge.noGap')}` : `: ${t('gauge.floorNote')}`
+    const note = total < 480 ? '' : closed ? `. ${t('gauge.noGap')}` : `: ${floorNote ?? t('gauge.floorNote')}`
     const name = t('gauge.floor') + note
     below.push(text('floor', name, write(floor), x(floor), 'left'))
     if (open) below.push(text('gap', t('gauge.gap'), write(gap), x((floor + plan.value) / 2), 'right'))
@@ -97,7 +100,7 @@ export function FloorGauge({ plan, floor, other = null, format, bare }: FloorGau
         width={total}
         height={height}
         role="img"
-        aria-label={spoken.map((s) => `${s.name} ${s.value}`).join(', ') + (floor === null ? `. ${t('gauge.noFloor')}` : '')}
+        aria-label={spoken.map((s) => `${s.name} ${s.value}`).join(', ') + (floor === null ? `. ${noFloor ?? t('gauge.noFloor')}` : '')}
       >
         <defs>
           <pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -162,7 +165,7 @@ export function FloorGauge({ plan, floor, other = null, format, bare }: FloorGau
         })}
         {floor === null && bare !== 'all' && (
           <text className={css.name} x={0} y={foot + 15}>
-            {t('gauge.noFloor')}
+            {noFloor ?? t('gauge.noFloor')}
           </text>
         )}
       </svg>

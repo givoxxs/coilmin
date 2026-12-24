@@ -80,22 +80,41 @@ export function BatchesScreen() {
               <p>{t('batches.emptyText')}</p>
             </EmptyState>
             <div className={css.drawing} aria-hidden="true">
-              <svg viewBox="0 0 460 225">
-                <path d="M24 41V23m0 9h412m0-9v18M24 32l8-4v8zM436 32l-8-4v8z" stroke="currentColor" />
-                <rect x="183" y="17" width="94" height="30" fill="#eff8f7" />
-                <text x="230" y="37" textAnchor="middle" fill="currentColor">1 250 mm</text>
-                {[[350, 350, 300, 220], [450, 280, 280, 210], [350, 300, 300, 270]].map((cuts, row) => (
-                  <g key={row} transform={`translate(29 ${52 + row * 52})`}>
-                    {cuts.map((width, i) => (
-                      <g key={i} transform={`translate(${cuts.slice(0, i).reduce((a, b) => a + b, 0) * 0.33} 0)`}>
-                        <rect width={width * 0.33 - 2} height="40" rx="3"
-                          fill={['#0f766e', '#25596e', '#8adaca', '#f9c469'][i]} />
-                        <text x={width * 0.165} y="25" textAnchor="middle" fill={i < 2 ? 'white' : '#14232e'}>{width}</text>
-                      </g>
-                    ))}
-                  </g>
-                ))}
-                <path d="M24 52v144M436 52v144" stroke="currentColor" strokeWidth="5" strokeDasharray="2 2" />
+              <svg viewBox="0 0 550 412" fill="none" stroke="currentColor" strokeLinejoin="round">
+                <defs>
+                  <pattern id="sectionLines" width="5" height="5" patternUnits="userSpaceOnUse">
+                    <path d="M0 5 5 0" strokeWidth=".65" />
+                  </pattern>
+                </defs>
+                {/* Axonometric projection of one mother coil and its slit strips. */}
+                <g transform="translate(108 202) skewY(17)">
+                  <path fill="#d6dcda" d="M0-102l170-127a75 102 0 0 1 0 204L0 102Z" />
+                  {Array.from({ length: 17 }, (_, i) => (
+                    <path key={i} d={`M${10 * i} ${-102 - i * 127 / 17}a75 102 0 0 1 0 204`} strokeWidth=".55" opacity=".55" />
+                  ))}
+                  <path d="M0-102l170-127M0 102l170-127" />
+                  {[0, 50, 102, 138].map((offset, i) => (
+                    <g key={offset} transform={`translate(${offset} ${102 - offset * 127 / 170}) skewY(-36.76)`}>
+                      <path d={`M0 0h${[50, 52, 36, 32][i]}l225 168h-${[50, 52, 36, 32][i]}Z`}
+                        fill={i === 2 ? '#ff8533' : '#f9faf7'} />
+                    </g>
+                  ))}
+                  <ellipse rx="75" ry="102" fill="#fbfbf7" strokeWidth="2" />
+                  {Array.from({ length: 16 }, (_, i) => (
+                    <ellipse key={i} rx={72 - i * 3} ry={(72 - i * 3) * 1.36} strokeWidth=".65" />
+                  ))}
+                  <ellipse rx="24" ry="32.64" fill="#172328" />
+                  <path d="M-13 27Q-10 0 17-21Q35 8 10 30Z" fill="url(#sectionLines)" stroke="#869998" />
+                  <path d="M-92 0H96M0-119V119" strokeDasharray="8 3 2 3" strokeWidth=".6" />
+                </g>
+                <g strokeWidth="1">
+                  <path d="M65 91 235 16M58 77l14 30m156-106 14 30M61 87l8 8M231 12l8 8" />
+                  <path d="M452 351l36-16m-53-7 22 30m-1-46 37 30" stroke="#bd4b00" />
+                </g>
+                <g fill="currentColor" stroke="none" textAnchor="middle" fontFamily="monospace" fontSize="13">
+                  <text transform="translate(146 43) rotate(-24)">1 250 mm</text>
+                  <text transform="translate(480 366) rotate(-24)">265 mm</text>
+                </g>
               </svg>
             </div>
           </div>
@@ -148,6 +167,9 @@ export function BatchesScreen() {
   )
 }
 
+/** The plan whose figures stand for the batch: what a plan that breaks rules loses means nothing. */
+const sound = ({ latest }: BatchSummary) => (latest?.feasible ? latest : null)
+
 type Actions = { duplicate: (batch: BatchSummary) => void; remove: (batch: BatchSummary) => void }
 
 function batchColumns(t: Translate, f: Format, wide: boolean, { duplicate, remove }: Actions): Column<BatchSummary>[] {
@@ -178,12 +200,12 @@ function batchColumns(t: Translate, f: Format, wide: boolean, { duplicate, remov
       hint: t('batches.lostHint'),
       width: 150,
       align: 'right',
-      sort: (b) => b.latest?.metal_pct,
+      sort: (b) => sound(b)?.metal_pct,
       cell: (b) =>
         b.running_job ? (
           <span className={css.running}>{t('state.running')}</span>
         ) : b.latest ? (
-          f.percent(b.latest.metal_pct)
+          b.latest.feasible ? f.percent(b.latest.metal_pct) : <span className={`tag ${css.broken}`}>{t('plan.versions.broken')}</span>
         ) : (
           <span className="muted">{t('batches.notPlanned')}</span>
         ),
@@ -194,8 +216,8 @@ function batchColumns(t: Translate, f: Format, wide: boolean, { duplicate, remov
       hint: t('batches.floorHint'),
       width: 90,
       align: 'right',
-      sort: (b) => b.latest?.metal_floor_pct,
-      cell: (b) => b.latest && f.percent(b.latest.metal_floor_pct),
+      sort: (b) => sound(b)?.metal_floor_pct,
+      cell: (b) => b.latest && f.percent(sound(b)?.metal_floor_pct ?? null),
     },
     {
       key: 'short',

@@ -58,7 +58,7 @@ export function RunDetail({ row, run, coil, batch, orders, colors, edit, onForbi
               <th scope="col" className={css.center}>{t('plan.run.strips')}</th>
               <th scope="col" className={`${css.right} ${css.extra}`}>{t('plan.run.each')}</th>
               <th scope="col" className={`${css.right} ${css.extra}`}>{t('plan.run.gives')}</th>
-              <th scope="col">{t('plan.run.orderNow')}</th>
+              <th scope="col" className={css.now}>{t('plan.run.orderNow')}</th>
               <th scope="col" aria-label={t('plan.run.more')} />
             </tr>
           </thead>
@@ -103,7 +103,7 @@ export function RunDetail({ row, run, coil, batch, orders, colors, edit, onForbi
                   </td>
                   <td className={`${css.right} ${css.extra}`}>{pieces[0]?.coil_kg !== undefined && f.weight(pieces[0].coil_kg)}</td>
                   <td className={`${css.right} ${css.extra}`}>{pieces.length > 0 && f.weight(pieces.reduce((sum, p) => sum + p.kg, 0))}</td>
-                  <td className={css.now}>
+                  <td className={css.now} data-label={t('plan.run.orderNow')}>
                     {order && (
                       <span className={order.state === 'short' || order.state === 'none' || order.state === 'over' ? css.bad : undefined}>
                         {order.kind === 'stock'

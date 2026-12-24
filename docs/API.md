@@ -63,8 +63,9 @@ Screens translate by code (`error.<code>` in `web/src/i18n`) and fall back to `m
 | `POST /api/login {"password"}`, `POST /api/logout` | session cookie (only when `COILMIN_PASSWORD` is set) |
 | `GET /api/lines` | `[{"id", "settings": Settings}]`: saved slitting lines; there is always at least one, a new installation has one in mm and kg and one in inches and pounds |
 | `POST /api/lines {"settings"}`, `PUT /api/lines/{id} {"settings"}`, `DELETE /api/lines/{id}` | the last line cannot be deleted (409) |
+| `POST /api/search {"query", "exclude"?, "offset"?}` | Literal search of batch names, plans, coil and order IDs and customers; capitals and accents make no difference (`an phu` finds `Ống thép An Phú`, and đ counts as d). Returns up to 51 hits `{batch, name, kind, id, label}` per request. Display 50 and use the extra hit to enable the next page. Exclude the locally edited batch by ID. |
 | `GET /api/batches` | `[BatchSummary]`, newest change first |
-| `POST /api/batches {"name", "line_id"?, "sample"?: "metric"\|"inch", "lang"?}` | new batch; copies the line's settings; `sample` loads the demo data incl. the plan that was run, with customers and finishes named in `lang` |
+| `POST /api/batches {"name", "line_id"?, "settings"?, "sample"?: "metric"\|"inch", "lang"?}` | new batch; copies the line's settings, or takes `settings` instead; `sample` loads the demo data incl. the plan that was run, with customers and finishes named in `lang` |
 | `GET /api/batches/{id}` | `Batch` |
 | `PATCH /api/batches/{id} {"rev", name?, settings?, coils?, orders?, constraints?, actual?}` | replaces the given fields as a whole; 409 `stale_rev` if somebody else saved in between; returns `Batch` |
 | `POST /api/batches/{id}/duplicate`, `DELETE /api/batches/{id}` | |
@@ -88,13 +89,15 @@ Screens translate by code (`error.<code>` in `web/src/i18n`) and fall back to `m
 ```ts
 type BatchSummary = { id: string; name: string; created_at: string; updated_at: string; sample: boolean; coils: number; orders: number;
   grades: string[]; running_job: string | null; plans: number;
-  latest: { plan_id: string; metal_pct: number | null; metal_floor_pct: number | null; orders_short: number } | null }
+  // the newest plan that breaks no rule; `feasible: false` if all break some. Never one the checker rejected
+  latest: { plan_id: string; feasible: boolean; metal_pct: number | null; metal_floor_pct: number | null; orders_short: number } | null }
 type Batch = { id: string; name: string; rev: number; created_at: string; updated_at: string; sample: boolean; settings: Settings;
   coils: CoilRow[]; orders: OrderRow[]; constraints: Constraints; actual: RunRow[]; issues: Issue[]; plans: PlanSummary[]; running_job: string | null }
 type PlanSummary = { id: string; name: string; kind: "search" | "edited"; created_at: string; stale: boolean;   // stale: data or rules changed since
   stopped: "time" | "user" | "proven" | "settled" | "stalled" | "broken" | null; seconds: number | null; feasible: boolean;
   verified: boolean | null; totals: View["totals"] }
-type Plan = PlanSummary & { batch_id: string; runs: RunRow[]; view: View; issues: Issue[];
+type Plan = PlanSummary & { batch_id: string; runs: RunRow[]; view: View;
+  issues: (Issue & { order?: OrderRow })[];   // `order`: for orders without a usable coil, which are not in the view
   groups: { all: number; settled: number } | null; width_unit: "mm" | "in"; weight_unit: "kg" | "t" | "lb" }
 type Check = { feasible: boolean; view: View; run_problems: { run: number; code: string; message: string; params: object }[]; issues: Issue[] }
 type Job = { id: string; batch_id: string; state: "queued" | "running" | "done" | "failed"; seconds: number; started_at: string | null;
@@ -158,7 +161,7 @@ in the form they have.
 `server/coilmin_server/exporter.py`
 
 ```python
-def plan_xlsx(view: dict, settings: Settings, title: str, lang: str) -> bytes   # sheets: Summary, Runs, Strips, Orders
+def plan_xlsx(view: dict, settings: Settings, title: str, lang: str, unserved=()) -> bytes   # sheets: Summary, Runs, Strips, Orders
 def plan_csv(view: dict, settings: Settings) -> bytes                           # one line per strip group, UTF-8 with BOM
 ```
 

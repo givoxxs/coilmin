@@ -27,7 +27,7 @@ export function Notice({ tone = 'info', title, children, actions, onDismiss }: {
         {children}
         {actions && <div className={css.actions}>{actions}</div>}
       </div>
-      {onDismiss && <IconButton icon="close" label={t('do.dismiss')} small onClick={onDismiss} />}
+      {onDismiss && <IconButton icon="close" label={t('do.dismiss')} small className="no-print" onClick={onDismiss} />}
     </div>
   )
 }

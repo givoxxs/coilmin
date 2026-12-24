@@ -203,7 +203,9 @@ ORDER_FIELDS = (
         "khoi luong dat|trong luong dat|khoi luong dat hang|trong luong dat hang|khoi luong can cat|khoi luong yeu cau|"
         "khoi luong don hang|khoi luong chua giao|con phai giao|khoi luong|trong luong|so luong|so luong dat|so kg|can nang|"
         "khoi luong can giao|so luong can giao|"
-        "auftragsmenge|bestellmenge|sollmenge|menge|gewicht|auftragsgewicht|balance|outstanding|restmenge|offen|conlai|open",
+        "auftragsmenge|bestellmenge|sollmenge|menge|gewicht|auftragsgewicht|balance|outstanding|restmenge|offen|conlai|open|"
+        "remaining|pending|to ship|chua giao|can giao|phai giao|khach dat|ordered|"
+        "conlai phai giao|conlai chua giao|conlai can giao",
         True, "the weight",
     ),
     Field(
@@ -222,14 +224,14 @@ ORDER_FIELDS = (
     Field(
         "min_strip_kg", "strip_weight", "Min strip coil", "Cuộn băng nhẹ nhất",
         "min strip coil|min strip coil weight|min coil weight|min strip weight|min coil|minimum coil weight|minimum strip weight|"
-        "cuon dai nhe nhat|cuon bang nhe nhat|khoi luong cuon toi thieu|cuon toi thieu|cuon nho nhat|"
+        "lightest strip coil|cuon dai nhe nhat|cuon bang nhe nhat|khoi luong cuon toi thieu|cuon toi thieu|cuon nho nhat|"
         "min ringgewicht|ringgewicht min|minimales ringgewicht|mindestringgewicht",
         label="the lightest strip coil",
     ),
     Field(
         "max_strip_kg", "strip_weight", "Max strip coil", "Cuộn băng nặng nhất",
         "max strip coil|max strip coil weight|max coil weight|max strip weight|max coil|maximum coil weight|maximum strip weight|"
-        "cuon dai nang nhat|cuon bang nang nhat|khoi luong cuon toi da|cuon toi da|cuon lon nhat|"
+        "heaviest strip coil|cuon dai nang nhat|cuon bang nang nhat|khoi luong cuon toi da|cuon toi da|cuon lon nhat|"
         "max ringgewicht|ringgewicht max|maximales ringgewicht|hochstringgewicht",
         label="the heaviest strip coil",
     ),
@@ -282,7 +284,8 @@ ACTUAL_FIELDS = (
     Field(
         "keep_remnant", "flag", "Leftover kept", "Giữ băng dư",
         "leftover kept|keep leftover|remnant kept|keep remnant|remnant|leftover|giu bang du|giu phan du|giu phan thua|giu lai|"
-        "bang du nhap kho|phan du nhap kho|nhap kho|rest behalten|restband|rest ins lager|rest",
+        "bang du nhap kho|phan du nhap kho|nhap kho|bang du|giu dai du|dai du nhap kho|dai du|"
+        "rest behalten|restband|rest ins lager|rest",
         label="leftover kept",
     ),
 )  # fmt: skip
@@ -319,6 +322,13 @@ CURRENCY_SIGNS = {"$": "$", "€": "EUR", "£": "GBP", "₫": "VND", "d": "VND",
 # too general to mean anything inside a longer name: "Order date" is not the due date
 GENERAL = {"date", "ngay", "datum", "day", "type", "typ", "loai", "art", "material", "lot", "id", "rest", "stock", "lager", "kho",
            "open", "plusminus"}  # fmt: skip
+# Words that stand over a weight in many tables of orders, ours included, but over a customer, a day or a number of pieces in
+# others: only as the whole name, only over numbers, and only when no better column is there. What is still to be delivered
+# comes before what was ordered.
+LAST_RESORT = {
+    ("remaining",), ("pending",), ("to", "ship"), ("chua", "giao"), ("can", "giao"), ("phai", "giao"),
+    ("khach", "dat"), ("ordered",),
+}  # fmt: skip
 # words that turn a name into something else: "Width tolerance", "Qty (pcs)"
 OFF_TOPIC = {
     "tol", "tolerance", "tolerances", "toleranz", "sai", "min", "max", "minimum", "maximum", "outer", "inner", "od", "pcs",
@@ -381,6 +391,8 @@ USED_UP = {"used", "consumed", "processed", "input", "dung", "tieu", "verbrauch"
 WEAK_IDS = {("item",), ("item", "no"), ("line", "item"), ("id",), ("no",), ("nr",)}  # often only the number of the line
 CENTS = {"cent", "cents", "ct", "cts"}
 TOTAL_WORDS = {"total", "totals", "sum", "summe", "gesamt", "gesamtsumme", "zwischensumme", "subtotal", "tong", "cong"}
+# a column beside "Ordered" that may be the weight, or say how much of it is still to be delivered
+RIVALS = OPEN | ORIGINAL | TOTAL_WORDS | {"giao", "ship", "ton"}
 COST = {"cost", "costs", "kosten"}  # per kg in some lists, for the whole coil in others
 # how much of the coil is scrap, by weight, share or money: not the width of its edge
 SCRAPPED = {
@@ -896,7 +908,11 @@ def _score(phrases: tuple[tuple[str, ...], ...], tokens: tuple[str, ...]) -> flo
     for rank, phrase in enumerate(phrases):
         if phrase == tokens:
             points = 100.0
-        elif not have.issuperset(phrase) or (len(phrase) == 1 and (len(phrase[0]) <= 2 or phrase[0] in GENERAL)):
+        elif (
+            not have.issuperset(phrase)
+            or phrase in LAST_RESORT
+            or (len(phrase) == 1 and (len(phrase[0]) <= 2 or phrase[0] in GENERAL))
+        ):
             continue
         else:
             n = len(phrase)
@@ -918,6 +934,7 @@ def _match_names(
 ) -> tuple[float, dict[str, int]]:
     """Best column for each field, every column at most once. `fit` adds or takes points for what is in the column."""
     found = []
+    late = set[int]()  # columns given out after all the others
     for k, f in enumerate(FIELDS[kind]):
         for col, name in enumerate(names):
             score = _name_score(f, name)
@@ -925,14 +942,24 @@ def _match_names(
                 score += fit(f, col)
             if score >= 30:
                 found.append((-score, k, col))
+        if f.name == "weight_kg":
+            late = _last_resorts(f, {col: names[col] for _, field_no, col in found if field_no == k})
     mapping: dict[str, int] = {}
     total = 0.0
-    for minus, k, col in sorted(found):
+    for minus, k, col in sorted(found, key=lambda entry: (entry[2] in late, entry)):
         name = FIELDS[kind][k].name
         if name not in mapping and col not in mapping.values():
             mapping[name] = col
             total -= minus
     return total, mapping
+
+
+def _last_resorts(f: Field, weights: dict[int, str]) -> set[int]:
+    """Those of the possible weights that are taken only when no other one is left."""
+    words = {col: _words(name) for col, name in weights.items()}
+    weak = {col for col, w in words.items() if w.tokens in LAST_RESORT and not (w.units and _to_deliver(w.tokens))}
+    better = any(not _something_else(f, name) for col, name in weights.items() if col not in weak)
+    return {col for col in weak if better or not _words(weights[col]).units}
 
 
 def _find_header(rows: Sequence[Sequence[Cell]], kind: str) -> tuple[float, int]:
@@ -1141,7 +1168,7 @@ def inspect(data: bytes, filename: str, kind: str, sheet: str | None = None) -> 
         return _fit(f, names[col], columns[col], weighed)
 
     _, mapping = _match_names(kind, names, fit)
-    unsure = _rivals(kind, names, mapping, fit)
+    unsure = _rivals(kind, names, columns, mapping, fit)
     by_values = sum(f.name in mapping for f in FIELDS[kind] if f.required) < 2
     if by_values:
         found = _guess_columns(kind, names, columns, mapping, table.comma_likely)
@@ -1234,6 +1261,14 @@ def _fit(f: Field, name: str, cells: Sequence[Cell], weighed: bool) -> float:
         too_wide = bool(amounts) and amounts[len(amounts) // 2] * unit >= 100
         if too_wide or _scrapped(name) or AROUND_TRIM & set(tokens):
             return -100
+    if f.reader == "flag" and (units or any(_as_number(c) not in (None, 0, 1) for c in cells)):
+        return -100  # how much is left over, not whether it was kept
+    if f.name == "weight_kg" and tokens in LAST_RESORT:
+        if sum(_plausible(f.reader, c) for c in cells) * 2 <= len(cells):
+            return -100  # names or days
+        if not {*WEIGHT, "ton"} & set(units) and (units or weighed):
+            return -100  # where only another column says kg, these are more likely pieces, or a customer
+        return 60 if _to_deliver(tokens) else 0
     if not cells:
         return -10
     if f.name == "customer" and {"po", "order", "ref", "part", "item"} & set(tokens):
@@ -1247,7 +1282,7 @@ def _fit(f: Field, name: str, cells: Sequence[Cell], weighed: bool) -> float:
         ok = 1
     if ok < 0.5 or (f.reader == "weight" and "gsm" in tokens):
         # "Type" may be the type of anything, "Rank" a number, and "Edge" say "Mill"
-        return -100 if f.reader in ("order_kind", "priority", "trim") else -60
+        return -100 if f.reader in ("order_kind", "priority", "trim", "flag") else -60
     if f.name == "price_per_kg" and COST & set(tokens) and not units and "unit" not in tokens:
         amounts = sorted(v for c in cells if (v := _as_number(c)) is not None)
         return -100 if amounts and amounts[len(amounts) // 2] >= 5000 else 0  # the cost of the whole coil
@@ -1256,13 +1291,19 @@ def _fit(f: Field, name: str, cells: Sequence[Cell], weighed: bool) -> float:
         return -100  # the weight of the scrap, of the strips or of the whole coil
     if _something_else(f, name):
         return -20
-    if f.name == "weight_kg" and still & set(tokens):
+    if f.name == "weight_kg" and (still & set(tokens) or (f in ORDER_FIELDS and _to_deliver(tokens))):
         if WEIGHT.keys() & set(units) or {"weight", "gewicht", "restgewicht", "khoi", "trong"} & set(tokens):
             return 60
         # "Balance due" may be money, and "Open qty" next to "Weight (kg)" a number of coils
         rest = tuple(t for t in tokens if t not in still)
         return 60 if not weighed and (rest in f.phrases or "restmenge" in tokens) else 0
     return 5 if f.reader in ("day", "order_kind", "priority", "flag") else 0
+
+
+def _to_deliver(tokens: Iterable[str]) -> bool:
+    """The name says how much of an order is still open: that is to be cut, not all that was ordered."""
+    words = set(tokens)
+    return bool(OPEN & words) or ("giao" in words and bool(STILL_TO_DO & words)) or {"to", "ship"} <= words
 
 
 def _something_else(f: Field, name: str) -> bool:
@@ -1347,7 +1388,13 @@ def _not_used(
     ]  # fmt: skip
 
 
-def _rivals(kind: str, names: Sequence[str], mapping: dict[str, int], fit: Callable[[Field, int], float]) -> list[int]:
+def _rivals(
+    kind: str,
+    names: Sequence[str],
+    columns: Sequence[Sequence[Cell]],
+    mapping: dict[str, int],
+    fit: Callable[[Field, int], float],
+) -> list[int]:
     """Columns that were chosen although another one fits as well, together with that other one."""
     out = []
     for f in FIELDS[kind]:
@@ -1362,17 +1409,46 @@ def _rivals(kind: str, names: Sequence[str], mapping: dict[str, int], fit: Calla
                 continue  # the same name with another unit holds the same thing: "Weight (kg)" and "Weight (lb)"
             if abs(score + fit(f, c) - points) < 0.05:
                 out += [col, c]
+        free = {c: _words(name) for c, name in enumerate(names) if c not in mapping.values()}
+        if f.name == "weight_kg" and f in ORDER_FIELDS and not _to_deliver(tokens):
+            # all that was ordered, although another column may say how much of it is still open
+            # ("Balance due" may be money and "Open qty" a number of coils, so they are not asked about)
+            still = [
+                c for c, w in free.items() if set(w.tokens) <= OPEN or w.tokens in LAST_RESORT or {"giao", "ship"} & set(w.tokens)
+            ]
+            still = [c for c in still if _to_deliver(free[c].tokens) and _amounts(free[c], columns[c])]
+            out += [col, *still] if still else []
         if _something_else(f, names[col]):
             out.append(col)
-        elif f.name == "weight_kg" and tokens and tokens not in f.phrases and points < 100:  # a name that is not known
-            others = [c for c, name in enumerate(names) if c not in mapping.values() and WEIGHT.keys() & set(_words(name).units)]
-            others = [c for c in others if fit(f, c) > -60 and _words(names[c]).tokens != tokens]
+        elif (
+            f.name == "weight_kg"
+            and tokens
+            and (tokens not in f.phrases or tokens in LAST_RESORT)
+            and (points < 100 or (tokens in LAST_RESORT and not units))
+        ):
+            # a name that is not known, or that says little
+            others = [
+                c
+                for c, words in free.items()
+                if WEIGHT.keys() & set(words.units)
+                or (tokens in LAST_RESORT and RIVALS & set(words.tokens))
+                # the codes of customers and a weight under a name that is not known are numbers without a unit as well
+                or (tokens == ("khach", "dat") and not units and not words.units and fit(f, c) == 0)
+            ]
+            others = [c for c in others if fit(f, c) > -60 and free[c].tokens != tokens]
             out += [col, *others] if others else []
         elif f.name == "id" and tokens in WEAK_IDS:
             others = [c for c, name in enumerate(names) if c not in mapping.values() and _name_score(f, name) >= 50]
             others = [c for c in others if fit(f, c) >= 0]
             out += [col, *others] if others else []
     return out
+
+
+def _amounts(name: Words, cells: Sequence[Cell]) -> bool:
+    """Weights, as far as one can see: no days, no lengths and no pieces."""
+    if set(name.units) - {*WEIGHT, "ton"} or {"pcs", "pieces", "stk", "coils", "cuon"} & set(name.tokens):
+        return False
+    return sum(_plausible("weight", c) for c in cells) * 2 > len(cells)
 
 
 def _plausible(reader: str, cell: Cell) -> bool:
@@ -2275,14 +2351,14 @@ NOTES: dict[str, tuple[str, str]] = {
     "coils.id": ("Your number for the coil. Every coil has its own; it is printed as a barcode on the slit ticket.",
                  "Mã cuộn trong kho. Mỗi cuộn phải có một mã riêng. Mã này được in thành mã vạch trên phiếu xả băng."),
     "grade": ("Orders are only cut from coils of the same grade, unless a substitution is allowed in the rules.",
-              "Đơn hàng chỉ được cắt từ cuộn cùng mác thép, trừ khi thẻ Quy tắc trong Coilmin cho phép dùng mác khác."),
+              "Đơn hàng chỉ được cắt từ cuộn cùng mác thép, trừ khi mục Ràng buộc sản xuất cho phép dùng mác khác."),
     "thickness_mm": ("Nominal thickness, not a gauge number.", "Độ dày danh nghĩa. Không ghi số hiệu độ dày kiểu Mỹ (gauge)."),
     "coils.width_mm": ("Full width of the coil, before the edges are trimmed.", "Khổ của cả cuộn, khi chưa xén biên."),
     "coils.weight_kg": ("Weight of the coil as it stands in the warehouse.", "Khối lượng hiện tại của cuộn trong kho."),
     "price_per_kg": ("What the metal costs, in the currency of the line. Empty: the price from the line settings.",
-                     "Giá mua thép của cuộn này, theo loại tiền của đợt. Để trống thì lấy giá trong thẻ Quy tắc của đợt."),
+                     "Giá mua thép của cuộn này, theo loại tiền của lô. Để trống thì lấy giá trong mục Ràng buộc sản xuất."),
     "edge_trim_mm": ("Scrap edge needed on each side of this coil. Empty: the value from the line rules.",
-                     "Bề rộng phải xén bỏ ở mỗi bên của cuộn này. Để trống thì lấy theo thẻ Quy tắc của đợt."),
+                     "Bề rộng phải xén bỏ ở mỗi bên của cuộn này. Để trống thì lấy theo mục Ràng buộc sản xuất của lô."),
     "coils.finish": ("Pickled, oiled, galvanised and so on. Empty: any finish will do.",
                      "Ví dụ tẩy gỉ, phủ dầu, mạ kẽm. Để trống thì cuộn này được dùng cho mọi đơn, dù đơn đòi bề mặt nào."),
     "orders.finish": ("Pickled, oiled, galvanised and so on. Empty: any finish will do.",
@@ -2297,9 +2373,9 @@ NOTES: dict[str, tuple[str, str]] = {
         "Tổng khối lượng khách đặt, gồm tất cả các cuộn băng.",
     ),
     "under_pct": ("How much less the customer accepts, in percent. Empty: the value from the line rules.",
-                  "Khách chấp nhận giao thiếu bao nhiêu phần trăm. Để trống thì lấy theo thẻ Quy tắc của đợt."),
+                  "Khách chấp nhận giao thiếu bao nhiêu phần trăm. Để trống thì lấy theo mục Ràng buộc sản xuất của lô."),
     "over_pct": ("How much more the customer accepts, in percent. Empty: the value from the line rules.",
-                 "Khách chấp nhận giao thừa bao nhiêu phần trăm. Để trống thì lấy theo thẻ Quy tắc của đợt."),
+                 "Khách chấp nhận giao thừa bao nhiêu phần trăm. Để trống thì lấy theo mục Ràng buộc sản xuất của lô."),
     "min_strip_kg": ("Lightest strip coil the customer takes. Empty: no limit.",
                      "Khách không nhận cuộn băng nhẹ hơn mức này. Để trống thì không giới hạn."),
     "max_strip_kg": ("Heaviest strip coil the customer takes. Longer runs are cut across. Empty: no limit.",

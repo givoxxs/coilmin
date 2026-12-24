@@ -1,15 +1,18 @@
 import { type ReactNode, useRef, useState } from 'react'
-import type { Settings, WeightUnit, WidthUnit } from '../../api/types'
+import type { CoilRow, Settings, WeightUnit, WidthUnit } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Checkbox, SelectField, TextField } from '../../components/Field'
 import { Icon } from '../../components/Icon'
 import { NumberField } from '../../components/NumberField'
 import { type PlainKey, useI18n } from '../../i18n'
 import { lineName } from '../../i18n/lineName'
+import { CURRENCIES } from '../../lib/money'
 import { useFormat } from '../../lib/useFormat'
 import { widestTrim } from './bands'
 import { BandsTable } from './BandsTable'
+import { CurrencyDialog } from './CurrencyDialog'
 import { example } from './examples'
+import { MoneyWarning } from './MoneyWarning'
 import { type RuleName, RULES, ruleText, ruleUnit, isUnusual } from './rules'
 import css from './SettingsForm.module.css'
 import { SubstitutionsTable } from './SubstitutionsTable'
@@ -22,23 +25,25 @@ export type SettingsFormProps = {
   problems?: Readonly<Record<string, string>>
   /** Grades to choose from while typing. */
   grades?: readonly string[]
+  /** What is priced by these rules, to compare the amounts; a saved line has none. */
+  coils?: readonly CoilRow[]
   /** false leaves out the name of the line. */
   named?: boolean
 }
 
-const CURRENCIES = ['USD', 'EUR', 'VND', 'GBP', 'INR', 'CNY', 'JPY', 'KRW', 'THB', 'IDR', 'MXN', 'BRL', 'CAD', 'AUD', 'PLN', 'TRY']
 const METALS = [
   { label: 'rules.metal.steel', density: 7.85 },
   { label: 'rules.metal.stainless', density: 7.93 },
   { label: 'rules.metal.aluminium', density: 2.7 },
 ] as const
 const USUAL_EDGE_MM = 65
+const NO_COILS: readonly CoilRow[] = []
 
 /**
  * All rules and prices of a slitting line. Used twice: by the Rules tab for the copy that belongs to a batch, and by the
  * slitting lines screen for the saved line.
  */
-export function SettingsForm({ settings, onChange, problems = {}, grades = [], named = true }: SettingsFormProps) {
+export function SettingsForm({ settings, onChange, problems = {}, grades = [], coils = NO_COILS, named = true }: SettingsFormProps) {
   const { t } = useI18n()
   const set = (change: Partial<Settings>) => onChange({ ...settings, ...change })
   const rule = (name: RuleName, more?: { min?: number }) => (
@@ -52,6 +57,7 @@ export function SettingsForm({ settings, onChange, problems = {}, grades = [], n
     section?.scrollIntoView({ block: 'start' })
   }
   const limited = settings.max_edge_mm !== null
+  const [currency, setCurrency] = useState<string | null>(null) // chosen, but its prices are still to be filled in
 
   return (
     <div className={css.layout}>
@@ -65,6 +71,7 @@ export function SettingsForm({ settings, onChange, problems = {}, grades = [], n
         ))}
       </nav>
       <div ref={form} className={css.form}>
+        <MoneyWarning settings={settings} coils={coils} />
         <Section title="rules.section.line" intro="rules.section.lineIntro">
           <BandsTable settings={settings} problem={problems.bands} onChange={(bands) => set({ bands })} />
           {rule('max_coil_width_mm')}
@@ -186,9 +193,19 @@ export function SettingsForm({ settings, onChange, problems = {}, grades = [], n
             ]}
             onChange={(weight_unit) => set({ weight_unit })}
           />
-          <CurrencyField value={settings.currency} problem={problems.currency} onChange={(currency) => set({ currency })} />
+          <CurrencyField value={settings.currency} problem={problems.currency} onChange={setCurrency} />
         </Section>
       </div>
+      {currency && (
+        <CurrencyDialog
+          {...{ settings, coils, currency }}
+          onClose={() => setCurrency(null)}
+          onChange={(change) => {
+            setCurrency(null)
+            set(change)
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -265,7 +282,7 @@ function CurrencyField({ value, problem, onChange }: { value: string; problem?: 
           const code = text.toUpperCase()
           const good = /^[A-Z]{3}$/.test(code)
           setWrong(good ? null : t('rules.badCurrency', { text }))
-          if (good) onChange(code)
+          if (good && code !== value) onChange(code)
         }}
       />
       <datalist id="currencies">

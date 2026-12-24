@@ -18,7 +18,7 @@
 }
 
 .panel .search {
-  width: 180px;
+  width: min(160px, 54%);
   height: var(--control-h-small);
 }
 
@@ -75,6 +75,19 @@
   color: var(--ink-2);
 }
 
+/* in a long list every row is 34px high: two small lines fit, a third is cut off */
+.table .twoLines {
+  display: inline-block;
+  max-width: 100%;
+  max-height: 32px;
+  padding-block: 0;
+  overflow: hidden;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+  white-space: normal;
+}
+
 .left {
   flex: none;
   max-height: 30vh;
@@ -93,14 +106,23 @@
   padding-left: var(--s5);
 }
 
-@media (max-width: 1100px) {
+/* beside the runs at its narrowest: the order numbers stay on one line */
+@container (965px <= width < 1262px) {
+  .panel .table td,
+  .panel .table th > * {
+    padding-inline: 7px;
+  }
+}
+
+/* above the runs instead of beside them (Workspace.module.css): low enough for the first runs to be seen */
+@container (width < 965px) {
   .panel {
     position: static;
     height: auto;
   }
 
   .table {
-    max-height: 380px;
+    max-height: 340px;
   }
 }
 

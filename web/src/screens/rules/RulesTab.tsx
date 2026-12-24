@@ -34,7 +34,10 @@ export function RulesTab({ batch, save }: TabProps) {
     if (!field) return
     const changed = Object.fromEntries(fields.map((name) => [name, next[name]]))
     // only this rule, on top of the newest ones: they may have been loaded again since the form was drawn
-    const result = await changes.apply(t('rules.did.change', { rule: fieldLabel(field, t) }), (b) => ({
+    const done = fields.includes('currency')
+      ? t('rules.did.currency', { currency: next.currency }) // and the two prices that go with it
+      : t('rules.did.change', { rule: fieldLabel(field, t) })
+    const result = await changes.apply(done, (b) => ({
       settings: { ...b.settings, ...changed },
     }))
     setProblems((old) => {
@@ -52,6 +55,7 @@ export function RulesTab({ batch, save }: TabProps) {
 
   return (
     <div className="stack">
+      <h2 className={css.title}>{t('tab.rules')}</h2>
       <section className={`panel ${css.origin}`} aria-label={t('rules.origin')}>
         <div>
           <p>{t('rules.intro')}</p>
@@ -74,7 +78,7 @@ export function RulesTab({ batch, save }: TabProps) {
         </div>
       </section>
       <div className={`panel ${css.rules}`}>
-        <SettingsForm settings={settings} problems={problems} grades={grades} named={false} onChange={(next) => void change(next)} />
+        <SettingsForm settings={settings} problems={problems} grades={grades} coils={batch.coils} named={false} onChange={(next) => void change(next)} />
       </div>
       {lines && dialog === 'take' && (
         <TakeRulesDialog

@@ -11,6 +11,7 @@ import { errorText } from '../../i18n/describe'
 import { navigate, to } from '../../lib/router'
 import { useRemote } from '../../lib/useRemote'
 import { type JobEnd, LiveSearch } from './LiveSearch'
+import { standingPlan } from './figures'
 import css from './PlanTab.module.css'
 import { PlanView } from './PlanView'
 import { SearchPanel } from './SearchForm'
@@ -22,8 +23,8 @@ export function PlanTab({ batch, save, reload, query }: TabProps) {
   const [ended, setEnded] = useState<string | null>(null) // the batch may name a finished job until it is loaded again
   const [failure, setFailure] = useState<{ code: string; message: string } | null>(null)
   const job = started ?? (batch.running_job === ended ? null : batch.running_job)
-  // a plan the checker refused is only shown to those who ask for it
-  const summary = batch.plans.find((p) => p.id === query.plan) ?? batch.plans.find((p) => p.verified !== false) ?? batch.plans[0]
+  // a plan that breaks rules or that the checker refused is only shown to those who ask for it
+  const summary = batch.plans.find((p) => p.id === query.plan) ?? standingPlan(batch.plans)
 
   const show = (plan: string) => navigate(to.batch(batch.id, 'plan', { plan }), { replace: true })
   const start = (id: string) => {

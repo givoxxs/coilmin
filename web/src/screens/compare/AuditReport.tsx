@@ -13,10 +13,11 @@ import { to } from '../../lib/router'
 import { NO_VALUE } from '../../lib/format'
 import { useFormat } from '../../lib/useFormat'
 import { useRemote } from '../../lib/useRemote'
-import { lossOf, percentOf } from '../plan/figures'
+import { percentOf, steelOf } from '../plan/figures'
 import { ruleText } from '../plan/ruleText'
 import { tooWide } from '../plan/runGroups'
-import { compareTotals, costliestRuns, leftOut } from './comparison'
+import { MoneyWarning } from '../rules/MoneyWarning'
+import { compareTotals, costliestRuns, leftOut, sameWork } from './comparison'
 import css from './AuditReport.module.css'
 import { CostlyRuns } from './CostlyRuns'
 import { DifferenceTable } from './DifferenceTable'
@@ -25,13 +26,15 @@ import { usePrinting } from './usePrinting'
 
 const COSTLY = 5
 const RULES_LISTED = { screen: 8, paper: 3 }
+const ORDERS_LISTED = 8
 
 /** The comparison as a report: on screen, and on two pages of paper. */
-export function AuditReport({ batch, plan, plans, onPlan, tools }: {
+export function AuditReport({ batch, plan, plans, onPlan, notices, tools }: {
   batch: Batch
   plan: PlanSummary | null // null: nothing to compare with yet
   plans: readonly PlanSummary[]
   onPlan: (id: string) => void
+  notices?: ReactNode
   tools: ReactNode
 }) {
   const { t, lang } = useI18n()
@@ -74,7 +77,7 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
   const { ran, best, outdated } = data
   const { currency } = f.units
   const totals = ran.view.totals
-  const own = lossOf(totals, currency)
+  const own = steelOf(totals, currency) // the charge for short orders is assumed: it stands in a line of its own
   const counted = own.pct !== null // otherwise none of the metal that was run is known
   const difference = best && counted ? compareTotals(totals, best.totals, currency) : null
   const percent = (value: number) => f.percent(percentOf(value, totals.metal_value))
@@ -85,29 +88,36 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
   const impossible = ran.view.runs.filter(tooWide)
   const sound = impossible.length === 0 // otherwise the loss of what was run is a number without a meaning
   const left = leftOut(ran.view.orders)
-  const figures: ResultFigure[] = difference
+  const unplanned = best ? leftOut(best.orders).ids.length : 0
+  // otherwise neither side can be called the better one: no difference, no floor and no year is made of the two losses
+  const alike = best === null || sameWork(ran.view, best)
+  const missing = { ran: f.weight(totals.short_kg), best: f.weight(best?.totals.short_kg ?? 0) }
+  const unlike = !alike
+    ? t('compare.year.unlike', missing)
+    : left.ids.length > 0
+      ? t('compare.year.leftOut', { count: left.ids.length })
+      : unplanned > 0 ? t('compare.year.unplanned', { count: unplanned }) : null
+  const floorApart = difference?.floorApart ?? null
+  const figures: ResultFigure[] = !difference ? [] : !alike
     ? [
+        { label: t('compare.figure.ran'), value: sound ? f.money(own.loss) : NO_VALUE, detail: sound ? f.percent(own.pct) : undefined },
+        { label: t('compare.figure.best'), value: f.money(difference.best.loss), detail: f.percent(difference.best.pct) },
+      ]
+    : [
         { label: t('compare.figure.ran'), value: sound ? f.money(own.loss) : NO_VALUE, detail: sound ? percent(own.loss) : undefined, mark: 'other' },
         { label: t('compare.figure.best'), value: f.money(difference.best.loss), detail: percent(difference.best.loss), mark: 'plan' },
         {
-          label: t('compare.costs.difference'),
+          label: t('compare.figure.difference'),
           value: sound ? f.money(Math.abs(difference.avoidable)) : NO_VALUE,
           detail: sound
-            ? [
-                t(difference.avoidable < 0 ? 'compare.figure.more' : 'compare.figure.less', {
-                  percent: f.percent(Math.abs(difference.avoidableShare), 0),
-                }),
-                // the charge for short orders is no metal anybody saves
-                difference.avoidable > 0 && difference.shortage >= 0.005 && t('compare.figure.metal', { metal: f.money(difference.metal) }),
-              ]
-                .filter(Boolean)
-                .join(', ')
+            ? t(difference.avoidable < 0 ? 'compare.figure.more' : 'compare.figure.less', {
+                percent: f.percent(Math.abs(difference.avoidableShare), 0),
+              })
             : undefined,
           gain: sound && difference.avoidable > 0,
         },
       ]
-    : []
-  const projection = difference && sound && <Projection batch={batch.id} perDay={difference.metalPerDay} headTail={difference.headTail} />
+  const projection = difference && sound && <Projection batch={batch.id} perDay={difference.metalPerDay} headTail={difference.headTail} unlike={unlike} />
 
   const limits = (
     <section className={printing ? css.limits : `panel ${css.limits}`}>
@@ -151,6 +161,8 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
         </div>
       </header>
 
+      {notices}
+      <MoneyWarning settings={batch.settings} coils={batch.coils} rules={to.batch(batch.id, 'rules')} />
       {batch.sample && <Notice title={t('compare.demo.title')}>{t('compare.demo.text')}</Notice>}
       {ran.run_problems.length > 0 && (
         <Notice tone="warning" title={t('compare.uncounted.title', { count: new Set(ran.run_problems.map((p) => p.run)).size })}>
@@ -180,22 +192,33 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
           </ul>
         </Notice>
       )}
-      {counted && sound && left.count > 0 && (
+      {counted && sound && left.ids.length > 0 && (
         <Notice
           tone="warning"
-          title={t('compare.leftOut.title', { count: left.count })}
+          title={t('compare.leftOut.title', { count: left.ids.length })}
           actions={
             <LinkButton href={to.batch(batch.id, 'data', { view: 'orders' })} className="no-print">
               {t('compare.leftOut.go')}
             </LinkButton>
           }
         >
-          {t('compare.leftOut.text', { money: f.money(left.cost) })}
+          <p>
+            {left.ids.slice(0, ORDERS_LISTED).join(', ')}{' '}
+            {left.ids.length > ORDERS_LISTED && t('compare.leftOut.more', { count: left.ids.length - ORDERS_LISTED })}
+          </p>
+          {!alike && <p>{t('compare.unlike.text', missing)}</p>}
+          <p>{t('compare.leftOut.text', { money: f.money(left.cost), count: left.ids.length })}</p>
+        </Notice>
+      )}
+      {counted && sound && !alike && best && left.ids.length === 0 && (
+        <Notice tone="warning" title={t('compare.unlike.title')}>
+          {t('compare.unlike.text', missing)}{' '}
+          {t(totals.short_kg > best.totals.short_kg ? 'compare.unlike.ranLess' : 'compare.unlike.planLess')}
         </Notice>
       )}
       {stale && !outdated && (
         <Notice tone="warning" title={t('compare.stale.title', { name: plan?.name ?? '' })}>
-          {t('compare.stale.text')}
+          {t(alike ? 'compare.stale.text' : 'compare.stale.unlike')}
         </Notice>
       )}
 
@@ -216,7 +239,7 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
         </h2>
         {counted && sound && !difference && totals.breakdown.shortage >= 0.005 && (
           <p>
-            {t('plan.shortInside', {
+            {t('compare.penaltyRan', {
               money: f.money(totals.breakdown.shortage),
               count: totals.orders_short,
               weight: f.weight(totals.short_kg),
@@ -229,31 +252,40 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
         {difference ? (
           <>
             <ResultFigures figures={figures} />
-            {!printing && <span className="small muted">{t('compare.basis')}</span>}
-            {sound && !printing && (
+            {sound && Math.max(difference.penalty.ran, difference.penalty.best) >= 0.005 && (
+              <p>
+                {t('compare.penalty', { ran: f.money(difference.penalty.ran), best: f.money(difference.penalty.best) })}{' '}
+                {/* the weight, not the charge: that one counts an urgent order ten times */}
+                {alike && best !== null && best.totals.short_kg > totals.short_kg && difference.avoidable > 0 && t('compare.penaltyMore')}
+              </p>
+            )}
+            {alike && !printing && <span className="small muted">{t('compare.basis')}</span>}
+            {sound && alike && !printing && (
               <div className={css.bars}>
                 {[
                   { label: t('compare.ran'), amount: own.loss },
                   { label: t('compare.best'), amount: difference.best.loss },
-                  { label: t('gauge.floor'), amount: own.floor },
+                  { label: t('gauge.floor'), amount: difference.floor },
                 ].map(({ label, amount }) => amount !== null && (
                   <div key={label}>
                     <span>{label}</span>
                     <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-                      <rect width={100 * Math.max(0, amount) / Math.max(own.loss, difference.best.loss, own.floor ?? 0, 1e-9)} height="10" />
+                      <rect width={100 * Math.max(0, amount) / Math.max(own.loss, difference.best.loss, 1e-9)} height="10" />
                     </svg>
                     <strong>{f.money(amount)}</strong>
                   </div>
                 ))}
               </div>
             )}
-            {sound && (
+            {sound && alike && (
               <details className={css.chart} open={printing}>
                 <summary className="no-print">{t('compare.chart')}</summary>
               <FloorGauge
                 key={String(printing)}
                 plan={{ value: difference.best.loss, label: t('compare.best') }}
-                floor={own.floor}
+                floor={difference.floor}
+                floorNote={t('compare.floorNote')}
+                noFloor={floorApart !== null ? t('compare.floorApart') : undefined}
                 other={{ value: own.loss, label: t('compare.ran') }}
                 format={share}
                 bare="plans"
@@ -262,7 +294,7 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
             )}
             {sound && (
               <div className={css.text}>
-                <p>
+                {alike && <p>
                   {difference.avoidable > 0
                     ? t('compare.avoidable', {
                         best: f.money(difference.best.loss),
@@ -271,23 +303,14 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
                       })
                     : t('compare.nothingAvoidable', { best: f.money(difference.best.loss) })}{' '}
                   {difference.atMost !== null &&
-                    own.floor !== null &&
-                    t('compare.atMost', { floor: f.money(own.floor), money: f.money(difference.atMost) })}
-                </p>
-                {difference.avoidable > 0 && difference.shortage >= 0.005 && (
-                  <p>
-                    {difference.shortage > difference.avoidable
-                      ? t('compare.shortageOnly', {
-                          money: f.money(difference.shortage),
-                          metal: f.money(difference.shortage - difference.avoidable),
-                        })
-                      : t('compare.shortagePart', { money: f.money(difference.shortage), metal: f.money(difference.metal) })}
-                  </p>
-                )}
+                    difference.floor !== null &&
+                    t('compare.atMost', { floor: f.money(difference.floor), money: f.money(difference.atMost) })}
+                </p>}
+                {alike && floorApart !== null && <p>{t('compare.floorApartText', { floor: f.money(floorApart) })}</p>}
                 {Math.max(headTail.ran, headTail.best) >= 0.005 && (
                   <p>{t('compare.headTail', { ran: f.money(headTail.ran), best: f.money(headTail.best) })}</p>
                 )}
-                <p>{t('compare.sameBase')}</p>
+                <p>{t(alike ? 'compare.sameBase' : 'compare.ownBase')}</p>
               </div>
             )}
           </>

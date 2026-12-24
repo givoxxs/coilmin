@@ -1,4 +1,4 @@
-import { type FormEvent, useId, useState } from 'react'
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
 import { api } from '../../api/client'
 import type { Batch } from '../../api/types'
 import { Button } from '../../components/Button'
@@ -8,8 +8,10 @@ import { Notice } from '../../components/Notice'
 import { useI18n } from '../../i18n'
 import { lineName } from '../../i18n/lineName'
 import { errorText } from '../../i18n/describe'
+import { CURRENCIES } from '../../lib/money'
 import { useFormat } from '../../lib/useFormat'
 import { useRemote } from '../../lib/useRemote'
+import { usePriceFields } from '../rules/PriceFields'
 
 export type StartWith = 'empty' | 'metric' | 'inch'
 
@@ -29,10 +31,20 @@ export function NewBatchDialog({ first, onClose, onCreated }: {
   const [missing, setMissing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<unknown>(null)
+  const why = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (failure !== null) why.current?.scrollIntoView({ block: 'nearest' }) // the prices push it out of sight on a laptop
+  }, [failure])
 
   const proposed =
     start === 'empty' ? t('newBatch.defaultName', { date: f.date(today) }) : t('newBatch.demoName')
   const name = typed ?? proposed
+
+  const rules = start === 'empty' ? (lines?.find((l) => l.id === line) ?? lines?.[0])?.settings : undefined // a sample has its own
+  const [chosen, setChosen] = useState<string | null>(null) // null: the currency of the line
+  const currency = chosen ?? rules?.currency ?? ''
+  const prices = usePriceFields({ width_unit: 'mm', weight_unit: 'kg', ...rules, currency })
+  const otherMoney = rules && currency !== rules.currency
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -41,6 +53,8 @@ export function NewBatchDialog({ first, onClose, onCreated }: {
       setMissing(true)
       return
     }
+    const money = otherMoney ? prices.take() : null
+    if (otherMoney && !money) return
     setBusy(true)
     setFailure(null)
     try {
@@ -48,6 +62,7 @@ export function NewBatchDialog({ first, onClose, onCreated }: {
         await api.createBatch({
           name: name.trim(),
           ...(line && start === 'empty' && { line_id: line }),
+          ...(rules && money && { settings: { ...rules, currency, ...money } }),
           ...(start !== 'empty' && { sample: start, lang }),
         }),
       )
@@ -105,7 +120,21 @@ export function NewBatchDialog({ first, onClose, onCreated }: {
             onChange={setLine}
           />
         )}
-        {failure !== null && <Notice tone="problem">{errorText(failure, lang)}</Notice>}
+        {rules && (
+          <SelectField
+            label={t('rules.currency')}
+            hint={otherMoney ? t('newBatch.currencyOther', { currency: rules.currency }) : t('newBatch.currencyHint')}
+            value={currency}
+            options={[...new Set([rules.currency, ...CURRENCIES])].map((code) => ({ value: code, label: code }))}
+            onChange={setChosen}
+          />
+        )}
+        {otherMoney && prices.fields}
+        {failure !== null && (
+          <div ref={why}>
+            <Notice tone="problem">{errorText(failure, lang)}</Notice>
+          </div>
+        )}
       </form>
     </Dialog>
   )

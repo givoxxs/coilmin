@@ -18,9 +18,6 @@
   flex: 1;
 }
 
-.search {
-  width: 220px;
-}
 
 .undo {
   display: flex;
@@ -34,6 +31,14 @@
   max-width: 260px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* what was changed gives way, so that the buttons stay in one line and the table does not move after an edit */
+@media (min-width: 721px) {
+  .undo {
+    flex: 1 1 112px;
+    max-width: max-content;
+  }
 }
 
 .below {
@@ -81,13 +86,65 @@
   margin-top: 2px;
 }
 
-/* two lines at most; the whole text is in the title and, for problems, in the summary above */
 .state span {
+  line-height: 1.3;
+}
+
+/* rows that are one line high have room for two small ones; the sign beside the id shows the whole text */
+.brief span {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  line-height: 1.3;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.idCell {
+  display: flex;
+  align-items: center;
+}
+
+.idCell .cell {
+  flex: 1;
+  min-width: 0;
+}
+
+.sign {
+  order: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  cursor: pointer;
+}
+
+.sign:hover {
+  background: var(--hover);
+}
+
+.sign:focus-visible {
+  outline-offset: -2px;
+}
+
+.sign + .cell input {
+  padding-right: 0;
+}
+
+.picking {
+  align-items: center;
+  margin-bottom: var(--s2);
+}
+
+.picking span {
+  padding-inline: var(--s1);
+  font-weight: 600;
+  font-size: var(--t-small);
 }
 
 .problem {
@@ -237,10 +294,7 @@
     display: none;
   }
 
-  .tools .search {
-    flex: 1 1 200px;
-    min-width: 0;
-  }
+
 }
 
 .preview { display: grid; gap: 8px; padding-bottom: 8px; }
@@ -260,3 +314,84 @@
 .preview strong { color: var(--action); font-size: 16px; }
 .preview span:nth-child(even) { text-align: right; }
 .preview span:nth-child(n+5) { font-size: var(--t-small); color: var(--ink-2); }
+
+.sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.title { display: flex; align-items: center; justify-content: space-between; }
+.title h2 { font-size: 26px; font-weight: 600; }
+.sheet .issues { border: 1px solid var(--line); padding: 2px 12px; }
+.sheet .watch { border-color: #e5b350; }
+.sheet .stop { border-color: var(--problem); }
+.sheet .allGood { color: var(--success); }
+.sheet .tools { margin-bottom: 14px; }
+.sheet .search { padding-left: 32px; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18' fill='none' stroke='%23535d61' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 5 5'/%3E%3C/svg%3E") no-repeat 9px center; }
+.view table td + td { border-left: 1px solid var(--line-subtle); }
+.view table tbody tr:hover, .view table tbody tr:focus-within { background: #fff8ed; }
+.view table tbody td:nth-child(2) input { font-family: var(--mono); font-weight: 600; }
+.view table input[type='checkbox'] { accent-color: #536778; }
+@media (max-width: 720px) {
+  .sheet { gap: 8px; }
+  .title h2 { font-size: 22px; }
+  .sheet .tools { gap: 6px; margin-bottom: 8px; }
+  .tools button { font-size: 13px; padding-inline: 7px; }
+}
+
+.find { position: relative; width: 220px; min-width: 0; }
+.find .search { width: 100%; }
+.find kbd {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+  color: var(--ink-2);
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font: 12px var(--mono);
+  pointer-events: none;
+}
+.find:focus-within kbd { display: none; }
+@media (max-width: 720px) {
+  .tools .find { flex: 1 1 106px; }
+  .find kbd, .tools .space { display: none; }
+  .tools .search { padding-left: 25px; background-position-x: 4px; }
+  .tools .undo span { max-width: 105px; }
+}
+@media (pointer: coarse) {
+  .find kbd { display: none; }
+}
+
+/* The ID follows the user across a wide coil or order sheet, and so do the buttons of the row. */
+.editable > [role='region'] { scroll-padding-inline: calc(var(--id-width) + 2px) 68px; }
+.editable :is(th, td):nth-child(2) {
+  position: sticky;
+  left: 0;
+  box-shadow: 1px 0 var(--line);
+}
+.editable th:nth-child(2) { z-index: 3; }
+.editable tbody td:nth-child(2) { z-index: 1; background: var(--surface); }
+.editable tbody tr:is(:hover, :focus-within) td:nth-child(2) { background: #fff8ed; }
+.editable tfoot td { z-index: 2; }
+.editable tfoot td:nth-child(2) { z-index: 3; }
+.editable :where(thead, tfoot, tr[data-row]) :is(th, td):last-child {
+  position: sticky;
+  right: 0;
+  box-shadow: -1px 0 var(--line);
+}
+.editable thead th:last-child, .editable tfoot td:last-child { z-index: 3; }
+.editable tr[data-row] td:last-child { z-index: 1; background: var(--surface); }
+.editable tr[data-row]:is(:hover, :focus-within) td:last-child { background: #fff8ed; }
+/* more columns lie under it */
+.wider :where(thead, tfoot, tr[data-row]) :is(th, td):last-child { box-shadow: -1px 0 var(--line), -6px 0 8px -4px rgb(24 35 45 / 18%); }
+.view table select { padding-right: 23px; background-position-x: right 4px; }
+@media (max-width: 720px) {
+  .editable > [role='region'] { scroll-padding-inline-end: 0; }
+  .editable :where(thead, tfoot, tr[data-row]) :is(th, td):last-child { right: auto; box-shadow: none; }
+}
+@media (max-width: 340px) {
+  .editable > [role='region'] { scroll-padding-inline-start: 0; }
+  .editable :is(th, td):nth-child(2) { left: auto; }
+}
+.editable td:focus-within { box-shadow:inset 0 0 0 2px var(--accent) }
+@media(hover:hover) {
+ .editable tbody tr:not(:hover,:focus-within) .actions { opacity:.66 }
+}

@@ -1,3 +1,4 @@
+import { renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '../api/client'
 import type { Issue } from '../api/types'
@@ -7,7 +8,7 @@ import { commonVi } from './common.vi'
 import { dataEn } from './data.en'
 import { dataVi } from './data.vi'
 import { errorText, issueText, problemText, runProblemText } from './describe'
-import { hasText, translate } from './index'
+import { hasText, I18nProvider, translate, useI18n } from './index'
 import { planEn } from './plan.en'
 import { planVi } from './plan.vi'
 
@@ -50,6 +51,30 @@ it('no text calls a plan the best one, because nobody has proven that', () => {
       for (const text of forms(entry)) expect(text, key).not.toMatch(/best plan(?! so far)|kế hoạch tốt nhất(?! đến lúc này)/i)
     }
   }
+})
+
+it('the texts beside the label Cận dưới use the same name for it', () => {
+  for (const text of [commonVi['gauge.noFloor'], planVi['plan.money.floor'], planVi['compare.limits.setups']]) {
+    expect(text).toMatch(/cận dưới/i)
+    expect(text).not.toMatch(/mức tối thiểu/i)
+  }
+})
+
+it('a loss says what it contains and what it is a share of', () => {
+  for (const key of ['batches.lostHint', 'batches.floorHint'] as const) {
+    expect(commonVi[key]).toMatch(/Gồm cả tiền phạt giao thiếu giả định$/)
+    expect(commonEn[key]).toMatch(/The assumed charge for short orders is included$/)
+  }
+  expect(commonVi['batches.lostHint']).toContain('mới nhất trong số các kế hoạch không vi phạm quy tắc')
+  expect(planVi['compare.sameBase']).toContain('chưa kể tiền phạt giao thiếu giả định')
+  expect(planVi['plan.scrap']).toContain('(tính tiền riêng)')
+})
+
+it('the bilingual mode adds the English word to a setup and to a run', () => {
+  localStorage.setItem('coilmin.lang', 'dual')
+  const { t } = renderHook(() => useI18n(), { wrapper: I18nProvider }).result.current
+  localStorage.removeItem('coilmin.lang')
+  expect([t('plan.runs.setup'), t('data.col.run')]).toEqual(['Bộ dao · Setup', 'Lần xả · Run'])
 })
 
 it('no key belongs to two areas, because one would hide the other', () => {

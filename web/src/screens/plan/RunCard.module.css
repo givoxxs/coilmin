@@ -118,9 +118,11 @@
   grid-column: 1 / -1;
   padding: var(--s3) 0 var(--s1);
   cursor: auto;
+  container-type: inline-size; /* for RunDetail */
 }
 
-@media (max-width: 560px) {
+/* beside the name the drawing would be too narrow for the numbers in it */
+@container (width < 700px) {
   .card {
     grid-template-columns: minmax(0, 1fr) auto auto;
   }
@@ -137,4 +139,9 @@
   }
 }
 
-.coil { color: var(--action-strong); }
+.coil { color: var(--ink); font: 600 15px/1.5 var(--mono); }
+
+[data-zoom=true] .card { grid-template-columns:minmax(0,1fr) auto auto }
+[data-zoom=true] .bar { grid-column:1/-1; grid-row:2; padding:10px 0; overflow-x:auto }
+[data-zoom=true] .bar > div { min-width:540px }
+[data-zoom=true] .problems, [data-zoom=true] .detail { grid-row:auto }

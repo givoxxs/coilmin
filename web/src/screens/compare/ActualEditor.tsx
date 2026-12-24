@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { api } from '../../api/client'
 import type { Batch } from '../../api/types'
 import type { Save } from '../../app/batchStore'
@@ -9,6 +9,7 @@ import { useI18n } from '../../i18n'
 import { errorText } from '../../i18n/describe'
 import { useRemote } from '../../lib/useRemote'
 import { startDraft, toRows } from '../plan/edits'
+import { leftToday } from '../plan/scope'
 import { type Draft, sortCheck } from '../plan/useDraft'
 import { Workspace } from '../plan/Workspace'
 
@@ -23,7 +24,8 @@ export function ActualEditor({ batch, save, draft, floorFrom, onDone }: {
   const { t, lang } = useI18n()
   const [asking, setAsking] = useState(false)
   const [storing, setStoring] = useState(false)
-  const { id, rev, actual } = batch
+  const { id, rev, actual, issues, orders } = batch
+  const left = useMemo(() => leftToday({ issues, orders }), [issues, orders])
   const load = useCallback(
     async (signal: AbortSignal) => {
       const { rows, keys } = toRows(startDraft(actual))
@@ -79,7 +81,7 @@ export function ActualEditor({ batch, save, draft, floorFrom, onDone }: {
         // changes made while the ones before are on their way would be lost when those have arrived
         <div className="stack" inert={storing || draft.settled}>
           <Workspace
-            {...{ batch, draft }}
+            {...{ batch, draft, left }}
             saved={data.saved}
             saveLabel={t('compare.edit.save')}
             onSave={() => (draft.outdated ? setAsking(true) : void store())}

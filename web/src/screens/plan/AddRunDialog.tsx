@@ -4,6 +4,7 @@ import { Dialog } from '../../components/Dialog'
 import { Input } from '../../components/Field'
 import { type Column, Table } from '../../components/Table'
 import { useI18n } from '../../i18n'
+import { found } from '../../lib/searchText'
 import { useFormat } from '../../lib/useFormat'
 import type { DraftRun } from './edits'
 import { runnable } from './fits'
@@ -26,8 +27,7 @@ export function AddRunDialog({ batch, runs, onChoose, onClose }: {
       (c) => (used.get(c.id) ?? 0) < batch.settings.max_runs_per_coil && runnable(batch.settings, batch.constraints, c),
     )
   }, [batch, runs])
-  const wanted = search.trim().toLowerCase()
-  const rows = free.filter((c) => !wanted || `${c.id} ${c.grade} ${c.location} ${f.thickness(c.thickness_mm)}`.toLowerCase().includes(wanted))
+  const rows = free.filter((c) => found(search, `${c.id} ${c.grade} ${c.location} ${f.thickness(c.thickness_mm)}`))
 
   const columns = useMemo(
     (): Column<CoilRow>[] => [

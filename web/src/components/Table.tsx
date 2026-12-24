@@ -3,6 +3,7 @@ import {
 } from 'react'
 import type { Lang } from '../api/types'
 import { useI18n } from '../i18n'
+import { usePreference } from '../lib/usePreference'
 import { compareBy, keepOrder, type Sort, type SortValue, visibleRows } from '../lib/tableOrder'
 import { Icon } from './Icon'
 import css from './Table.module.css'
@@ -31,6 +32,7 @@ export type TableProps<Row> = {
   rows: readonly Row[]
   /** Must stay the same while a row is edited, e.g. an id given on loading. */
   rowKey: (row: Row) => string
+  sortKey?: string
   sort?: Sort // the order to start with
   /** A click or Enter on a row. */
   onOpen?: (row: Row) => void
@@ -47,7 +49,7 @@ export type TableProps<Row> = {
 
 const HEIGHTS = { row: 34, head: 36 } // the row is --row-h in tokens.css
 const ROOMY = { row: 44, head: 38 }
-const DRAW_ALL = 100 // up to here every row is drawn and may be as high as its text
+export const DRAW_ALL = 100 // up to here every row is drawn and may be as high as its text
 const FREE_COLUMN = 160 // least width of a column without one
 const CONTROL = 'input:not(:disabled), select:not(:disabled)'
 
@@ -58,10 +60,12 @@ const CONTROL = 'input:not(:disabled), select:not(:disabled)'
  * every row is one line high.
  */
 export function Table<Row>({
-  label, columns, rows, rowKey, sort: firstSort = null, onOpen, selected, tone, height, roomy = false, empty, goTo,
+  label, columns, rows, rowKey, sortKey, sort: firstSort = null, onOpen, selected, tone, height, roomy = false, empty, goTo,
 }: TableProps<Row>) {
   const { t, lang } = useI18n()
-  const [sort, setSort] = useState<Sort>(firstSort)
+  const [sort, setSort] = usePreference<Sort>(sortKey && 'sort/' + sortKey, firstSort,
+    v => v === null || (typeof v === 'object' && 'column' in v && typeof v.column === 'string'
+      && 'down' in v && typeof v.down === 'boolean'))
   const ordered = useOrder(rows, rowKey, columns, sort, lang)
   const [active, setActive] = useState(0) // the row that Tab leads to
   const scroll = useRef<HTMLDivElement>(null)
@@ -85,6 +89,7 @@ export function Table<Row>({
     const row = wanted && scroll.current?.querySelector<HTMLElement>(`tr[data-row="${wanted.row}"]`)
     if (!row) return
     focusAfter.current = null
+    if (windowed) row.scrollIntoView({ block: 'nearest' }) // out from behind the totals, and the page itself along
     const cell = wanted.column === null ? row : row.children[wanted.column]?.querySelector<HTMLElement>(CONTROL)
     cell?.focus({ preventScroll: true })
   }
@@ -201,7 +206,10 @@ export function Table<Row>({
                   aria-selected={selected === undefined ? undefined : key === selected}
                   className={`${rowsFocusable ? css.active : ''} ${mark ? css[mark] : ''}`}
                   tabIndex={rowsFocusable ? (i === Math.min(active, ordered.length - 1) ? 0 : -1) : undefined}
-                  onFocus={() => setActive(i)}
+                  onFocus={(e) => {
+                    setActive(i)
+                    uncover(e.target)
+                  }}
                   onClick={onOpen && ((e) => !isControl(e.target) && onOpen(row))}
                 >
                   {columns.map((c) => (
@@ -238,6 +246,17 @@ function leavesCell(target: HTMLElement, e: KeyboardEvent): boolean {
   if (target instanceof HTMLSelectElement) return true
   if (!(target instanceof HTMLInputElement)) return false
   return target.type !== 'text' || (target.selectionStart === 0 && target.selectionEnd === target.value.length)
+}
+
+/**
+ * Browsers bring a text field that gets the focus into view, but leave a list or a tick where it is while a part of it can
+ * be seen, even under a column that stays in place. Not after a click: the cell would move away under the pointer.
+ */
+function uncover(target: HTMLElement) {
+  if (!target.matches(CONTROL) || !target.matches(':focus-visible')) return
+  if (target instanceof HTMLInputElement && target.type === 'text') return
+  const cell = target.closest('td')
+  if (cell && getComputedStyle(cell).position !== 'sticky') cell.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 
 /** Links and buttons in a row do their own thing; a click on them does not open the row as well. */

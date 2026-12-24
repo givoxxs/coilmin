@@ -1,3 +1,9 @@
+@import '@fontsource/be-vietnam-pro/latin-600.css';
+@import '@fontsource/be-vietnam-pro/latin-ext-600.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-600.css';
+@import '@fontsource/be-vietnam-pro/latin-700.css';
+@import '@fontsource/be-vietnam-pro/latin-ext-700.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-700.css';
 /* Only the subsets for English and Vietnamese; the browser downloads a file when a character needs it. */
 @import '@fontsource/ibm-plex-sans/latin-400.css';
 @import '@fontsource/ibm-plex-sans/latin-ext-400.css';

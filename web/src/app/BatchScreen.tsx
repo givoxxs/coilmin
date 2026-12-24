@@ -1,4 +1,4 @@
-import { type ComponentType, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { type ComponentType, lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { Batch } from '../api/types'
 import { Button, IconButton, LinkButton } from '../components/Button'
 import { Dialog } from '../components/Dialog'
@@ -9,14 +9,11 @@ import { TabLinks } from '../components/Tabs'
 import { useToast } from '../components/Toast'
 import { type Translate, useI18n } from '../i18n'
 import { errorText } from '../i18n/describe'
+import { BatchFinder } from './BatchFinder'
 import { type Tab, TABS, to } from '../lib/router'
 import { UnitsProvider } from '../lib/useFormat'
+import { usePreference } from '../lib/usePreference'
 import { useTitle } from '../lib/useTitle'
-import { BuyingTab } from '../screens/buying/BuyingTab'
-import { CompareTab } from '../screens/compare/CompareTab'
-import { DataTab } from '../screens/data/DataTab'
-import { PlanTab } from '../screens/plan/PlanTab'
-import { RulesTab } from '../screens/rules/RulesTab'
 import css from './BatchScreen.module.css'
 import { type BatchState, BatchStore, type Conflict, type Save } from './batchStore'
 import { ErrorBoundary } from './ErrorBoundary'
@@ -39,15 +36,34 @@ export type TabProps = {
 }
 
 const SCREENS: Record<Tab, ComponentType<TabProps>> = {
-  data: DataTab,
-  plan: PlanTab,
-  compare: CompareTab,
-  buying: BuyingTab,
-  rules: RulesTab,
+  data: lazy(() => import('../screens/data/DataTab').then(m => ({default: m.DataTab}))),
+  plan: lazy(() => import('../screens/plan/PlanTab').then(m => ({default: m.PlanTab}))),
+  compare: lazy(() => import('../screens/compare/CompareTab').then(m => ({default: m.CompareTab}))),
+  buying: lazy(() => import('../screens/buying/BuyingTab').then(m => ({default: m.BuyingTab}))),
+  rules: lazy(() => import('../screens/rules/RulesTab').then(m => ({default: m.RulesTab}))),
+}
+
+/** `auto`: nobody has chosen yet, so the width of the window decides. */
+type Sidebar = 'auto' | 'open' | 'closed'
+const isSidebar = (v: unknown) => v === 'auto' || v === 'open' || v === 'closed'
+
+/** Whether the window is at least this wide, kept up to date. */
+function useWindowFrom(px: number): boolean {
+  const query = `(min-width: ${px}px)`
+  const subscribe = useCallback((changed: () => void) => {
+    const media = matchMedia(query)
+    media.addEventListener('change', changed)
+    return () => media.removeEventListener('change', changed)
+  }, [query])
+  return useSyncExternalStore(subscribe, () => matchMedia(query).matches)
 }
 
 export function BatchScreen({ id, tab, query }: { id: string; tab: Tab; query: Record<string, string> }) {
   const { t, lang } = useI18n()
+  const [sidebar, setSidebar] = usePreference<Sidebar>('sidebar', 'auto', isSidebar)
+  const beside = useWindowFrom(1081) // as in the style sheet; below it the navigation is a bar at the top
+  const roomy = useWindowFrom(1500)
+  const compact = beside && (sidebar === 'auto' ? !roomy : sidebar === 'closed')
   const { state, save, reload } = useBatch(id)
   const { batch, error } = state
   useTitle(batch ? `${batch.name}, ${t(`tab.${tab}`)}` : '')
@@ -72,26 +88,45 @@ export function BatchScreen({ id, tab, query }: { id: string; tab: Tab; query: R
   if (!batch) return <p className="muted">{t('state.loading')}</p>
 
   const TabScreen = SCREENS[tab]
+  // one element in one of two places, never both: it is the heading of the page
+  const title = (
+    <>
+      <BatchName key={batch.id} name={batch.name} onRename={(name) => void save({ name })} />
+      {batch.sample && batch.name !== t('state.demo') && <span className="tag">{t('state.demo')}</span>}
+    </>
+  )
   return (
     <UnitsProvider settings={batch.settings}>
-      <div className={`${css.head} no-print`}>
-        <div className={css.top}>
-          <a href={to.batches()} className={css.back} aria-label={t('batch.back')} title={t('batch.back')}>
-            <Icon name="arrow" size={19} />
-          </a>
-          <BatchName key={batch.id} name={batch.name} onRename={(name) => void save({ name })} />
-          {batch.sample && batch.name !== t('state.demo') && <span className="tag">{t('state.demo')}</span>}
+      <div className={`${css.layout} ${compact ? css.compact : ''}`}>
+        <div className={`${css.head} no-print`}>
+          <div className={css.top}>
+            <a href={to.batches()} className={css.back} aria-label={t('batch.back')} title={t('batch.back')}>
+              <Icon name="arrow" size={17} />
+              <span>{t('batch.back')}</span>
+            </a>
+            <BatchFinder batch={batch} />
+            {!compact && title}
+            <div className={css.toggle}>
+              <IconButton small icon={compact ? 'expand' : 'collapse'} aria-expanded={!compact}
+                label={t(compact ? 'batch.expand' : 'batch.collapse')} onClick={() => setSidebar(compact ? 'open' : 'closed')} />
+            </div>
+          </div>
+          <TabLinks
+            label={t('batch.tabs')}
+            value={tab}
+            tabs={TABS.map((value) => ({ value, icon: value, label: t(`tab.${value}`), href: to.batch(id, value) }))}
+          />
           <SaveState state={state} t={t} />
         </div>
-        <TabLinks
-          label={t('batch.tabs')}
-          value={tab}
-          tabs={TABS.map((value) => ({ value, icon: value, label: t(`tab.${value}`), href: to.batch(id, value) }))}
-        />
+        <div className={css.content}>
+          {compact && <div className={`${css.slim} no-print`}>{title}</div>}
+          <ErrorBoundary key={tab}>
+            <Suspense fallback={<p role="status">{t('state.loading')}</p>}>
+              <TabScreen batch={batch} save={save} saving={state.saving} reload={reload} query={query} />
+            </Suspense>
+          </ErrorBoundary>
+        </div>
       </div>
-      <ErrorBoundary key={tab}>
-        <TabScreen batch={batch} save={save} saving={state.saving} reload={reload} query={query} />
-      </ErrorBoundary>
       {state.conflict && <ConflictDialog conflict={state.conflict} t={t} />}
     </UnitsProvider>
   )

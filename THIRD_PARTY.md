@@ -42,6 +42,7 @@ source, which Debian publishes at [snapshot.debian.org](https://snapshot.debian.
 |---|---|---|
 | react, react-dom | 19.3.1 | MIT |
 | scheduler | 0.28.0 | MIT |
+| Be Vietnam Pro (@fontsource) | 5.3.1 | OFL-1.1 |
 | IBM Plex Sans, IBM Plex Sans Condensed (@fontsource) | 5.3.1 | OFL-1.1 |
 
 The PDF font "Coilmin Condensed" is a modified version of IBM Plex Sans Condensed, renamed as its licence requires.

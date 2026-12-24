@@ -74,7 +74,17 @@ async function call<T>(method: string, path: string, { body, form, signal }: Opt
 
 const id = encodeURIComponent
 
+export type SearchHit = {
+  kind: 'batch' | 'plan' | 'orders' | 'coils'
+  batch: string
+  name: string
+  id: string
+  label: string
+}
+
 export const api = {
+  search: (query: string, exclude: string | undefined, offset: number, signal: AbortSignal) =>
+    call<SearchHit[]>('POST', '/search', { body: { query, exclude, offset }, signal }),
   session: (signal?: AbortSignal) => call<Session>('GET', '/session', { signal }),
   login: (password: string) => call<unknown>('POST', '/login', { body: { password } }),
   logout: () => call<unknown>('POST', '/logout'),
@@ -85,7 +95,7 @@ export const api = {
   deleteLine: (line: string) => call<unknown>('DELETE', `/lines/${id(line)}`),
 
   batches: (signal?: AbortSignal) => call<BatchSummary[]>('GET', '/batches', { signal }),
-  createBatch: (batch: { name: string; line_id?: string; sample?: 'metric' | 'inch'; lang?: Lang }) =>
+  createBatch: (batch: { name: string; line_id?: string; settings?: Settings; sample?: 'metric' | 'inch'; lang?: Lang }) =>
     call<Batch>('POST', '/batches', { body: batch }),
   batch: (batch: string, signal?: AbortSignal) => call<Batch>('GET', `/batches/${id(batch)}`, { signal }),
   patchBatch: (batch: string, rev: number, patch: BatchPatch) =>

@@ -21,7 +21,7 @@ Máy cần có [Docker](https://docs.docker.com/get-started/get-docker/) kèm Co
 docker compose up -d --build
 ```
 
-Lần đầu mất vài phút và cần có mạng. Những lần sau không cần mạng nữa. Mở **http://localhost:8460**, bấm *Tạo đợt mới* rồi chọn một trong hai bộ dữ liệu
+Lần đầu mất vài phút và cần có mạng. Những lần sau không cần mạng nữa. Mở **http://localhost:8460**, bấm *Tạo lô mới* rồi chọn một trong hai bộ dữ liệu
 mẫu. Nút đổi ngôn ngữ nằm ở góc trên bên phải.
 
 Muốn dừng thì chạy `docker compose down`. Dữ liệu vẫn được giữ trong Docker volume `coilmin_data`.
@@ -30,11 +30,11 @@ Muốn dừng thì chạy `docker compose down`. Dữ liệu vẫn được gi�
 
 1. **Dây chuyền xả băng:** nhập giới hạn của máy (khổ cuộn, số vết cắt, bề rộng xén biên theo độ dày) và các chi phí. Các số có sẵn chỉ là
    [ước đoán có ghi nguồn](docs/DEFAULTS.md), không phải số liệu của xưởng bạn.
-2. **Dữ liệu:** nhập hai tệp Excel hoặc CSV, một tệp cuộn và một tệp đơn hàng. Coilmin tự đoán cột và đơn vị, bạn kiểm tra lại rồi hãy nhập. Đơn nào
+2. **Dữ liệu đầu vào:** nhập hai tệp Excel hoặc CSV, một tệp cuộn và một tệp đơn hàng. Coilmin tự đoán cột và đơn vị, bạn kiểm tra lại rồi hãy nhập. Đơn nào
    không có cuộn phù hợp sẽ được liệt kê kèm lý do.
-3. **Kế hoạch:** chọn thời gian tính rồi bấm *Lập kế hoạch*. Vài giây sau đã có kế hoạch đầu tiên. Trong lúc chạy tiếp, Coilmin tìm
+3. **Kế hoạch cắt:** chọn thời gian tính rồi bấm *Lập kế hoạch*. Vài giây sau đã có kế hoạch đầu tiên. Trong lúc chạy tiếp, Coilmin tìm
    thêm kế hoạch tốt hơn. Bạn dừng lúc nào cũng được.
-4. **So sánh:** nhập cách xưởng đã cắt trong thực tế để xem chênh lệch bao nhiêu tiền.
+4. **So sánh thực tế:** nhập cách xưởng đã cắt trong thực tế để xem chênh lệch bao nhiêu tiền.
 5. **In hoặc xuất tệp:** phiếu xả băng PDF, bảng kế hoạch Excel hoặc CSV, chứng nhận.
 
 ## Những điều cần biết trước khi tin vào con số

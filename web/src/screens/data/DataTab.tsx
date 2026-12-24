@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ImportKind } from '../../api/types'
 import type { TabProps } from '../../app/BatchScreen'
+import { LinkButton } from '../../components/Button'
+import { Icon } from '../../components/Icon'
 import { Tabs } from '../../components/Tabs'
 import { useToast } from '../../components/Toast'
 import { useI18n } from '../../i18n'
@@ -14,6 +16,7 @@ import type { Sheet } from './fields'
 import { useChanges } from './history'
 import { ImportDialog } from './ImportDialog'
 import { IssueSummary } from './IssueSummary'
+import { LeftOutRows } from './LeftOutRows'
 import { draftsKey, NO_DRAFTS, RowKeys, SheetView } from './SheetView'
 import { onPastedCells, onUndoKey } from './shortcuts'
 
@@ -65,8 +68,15 @@ export function DataTab({ batch, save, query }: TabProps) {
 
   const { forbidden, skip_coils, skip_orders } = batch.constraints
   return (
-    <div className="stack">
+    <div className={css.sheet}>
+      <div className={css.title}>
+        <h2>{t('tab.data')}</h2>
+        <LinkButton look="primary" aria-label={t('batch.next')} href={to.batch(batch.id, 'plan')}>
+          {batch.plans.length ? t('tab.plan') : t('plan.start')} <Icon name="next" />
+        </LinkButton>
+      </div>
       <IssueSummary batch={batch} onJump={jump} />
+      <LeftOutRows changes={changes} />
       <Tabs
         label={t('data.views')}
         value={view}

@@ -69,9 +69,9 @@ export function TabLinks<T extends string>({ label, tabs, value }: {
   return (
     <nav aria-label={label} className={css.tabs}>
       {tabs.map((tab) => (
-        <a key={tab.value} href={tab.href} className={css.tab} aria-current={tab.value === value ? 'page' : undefined}>
+        <a key={tab.value} href={tab.href} title={tab.label} aria-label={tab.label} className={css.tab} aria-current={tab.value === value ? 'page' : undefined}>
           {tab.icon && <Icon name={tab.icon} size={17} />}
-          <TabText {...tab} />
+          <span>{tab.label.includes(' · ') ? <>{tab.label.split(' · ')[0]}<small>{tab.label.split(' · ')[1]}</small></> : <TabText {...tab} />}</span>
         </a>
       ))}
     </nav>

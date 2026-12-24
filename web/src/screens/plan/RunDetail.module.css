@@ -89,8 +89,63 @@
   width: 92px;
 }
 
-/* two lines for each order: what can be changed, and below it the width and how far the order is */
-@media (max-width: 560px) {
+/* two lines for each order: its figures, and below them how far it is */
+@container (width < 800px) {
+  .strips {
+    display: grid;
+    grid-template-columns: minmax(90px, 1fr) repeat(5, auto);
+  }
+
+  .strips :is(thead, tbody, tr) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  .strips thead tr {
+    align-items: end;
+  }
+
+  .strips tbody tr {
+    padding: 6px 0;
+    border-top: 1px solid var(--line-subtle);
+  }
+
+  .strips th,
+  .strips td {
+    padding: 0 4px;
+    border-top: 0;
+  }
+
+  .strips thead :is(th, .right) {
+    padding-bottom: var(--s1);
+    white-space: normal;
+  }
+
+  .strips thead .now {
+    display: none;
+  }
+
+  .strips td:first-child > :first-child {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .strips tbody .now {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding-top: 4px;
+  }
+
+  .strips .now::before {
+    content: attr(data-label) ': ';
+    color: var(--ink-2);
+  }
+}
+
+/* and no room for more than what can be changed: the width moves down as well */
+@container (width < 460px) {
   .strips thead {
     position: absolute;
     overflow: hidden;
@@ -99,17 +154,12 @@
     clip-path: inset(50%);
   }
 
-  .strips tbody tr {
-    display: grid;
+  .strips {
     grid-template-columns: minmax(0, 1fr) auto auto;
-    align-items: center;
-    padding: 6px 0;
-    border-top: 1px solid var(--line-subtle);
   }
 
   .strips tbody td {
     padding: 0 0 0 4px;
-    border-top: 0;
   }
 
   .strips .extra {
@@ -126,5 +176,9 @@
 
   .strips tbody td.now {
     padding-left: 84px;
+  }
+
+  .strips .now::before {
+    content: none;
   }
 }

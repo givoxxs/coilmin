@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { Piece, Totals, ViewRun } from '../../api/types'
+import type { Piece, Totals, ViewOrder, ViewRun } from '../../api/types'
 import { demo } from '../../fixtures/demo'
 import { demoCoils, demoOrders } from '../plan/testData'
-import { compareTotals, costliestRuns, leftOut, reasonsFor } from './comparison'
+import { compareTotals, costliestRuns, leftOut, reasonsFor, sameWork } from './comparison'
 
 const totals = (metal_cost: number, shortage: number, floor: number | undefined, total_cost = metal_cost + 1000): Totals => ({
   ...demo.plan.totals,
@@ -11,11 +11,29 @@ const totals = (metal_cost: number, shortage: number, floor: number | undefined,
 })
 
 describe('compareTotals', () => {
-  it('splits the avoidable part into metal and the charge for short orders', () => {
-    const c = compareTotals(totals(8000, 3000, 2000, 12_000), totals(2500, 100, undefined, 5000), 'EUR')
-    expect(c).toMatchObject({ avoidable: 5500, atMost: 6000, shortage: 2900, metal: 2600, metalPerDay: 2600, headTail: 0, total: 7000 })
-    expect(c.avoidableShare).toBeCloseTo(68.75, 6)
-    expect(c.best).toMatchObject({ floor: 2000, open: 500 }) // the floor holds for both sides
+  it('compares metal alone and keeps the charge for short orders beside it', () => {
+    const c = compareTotals(totals(8000, 3000, 2000), totals(2500, 100, undefined), 'EUR')
+    expect(c).toMatchObject({ actual: { loss: 5000 }, best: { loss: 2400 }, avoidable: 2600, penalty: { ran: 3000, best: 100 }, metalPerDay: 2600, headTail: 0 })
+    expect(c.avoidableShare).toBeCloseTo(52, 6) // of the 5000 of metal
+    // the proof counts the charge the plan pays for short orders, these figures do not
+    expect(c).toMatchObject({ floor: 1900, atMost: 3100, floorApart: null })
+  })
+
+  it('leaves the same gap to the floor as the plan page, whatever the plan leaves short', () => {
+    for (const shortage of [0, 300, 1900]) {
+      const c = compareTotals(totals(8000, 0, 2000), totals(2500, shortage, 2000), 'EUR')
+      expect(c.best.loss - (c.floor ?? NaN)).toBe(500)
+    }
+  })
+
+  it('knows no floor for what was run when that lost less, because it delivered less', () => {
+    expect(compareTotals(totals(8000, 7000, 2000), totals(2500, 0, 2000), 'EUR'))
+      .toMatchObject({ avoidable: -1500, floor: null, atMost: null, floorApart: 2000 })
+  })
+
+  it('has no floor when all of it is the charge for orders that nobody can deliver', () => {
+    const c = compareTotals(totals(8000, 3000, 2000), totals(4500, 3000, 2000), 'EUR')
+    expect(c).toMatchObject({ floor: null, atMost: null, floorApart: null })
   })
 
   it('never projects a gain in metal that is not there', () => {
@@ -29,8 +47,8 @@ describe('compareTotals', () => {
       const t = totals(cost, shortage, 1000)
       return { ...t, breakdown: { ...t.breakdown, head_tail } }
     }
-    expect(compareTotals(day(8000, 3000, 900), day(2500, 100, 1300), 'EUR')).toMatchObject({ avoidable: 5500, metal: 2600, headTail: -400, metalPerDay: 2200 })
-    expect(compareTotals(day(2000, 0, 900), day(2100, 0, 100), 'EUR')).toMatchObject({ avoidable: -100, metal: 0, headTail: 800, metalPerDay: 700 })
+    expect(compareTotals(day(8000, 3000, 900), day(2500, 100, 1300), 'EUR')).toMatchObject({ avoidable: 2600, headTail: -400, metalPerDay: 2200 })
+    expect(compareTotals(day(2000, 0, 900), day(2100, 0, 100), 'EUR')).toMatchObject({ avoidable: -100, headTail: 800, metalPerDay: 700 })
   })
 
   it('works without a floor and without any loss', () => {
@@ -67,10 +85,45 @@ describe('reasonsFor', () => {
   })
 })
 
-it('leftOut counts the orders without a single strip, not those that only lack some weight', () => {
-  const order = (state: 'none' | 'short' | 'ok' | 'stock', short_kg: number, cost: number) => ({ state, short_kg, cost })
-  expect(leftOut([order('none', 900, 4500), order('none', 100, 500), order('short', 50, 250), order('ok', 0, 0), order('stock', 0, 0)])).toEqual({ count: 2, cost: 5000 })
-  expect(leftOut([])).toEqual({ count: 0, cost: 0 })
+it('leftOut names the orders without a single strip, not those that only lack some weight', () => {
+  const order = (id: string, state: 'none' | 'short' | 'ok' | 'stock', short_kg: number, cost: number) => ({ id, state, short_kg, cost })
+  const orders = [order('A', 'none', 900, 4500), order('B', 'short', 50, 250), order('C', 'none', 100, 500), order('D', 'ok', 0, 0), order('E', 'stock', 0, 0)]
+  expect(leftOut(orders)).toEqual({ ids: ['A', 'C'], cost: 5000 })
+  expect(leftOut([])).toEqual({ ids: [], cost: 0 })
+})
+
+describe('sameWork', () => {
+  const lacking = (short_kg: number, view = demo.hand) => ({ ...view, totals: { ...view.totals, short_kg } }) // demo.hand loses more
+  const ordered = demo.hand.orders.filter((o) => o.kind === 'order').reduce((sum, o) => sum + o.target_kg, 0)
+
+  it('holds for a usual day, whose two sides lack a little', () => {
+    expect(sameWork(demo.hand, demo.plan)).toBe(true)
+    expect(sameWork(lacking(0.019 * ordered), lacking(0, demo.plan))).toBe(true)
+  })
+
+  it('takes nearly no weight for nothing when the side that lacks it looks better for that', () => {
+    expect(sameWork(lacking(0), lacking(0.001 * ordered, demo.plan))).toBe(true)
+    expect(sameWork(lacking(0), lacking(0.003 * ordered, demo.plan))).toBe(false)
+    expect(sameWork(lacking(0.003 * ordered, demo.plan), lacking(0))).toBe(false)
+    expect(sameWork(lacking(0, demo.plan), lacking(0.003 * ordered))).toBe(true)
+  })
+
+  it('looks at metal alone, the charge for what is missing would hide it', () => {
+    const ran = lacking(0.01 * ordered, demo.plan)
+    const charged = { ...ran, totals: { ...ran.totals, metal_cost: ran.totals.metal_cost + 1e6, breakdown: { ...ran.totals.breakdown, shortage: ran.totals.breakdown.shortage + 1e6 } } }
+    expect(sameWork(charged, lacking(0))).toBe(false)
+  })
+
+  it('does not hold when one side lacks much more, whichever it is', () => {
+    expect(sameWork(lacking(0.021 * ordered), lacking(0, demo.plan))).toBe(false)
+    expect(sameWork(lacking(0), lacking(0.021 * ordered, demo.plan))).toBe(false)
+  })
+
+  it('holds when both lack the same, and never asks for what is cut for stock', () => {
+    expect(sameWork(lacking(0.5 * ordered), lacking(0.5 * ordered, demo.plan))).toBe(true)
+    const stock = { ...(demo.hand.orders[0] as ViewOrder), kind: 'stock' as const, target_kg: 100 * ordered }
+    expect(sameWork({ ...lacking(0.021 * ordered), orders: [...demo.hand.orders, stock] }, lacking(0, demo.plan))).toBe(false)
+  })
 })
 
 it('costliestRuns lists the worst runs with the same coil in the other plan', () => {

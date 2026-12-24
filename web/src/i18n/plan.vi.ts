@@ -4,20 +4,20 @@ import type { Translation } from './types'
 export const planVi: Translation<typeof planEn> = {
   // --- before the first plan ---
   'plan.empty.title': 'Chưa có gì để lập kế hoạch',
-  'plan.empty.text': 'Muốn lập kế hoạch thì phải có cuộn và đơn hàng. Hãy nhập từ Excel hoặc gõ tay ở thẻ Dữ liệu.',
-  'plan.empty.action': 'Sang thẻ Dữ liệu',
+  'plan.empty.text': 'Muốn lập kế hoạch thì phải có cuộn và đơn hàng. Hãy nhập từ Excel hoặc gõ tay ở mục Dữ liệu đầu vào.',
+  'plan.empty.action': 'Sang mục Dữ liệu đầu vào',
   'plan.first.title': 'Lập kế hoạch đầu tiên',
   'plan.first.text':
     'Chọn thời gian tính để tìm phương án cắt có tổng chi phí thấp. Coilmin tính cả mức tối thiểu, tức là mức hao hụt mà không kế hoạch nào xuống thấp hơn được. Khi thấy kết quả đã đủ tốt, bạn có thể dừng bất cứ lúc nào.',
   'plan.start': 'Lập kế hoạch',
   'plan.startRest': 'Lập lại phần chưa khóa',
-  'plan.again': 'Lập lại kế hoạch',
+  'plan.again': 'Tối ưu lại',
   'plan.failed': 'Không lập được kế hoạch',
   'plan.scope.title': 'Kế hoạch gồm những gì',
   'plan.scope.coils': '{coils}, tổng cộng {weight}',
   'plan.scope.orders': '{orders}, tổng cộng {weight}',
   'plan.scope.stock': { other: '{count} khổ băng cắt sẵn, dùng để tận dụng phần khổ còn thừa' },
-  'plan.scope.badOrders': { other: '{count} đơn hàng không đưa vào được vì không có cuộn nào dùng được. Xem lý do ở thẻ Dữ liệu.' },
+  'plan.scope.badOrders': { other: '{count} đơn hàng không đưa vào được vì không có cuộn nào dùng được. Xem lý do ở mục Dữ liệu đầu vào.' },
   'plan.scope.badCoils': { other: '{count} cuộn không dùng đến, vì không có đơn nào phù hợp hoặc dây chuyền không chạy được' },
   'plan.scope.setAside': 'Bạn đã loại ra: {coils}, {orders}',
   'plan.scope.locked': { other: 'Giữ nguyên {count} lần xả đã khóa' },
@@ -29,8 +29,8 @@ export const planVi: Translation<typeof planEn> = {
   'plan.exclusions.remove': 'Cho phép cắt đơn {order} từ cuộn {coil} trở lại',
   'plan.time.title': 'Thời gian tính',
   'plan.time.short': 'Xem nhanh',
-  'plan.time.normal': 'Đủ cho hầu hết các đợt',
-  'plan.time.long': 'Cho đợt lớn hoặc giá trị cao',
+  'plan.time.normal': 'Đủ cho hầu hết các lô',
+  'plan.time.long': 'Cho lô lớn hoặc giá trị cao',
   'plan.time.custom': 'Khác',
   'plan.time.seconds': 'Số giây',
   'plan.time.range': 'Từ {min} đến {max}',
@@ -66,6 +66,14 @@ export const planVi: Translation<typeof planEn> = {
   // --- the result ---
   'plan.loses': 'Kế hoạch này hao hụt {money}, bằng {percent} giá trị thép đã dùng',
   'plan.figure.floor': '{percent}, không kế hoạch nào thấp hơn được',
+  'plan.rate': 'Tỷ lệ hao hụt',
+  'plan.rate.of': 'theo giá trị thép, chưa gồm đầu đuôi cuộn',
+  'plan.withShort': 'gồm {money} tiền phạt giao thiếu giả định',
+  'plan.scrap': 'Phế {scrap}, đầu đuôi {ends} (tính tiền riêng): {percent} khối lượng thép',
+  'plan.scrapOnly': 'Phế {scrap}, chưa kể đầu đuôi cuộn',
+  'plan.floor.open': 'còn giảm được tối đa {money}',
+  'plan.floor.reached': 'không giảm được nữa',
+  'plan.floor.rules': 'nếu giữ đúng mọi quy tắc',
   'plan.atFloor': 'Với các quy tắc này, không kế hoạch nào hao hụt ít hơn. Hao hụt thép không giảm thêm được nữa.',
   'plan.belowFloor':
     'Nếu giữ đúng mọi quy tắc thì phải hao hụt ít nhất {floor}. Kế hoạch này thấp hơn chỉ vì đã vi phạm quy tắc.',
@@ -81,12 +89,12 @@ export const planVi: Translation<typeof planEn> = {
   'plan.groups': 'Số nhóm vật liệu đã xét hết mọi cách cắt: {settled} trong {all}',
   'plan.byHand': 'Đã sửa tay',
   'plan.missing': { other: '{count} đơn không đưa vào kế hoạch được' },
-  'plan.checked': 'Đã kiểm chứng độc lập',
+  'plan.checked': 'Phép tính đã được kiểm chứng độc lập',
   'plan.notChecked':
     'Chương trình kiểm tra độc lập không chạy được nên kế hoạch này chưa được kiểm tra. Bạn có thể mở chứng nhận, trang đó sẽ tự kiểm tra ngay trên máy của bạn',
   'plan.refused.title': 'Chương trình kiểm tra độc lập phát hiện kế hoạch này có sai sót. Đừng dùng.',
   'plan.refused.text':
-    'Khi chương trình này tính lại, kết quả không khớp: chi phí hoặc mức tối thiểu bị sai, hoặc kế hoạch vi phạm quy tắc. Đây là lỗi của Coilmin, không phải lỗi dữ liệu của bạn. Hãy lập lại kế hoạch và gửi tệp chứng nhận cho người phụ trách Coilmin.',
+    'Khi chương trình này tính lại, kết quả không khớp: chi phí hoặc mức tối thiểu bị sai, hoặc kế hoạch vi phạm quy tắc. Đây là lỗi của Coilmin, không phải lỗi dữ liệu của bạn. Hãy tối ưu lại và gửi tệp chứng nhận cho người phụ trách Coilmin.',
   'plan.refused.loses': 'Số chưa được xác nhận: hao hụt {money}, bằng {percent} giá trị thép đã dùng',
   'plan.broken': { other: 'Kế hoạch này vi phạm quy tắc ở {count} chỗ' },
   'plan.senseless': 'Không tính được hao hụt của kế hoạch này, vì tổng khổ băng lớn hơn khổ cuộn',
@@ -94,31 +102,31 @@ export const planVi: Translation<typeof planEn> = {
   'plan.early.title':
     'Phần lớn số tiền này không phải là thép bị mất, mà là tiền phạt vì có đơn hàng chưa xếp được vào kế hoạch',
   'plan.early.text':
-    'Có thể các cuộn không đủ cho những đơn này, hoặc Coilmin đã dừng tính khi chưa xếp xong. Để biết chắc, hãy lập lại kế hoạch với thời gian dài hơn. Coilmin sẽ tính tiếp từ kế hoạch này.',
+    'Có thể các cuộn không đủ cho những đơn này, hoặc Coilmin đã dừng tính khi chưa xếp xong. Để biết chắc, hãy tối ưu lại với thời gian dài hơn. Coilmin sẽ tính tiếp từ kế hoạch này.',
   'plan.stale.title': 'Dữ liệu đã thay đổi sau khi lập kế hoạch này',
   'plan.stale.text':
-    'Các con số ở đây vẫn theo dữ liệu cũ. Hãy lập lại kế hoạch để tính theo cuộn, đơn hàng và quy tắc hiện tại.',
+    'Các con số ở đây vẫn theo dữ liệu cũ. Hãy tối ưu lại để tính theo cuộn, đơn hàng và quy tắc hiện tại.',
   'plan.excluded.title': 'Từ nay không cắt đơn {order} từ cuộn {coil} nữa',
-  'plan.excluded.text': 'Kế hoạch bên dưới lập từ trước nên vẫn còn cắt như vậy. Hãy lập lại kế hoạch.',
-  'plan.excluded.again': 'Lập lại kế hoạch',
+  'plan.excluded.text': 'Kế hoạch bên dưới lập từ trước nên vẫn còn cắt như vậy. Hãy tối ưu lại.',
+  'plan.excluded.again': 'Tối ưu lại',
 
   // --- where the money goes ---
   'plan.below': 'Các phần bên dưới',
   'plan.money.title': 'Chi tiết chi phí',
-  'plan.money.metal': 'Hao hụt thép',
+  'plan.money.metal': 'Chi phí hao hụt thép',
   'plan.money.metalSum': 'Hao hụt thép, gồm cả tiền phạt giao thiếu',
   'plan.money.total': 'Tổng chi phí',
-  'plan.money.floor': 'mức tối thiểu {floor}',
+  'plan.money.floor': 'cận dưới {floor}',
   'plan.money.note':
     'Nếu cho tính đủ lâu, mức tối thiểu của hao hụt thép khá sát thực tế: có kế hoạch xuống được gần mức đó. Mức tối thiểu của tổng chi phí thì không sát như vậy, vì khó biết chắc cần ít nhất bao nhiêu lần canh dao. Vì thế, dù tổng chi phí còn cao hơn mức tối thiểu, chưa chắc đã có kế hoạch nào rẻ hơn.',
   'plan.limits.title': 'Khi nào mức tối thiểu không còn đúng',
   'plan.limits.rules':
-    'Có điều kiện bạn chưa khai báo. Ví dụ một cuộn đã để dành cho khách, hoặc hai đơn không được cắt chung một cuộn. Coilmin chỉ biết những gì bạn nhập ở thẻ Quy tắc và thẻ Dữ liệu.',
+    'Có điều kiện bạn chưa khai báo. Ví dụ một cuộn đã để dành cho khách, hoặc hai đơn không được cắt chung một cuộn. Coilmin chỉ biết những gì bạn nhập ở mục Ràng buộc sản xuất và mục Dữ liệu đầu vào.',
   'plan.limits.data':
     'Dữ liệu bị sai. Nếu cuộn thật hẹp hơn hoặc nhẹ hơn trong danh sách thì cả kế hoạch lẫn mức tối thiểu đều sai.',
-  'plan.limits.prices': 'Giá đã khác. Cả hai con số đều tính theo giá thép, giá phế liệu và các chi phí đã nhập cho đợt này.',
+  'plan.limits.prices': 'Giá đã khác. Cả hai con số đều tính theo giá thép, giá phế liệu và các chi phí đã nhập cho lô này.',
   'plan.limits.total':
-    'Dùng cuộn khác. Mức tối thiểu chỉ tính cho các cuộn của đợt này. Cuộn khổ khác có thể hao hụt ít hơn, xem thẻ Khổ nên mua.',
+    'Dùng cuộn khác. Mức tối thiểu chỉ tính cho các cuộn của lô này. Cuộn khổ khác có thể hao hụt ít hơn, xem mục Đề xuất mua thép.',
 
   // --- versions and files ---
   'plan.versions.title': 'Các bản kế hoạch',
@@ -152,7 +160,7 @@ export const planVi: Translation<typeof planEn> = {
   'plan.files.page': 'Trang HTML',
 
   // --- runs ---
-  'plan.runs.title': 'Các lần xả',
+  'plan.runs.title': 'Danh sách lần xả',
   'plan.runs.add': 'Thêm lần xả',
   'plan.runs.none': 'Kế hoạch này không có lần xả nào.',
   'plan.name': 'Kế hoạch',
@@ -163,9 +171,9 @@ export const planVi: Translation<typeof planEn> = {
   'plan.run.new': 'Lần xả mới',
   'plan.run.changed': 'đã sửa',
   'plan.run.empty': 'Chưa có băng nào. Hãy mở lần xả này và thêm đơn hàng.',
-  'plan.run.unknown': 'Cuộn này, hoặc đơn hàng cắt từ cuộn này, không nằm trong dữ liệu dùng được của đợt nên không tính được.',
+  'plan.run.unknown': 'Cuộn này, hoặc đơn hàng cắt từ cuộn này, không nằm trong dữ liệu dùng được của lô nên không tính được.',
   'plan.run.loss': 'hao hụt thép',
-  'plan.run.lock': 'Khóa cuộn này: giữ y nguyên khi lập lại kế hoạch',
+  'plan.run.lock': 'Khóa cuộn này: giữ y nguyên khi tối ưu lại',
   'plan.run.unlock': 'Mở khóa cuộn này',
   'plan.run.strips': 'Số băng',
   'plan.run.each': 'Mỗi cuộn băng',
@@ -189,7 +197,7 @@ export const planVi: Translation<typeof planEn> = {
   'plan.run.used': 'Khối lượng dùng',
   'plan.run.keep': 'Giữ băng dư để nhập kho',
   'plan.run.keepWidth': 'Giữ băng dư {width} để nhập kho',
-  'plan.run.keepOff': 'Đang tắt ở thẻ Quy tắc',
+  'plan.run.keepOff': 'Đang tắt ở mục Ràng buộc sản xuất',
   'plan.run.remove': 'Xóa lần xả này',
   'plan.add.title': 'Thêm lần xả',
   'plan.add.text': 'Hãy chọn một cuộn. Danh sách chỉ có các cuộn chưa dùng trong kế hoạch.',
@@ -208,10 +216,17 @@ export const planVi: Translation<typeof planEn> = {
   'plan.orders.search': 'Tìm đơn hàng',
   'plan.orders.noneInRun': 'Cuộn này chưa có băng nào',
   'plan.orders.noMatch': 'Không tìm thấy đơn nào',
+  'plan.orders.filter.all': 'Tất cả',
+  'plan.orders.filter.review': 'Cần xử lý',
+  'plan.orders.filter.ok': 'Đạt',
+  'plan.orders.filter.stock': 'Cắt sẵn',
+  'plan.orders.noCoil': 'Không có cuộn phù hợp',
+  'plan.orders.leftAmount': 'Khách đặt {target}, chưa có trong kế hoạch',
+  'plan.orders.leftStock': 'Cắt sẵn để kho, tối đa {target}, không có trong kế hoạch',
   'plan.orders.clear': 'Bỏ chọn',
   'plan.orders.order': 'Đơn hàng',
   'plan.orders.customer': 'Khách hàng',
-  'plan.orders.width': 'Khổ băng',
+  'plan.orders.width': 'Rộng',
   'plan.orders.target': 'Đặt',
   'plan.orders.delivered': 'Sẽ giao',
   'plan.orders.short': 'Thiếu',
@@ -262,16 +277,16 @@ export const planVi: Translation<typeof planEn> = {
   'compare.asOf': 'báo cáo tính lúc {date}',
   'compare.noData.title': 'Chưa có dữ liệu',
   'compare.noData.text':
-    'Thẻ này so cách xưởng đã cắt trong một ngày với kế hoạch Coilmin lập cho chính ngày đó. Trước hết hãy nhập cuộn và đơn hàng của ngày đó ở thẻ Dữ liệu.',
+    'Mục này so cách xưởng đã cắt trong một ngày với kế hoạch Coilmin lập cho chính ngày đó. Trước hết hãy nhập cuộn và đơn hàng của ngày đó ở mục Dữ liệu đầu vào.',
   'compare.empty.title': 'Xưởng đã cắt các đơn hàng này như thế nào?',
   'compare.empty.text':
     'Hãy nhập số liệu của một ngày đã cắt xong: dùng cuộn nào, cắt thành những băng nào, mỗi cuộn dùng hết bao nhiêu. Coilmin sẽ tính ngày đó hao hụt bao nhiêu, phần nào tránh được và phần nào không cách nào tránh được.',
-  'compare.import': 'Nhập số liệu thực tế đã cắt',
+  'compare.import': 'Nhập số liệu kết quả sản xuất',
   'compare.importAgain': 'Nhập số liệu khác',
   'compare.typeIn': 'Gõ tay',
   'compare.template': 'Tải tệp Excel mẫu',
   'compare.edit': 'Sửa số liệu thực tế',
-  'compare.edit.title': 'Thực tế đã cắt',
+  'compare.edit.title': 'Kết quả sản xuất',
   'compare.edit.text': 'Hãy ghi đúng như xưởng đã cắt, kể cả chỗ vi phạm quy tắc. Số liệu này chỉ dùng để so sánh.',
   'compare.edit.back': 'Quay lại phần so sánh',
   'compare.edit.save': 'Lưu số liệu thực tế',
@@ -288,52 +303,67 @@ export const planVi: Translation<typeof planEn> = {
     'Chênh lệch chỉ minh họa cách so sánh. Mức tiết kiệm thực tế phụ thuộc vào dữ liệu của xưởng.',
   'compare.uncounted.title': { other: 'Có {count} lần xả không tính được' },
   'compare.uncounted.text':
-    'Có cuộn hoặc đơn hàng không nằm trong dữ liệu. Vì vậy các con số bên dưới chưa đầy đủ: chưa gồm hao hụt và các băng của những lần xả đó. Hãy thêm phần còn thiếu ở thẻ Dữ liệu, hoặc sửa số liệu thực tế.',
-  'compare.broken.title': { other: 'Thực tế đã cắt vi phạm quy tắc ở {count} chỗ, nên so sánh chưa công bằng' },
+    'Có cuộn hoặc đơn hàng không nằm trong dữ liệu. Vì vậy các con số bên dưới chưa đầy đủ: chưa gồm hao hụt và các băng của những lần xả đó. Hãy thêm phần còn thiếu ở mục Dữ liệu đầu vào, hoặc sửa số liệu thực tế.',
+  'compare.broken.title': { other: 'Kết quả sản xuất vi phạm quy tắc ở {count} chỗ, nên so sánh chưa công bằng' },
   'compare.broken.text':
-    'Kế hoạch Coilmin phải theo đúng quy tắc, còn hôm đó xưởng thì không. Có thể một quy tắc ở thẻ Quy tắc đang chặt hơn thực tế, khi đó hãy sửa quy tắc rồi lập lại kế hoạch. Cũng có thể số liệu thực tế bị nhập sai.',
+    'Kế hoạch Coilmin phải theo đúng quy tắc, còn hôm đó xưởng thì không. Có thể một quy tắc ở mục Ràng buộc sản xuất đang chặt hơn thực tế, khi đó hãy sửa quy tắc rồi tối ưu lại. Cũng có thể số liệu thực tế bị nhập sai.',
   'compare.broken.more': { other: 'và {count} chỗ nữa' },
   'compare.impossible.title': { other: 'Số liệu thực tế có {count} lần xả không thể cắt được' },
   'compare.impossible.text':
-    'Cuộn {coils}: tổng khổ băng lớn hơn khổ cuộn. Vì vậy không tính được hao hụt của các lần xả này, và cũng không cộng được hao hụt của cả ngày. Hãy sửa số liệu thực tế, hoặc sửa khổ cuộn ở thẻ Dữ liệu.',
+    'Cuộn {coils}: tổng khổ băng lớn hơn khổ cuộn. Vì vậy không tính được hao hụt của các lần xả này, và cũng không cộng được hao hụt của cả ngày. Hãy sửa số liệu thực tế, hoặc sửa khổ cuộn ở mục Dữ liệu đầu vào.',
   'compare.leftOut.title': { other: 'Thực tế không cắt gì cho {count} đơn hàng' },
-  'compare.leftOut.text':
-    'Các đơn này bị tính là giao thiếu, làm số hao hụt bên dưới tăng thêm {money}. Nếu trong đó có đơn không phải của ngày này thì so sánh sẽ không công bằng. Hãy sang thẻ Dữ liệu, bỏ dấu chọn các đơn đó, rồi lập lại kế hoạch.',
+  'compare.leftOut.text': { other: 'Các con số lớn bên dưới chỉ tính tiền thép, chưa kể {money} tiền phạt giao thiếu giả định cho phần chưa cắt này. Đơn nào không phải của ngày này thì bỏ dấu chọn ở mục Dữ liệu đầu vào, rồi tối ưu lại.' },
+  'compare.leftOut.more': { other: 'và {count} đơn nữa' },
+  'compare.unlike.title': 'Chưa so sánh được hao hụt của hai bên',
+  'compare.unlike.text':
+    'Hai bên không cắt cùng một lượng hàng: thực tế còn thiếu {ran} so với mức giao ít nhất, kế hoạch Coilmin thiếu {best}. Vì vậy chưa thể nói bên nào hao hụt ít hơn.',
+  'compare.unlike.ranLess':
+    'Hãy xem số liệu thực tế đã nhập đủ chưa. Nếu hôm đó xưởng chỉ cắt một phần của đơn, hãy sửa khối lượng đặt ở mục Dữ liệu đầu vào cho khớp, rồi tối ưu lại.',
+  'compare.unlike.planLess': 'Hãy so với một kế hoạch giao đủ hơn, hoặc tối ưu lại.',
   'compare.leftOut.go': 'Xem các đơn hàng',
   'compare.stale.title': 'Dữ liệu đã thay đổi sau khi lập “{name}”',
   'compare.stale.text':
     'Cách cắt của kế hoạch này vẫn như cũ, chỉ có các con số được tính lại theo dữ liệu hiện tại. Nếu lập kế hoạch mới, kết quả có thể tốt hơn, nên phần tránh được có thể lớn hơn số ở đây.',
-  'compare.notCalculated': 'Không tính được hao hụt của thực tế đã cắt',
-  'compare.lost': 'Thực tế đã hao hụt {money}, bằng {percent} giá trị thép đã dùng',
+  'compare.stale.unlike':
+    'Cách cắt của kế hoạch này vẫn như cũ, chỉ có các con số được tính lại theo dữ liệu hiện tại. Hãy tối ưu lại rồi so sánh.',
+  'compare.notCalculated': 'Không tính được hao hụt của kết quả sản xuất',
+  'compare.lost': 'Thực tế đã hao hụt {money} tiền thép, bằng {percent} giá trị thép đã dùng',
   'compare.avoidable':
-    'Cũng với các cuộn và đơn hàng đó, kế hoạch Coilmin chỉ hao hụt {best}. Như vậy, theo các quy tắc đã nhập, có thể tránh được {money}, tức là {percent} số hao hụt.',
+    'Cũng với các cuộn và đơn hàng đó, kế hoạch Coilmin chỉ hao hụt {best} tiền thép. Như vậy, theo các quy tắc đã nhập, có thể tránh được {money} tiền thép, tức là {percent} số hao hụt.',
   'compare.nothingAvoidable':
-    'Cũng với các cuộn và đơn hàng đó, kế hoạch Coilmin hao hụt {best}. Tính riêng hao hụt thép, kế hoạch này không thấp hơn cách xưởng đã cắt.',
-  'compare.atMost': 'Không kế hoạch nào hao hụt dưới {floor}, nên tối đa cũng chỉ tránh được {money}.',
-  'compare.shortagePart': 'Trong phần tránh được, {money} là tiền phạt giao thiếu, còn {metal} là thép.',
-  'compare.shortageOnly':
-    'Toàn bộ phần tránh được là tiền phạt giao thiếu: thực tế bị phạt nhiều hơn kế hoạch Coilmin {money}. Nếu chỉ tính thép thì thực tế lại hao hụt ít hơn kế hoạch Coilmin, chênh nhau {metal}.',
-  'compare.figure.ran': 'Hao hụt thực tế',
-  'compare.figure.best': 'Hao hụt theo kế hoạch Coilmin',
+    'Cũng với các cuộn và đơn hàng đó, kế hoạch Coilmin hao hụt {best} tiền thép, không thấp hơn cách xưởng đã cắt.',
+  'compare.atMost': 'Kế hoạch nào giao được như kế hoạch Coilmin thì cũng hao hụt ít nhất {floor}, nên tối đa chỉ tránh được {money}.',
+  'compare.floorNote': 'giao được như kế hoạch Coilmin thì không thể thấp hơn',
+  'compare.floorApart': 'Không so được thực tế với cận dưới',
+  'compare.floorApartText':
+    'Cận dưới {floor} chỉ đúng với những kế hoạch giữ đúng quy tắc và giao được như kế hoạch Coilmin. Thực tế hao hụt ít thép hơn mức đó vì giao ít hơn hoặc vi phạm quy tắc, nên không so được với cận dưới.',
+  'compare.penalty': 'Chưa kể tiền phạt giao thiếu giả định: thực tế {ran}, kế hoạch Coilmin {best}.',
+  'compare.penaltyMore': 'Kế hoạch Coilmin giao thiếu nhiều hơn, nên một phần chênh lệch có thể là do cắt ít hàng hơn.',
+  'compare.penaltyRan': { other: 'Chưa kể tiền phạt giao thiếu giả định {money}: {count} đơn, thiếu tổng cộng {weight} so với mức giao ít nhất.' },
+  'compare.figure.ran': 'Hao hụt thép thực tế',
+  'compare.figure.best': 'Hao hụt thép theo kế hoạch Coilmin',
+  'compare.figure.difference': 'Chênh lệch tiền thép',
   'compare.figure.less': 'giảm {percent}',
   'compare.figure.more': 'tăng {percent}',
-  'compare.figure.metal': 'trong đó {metal} là thép',
   'compare.ran': 'Thực tế',
   'compare.headTail': 'Các con số này chưa gồm đầu và đuôi cuộn bị cắt bỏ: thực tế {ran}, kế hoạch Coilmin {best}.',
   'compare.noMetal': 'Không tính được lần xả nào nên không có hao hụt để so sánh',
   'compare.unchecked.title': 'Chương trình kiểm tra độc lập chưa kiểm tra “{name}”',
   'compare.unchecked.text':
-    'Lúc lập kế hoạch, chương trình này không chạy được, nên chưa có gì xác nhận số hao hụt và mức tối thiểu là đúng. Bạn có thể mở chứng nhận ở thẻ Kế hoạch, trang đó sẽ tự kiểm tra.',
+    'Lúc lập kế hoạch, chương trình này không chạy được, nên chưa có gì xác nhận số hao hụt và mức tối thiểu là đúng. Bạn có thể mở chứng nhận ở mục Kế hoạch cắt, trang đó sẽ tự kiểm tra.',
   'compare.best': 'Kế hoạch Coilmin',
   'compare.sameBase':
-    'Tỷ lệ hao hụt ở đây, kể cả của kế hoạch Coilmin, đều tính trên giá trị thép đã dùng trong thực tế, nên có thể khác với tỷ lệ ở thẻ Kế hoạch.',
+    'Tỷ lệ hao hụt ở đây, kể cả của kế hoạch Coilmin, tính trên giá trị thép đã dùng trong thực tế và chưa kể tiền phạt giao thiếu giả định, nên có thể khác với tỷ lệ ở mục Kế hoạch cắt.',
+  'compare.ownBase': 'Tỷ lệ hao hụt của mỗi bên tính trên giá trị thép bên đó đã dùng, chưa kể tiền phạt giao thiếu giả định.',
   'compare.noPlan': 'Chưa có kế hoạch nào dùng được để so sánh. Hãy lập một kế hoạch trước, chỉ mất khoảng một phút.',
   'compare.outdated':
     '“{name}” không còn khớp với cuộn, đơn hàng và quy tắc hiện tại nên không so sánh được. Hãy lập kế hoạch mới.',
   'compare.findPlan': 'Lập kế hoạch',
   'compare.costs.title': 'Chi tiết chênh lệch',
   'compare.costs.ran': 'Chi phí thực tế',
-  'compare.costs.difference': 'Chênh lệch',
+  'compare.costs.metal': 'Hao hụt thép',
+  'compare.costs.penalty': 'Tiền phạt giao thiếu (giả định)',
+  'compare.costs.total': 'Tổng chi phí, gồm cả tiền phạt giả định',
   'compare.costs.column': 'Thực tế trừ kế hoạch',
   'compare.amount.coils': 'Số cuộn đã dùng',
   'compare.amount.setups': 'Số lần canh dao',
@@ -348,6 +378,9 @@ export const planVi: Translation<typeof planEn> = {
   'compare.year.headTailLess': 'Số tiền này đã gồm {money} nhờ cắt bỏ ít đầu và đuôi cuộn hơn.',
   'compare.year.headTailMore': 'Số tiền này đã trừ {money}, vì kế hoạch Coilmin phải cắt bỏ nhiều đầu và đuôi cuộn hơn.',
   'compare.year.nothing': 'Với ngày này, kế hoạch Coilmin không tiết kiệm được thép nên không có gì để ước tính.',
+  'compare.year.leftOut': { other: 'Chưa ước tính được cho cả năm, vì thực tế chưa cắt gì cho {count} đơn có trong dữ liệu.' },
+  'compare.year.unplanned': { other: 'Chưa ước tính được cho cả năm, vì kế hoạch Coilmin chưa cắt gì cho {count} đơn có trong dữ liệu.' },
+  'compare.year.unlike': 'Chưa ước tính được cho cả năm, vì hai bên không cắt cùng một lượng hàng: thực tế còn thiếu {ran}, kế hoạch Coilmin thiếu {best}.',
   'compare.year.days': 'Số ngày làm việc trong năm, giả sử ngày nào cũng như ngày này',
   'compare.year.estimate':
     'Đây chỉ là ước tính, dựa trên giả định của bạn là mỗi năm có {days} ngày giống ngày này. Một ngày chưa nói lên được cả năm, bạn nên so sánh thêm vài ngày nữa.',
@@ -365,7 +398,7 @@ export const planVi: Translation<typeof planEn> = {
   'compare.limits.data':
     'Danh sách cuộn và đơn hàng có thể không đúng với ngày đó. Coilmin không tự biết được, vì cả hai bên đều tính từ cùng một danh sách.',
   'compare.limits.setups':
-    'Ngoài xưởng có thể không bớt được nhiều lần canh dao như kế hoạch. Mức tối thiểu ở trên chỉ tính thép, không tính thời gian chạy máy.',
+    'Ngoài xưởng có thể không bớt được nhiều lần canh dao như kế hoạch. Cận dưới chỉ tính thép, không tính thời gian chạy máy.',
 
   // --- widths to buy ---
   'buying.title': 'Nên mua cuộn khổ nào',
@@ -379,7 +412,7 @@ export const planVi: Translation<typeof planEn> = {
   'buying.empty.text': 'Phải có đơn hàng chưa giao thì mới biết nên mua khổ nào.',
   'buying.nothing.title': 'Không có khổ nào để so sánh',
   'buying.nothing.text':
-    'Có thể chưa có đơn nào của khách được đưa vào kế hoạch, hoặc dây chuyền này không cắt được đơn nào dù dùng cuộn khổ nào. Thẻ Dữ liệu ghi rõ từng đơn bị vướng ở đâu.',
+    'Có thể chưa có đơn nào của khách được đưa vào kế hoạch, hoặc dây chuyền này không cắt được đơn nào dù dùng cuộn khổ nào. Mục Dữ liệu đầu vào ghi rõ từng đơn bị vướng ở đâu.',
   'buying.working': 'Đang thử các khổ cuộn',
   'buying.workingNote':
     'Thường mất vài giây. Nếu nhiều đơn thì có thể mất một phút hoặc lâu hơn. Muốn nhanh hơn, hãy chọn bước thử khổ cuộn lớn hơn.',
@@ -392,7 +425,7 @@ export const planVi: Translation<typeof planEn> = {
   'buying.verdict.notInStock':
     'Trong kho không có mác thép và độ dày này. Mua cuộn khổ {range} thì hao hụt có thể xuống còn {best}.',
   'buying.unserved': { other: '{count} đơn trong số đó ({weight}) không có cuộn phù hợp trong kho' },
-  'buying.leftOut': { other: 'Còn {count} đơn cùng loại thép này ({weight}) chưa tính vào đây, vì dây chuyền không cắt được dù dùng cuộn khổ nào. Lý do nằm ở thẻ Dữ liệu.' },
+  'buying.leftOut': { other: 'Còn {count} đơn cùng loại thép này ({weight}) chưa tính vào đây, vì dây chuyền không cắt được dù dùng cuộn khổ nào. Lý do nằm ở mục Dữ liệu đầu vào.' },
   'buying.skipped': { other: 'Còn {count} khổ ở giữa chưa kịp thử vì hết thời gian. Muốn thử được hết, hãy chọn bước thử khổ cuộn lớn hơn.' },
   'buying.range': '{from} đến {to}',
   'buying.width': 'Khổ cuộn',

@@ -41,6 +41,19 @@ describe('LinesScreen', () => {
     expect(await screen.findByText('All changes saved')).toBeTruthy()
   })
 
+  it('changes the currency of a line together with its two prices', async () => {
+    const { kept, user } = open()
+    const currency = await screen.findByRole('combobox', { name: 'Currency' })
+    await user.clear(currency)
+    await user.type(currency, 'VND{Enter}')
+    const [price, hour] = dialog().getAllByRole<HTMLInputElement>('textbox')
+    if (!price || !hour) throw new Error('two prices are asked for')
+    await user.type(price, '17500')
+    await user.type(hour, '1500000')
+    await user.click(dialog().getByRole('button', { name: 'Change to VND' }))
+    await waitFor(() => expect(kept.settings).toMatchObject({ currency: 'VND', price_per_kg: 17_500, line_cost_per_hour: 1_500_000 }))
+  })
+
   it('keeps what somebody else has saved in the meantime', async () => {
     const { kept, user } = open()
     await knives()

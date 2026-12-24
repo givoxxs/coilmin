@@ -5,8 +5,10 @@ import { Button } from '../../components/Button'
 import { Notice } from '../../components/Notice'
 import { useToast } from '../../components/Toast'
 import { useI18n } from '../../i18n'
+import { to } from '../../lib/router'
 import { useFormat } from '../../lib/useFormat'
 import { useRemote } from '../../lib/useRemote'
+import { MoneyWarning } from '../rules/MoneyWarning'
 import { Downloads } from './Downloads'
 import { type DraftRun, startDraft, toRows } from './edits'
 import { Headline } from './Headline'
@@ -14,6 +16,7 @@ import { lockedCoils } from './lockedCoils'
 import { MoneyTable } from './MoneyTable'
 import type { PlanProps } from './PlanTab'
 import css from './PlanView.module.css'
+import { isLeftOut, leftToday } from './scope'
 import { SearchDialog } from './SearchForm'
 import { sortCheck, useDraft } from './useDraft'
 import { useSessionState } from './useSessionState'
@@ -91,7 +94,10 @@ export function PlanView({ plan, batch, save, reload, searching, onStarted, onSh
     </Button>
   )
   const senseless = plan.view.runs.some(tooWide)
-  const missing = plan.issues.filter((i) => i.scope === 'order' && i.level === 'error')
+  const missing = plan.issues.filter(isLeftOut)
+  // a plan changed by hand is priced on the data of today, so the orders it cannot contain are those of today as well
+  const { issues, orders } = batch
+  const today = useMemo(() => leftToday({ issues, orders }), [issues, orders])
 
   return (
     <>
@@ -135,6 +141,7 @@ export function PlanView({ plan, batch, save, reload, searching, onStarted, onSh
           </Notice>
         )
       )}
+      <MoneyWarning settings={batch.settings} coils={batch.coils} rules={to.batch(batch.id, 'rules')} />
       <Headline
         plan={plan}
         broken={plan.view.problems.length}
@@ -145,7 +152,7 @@ export function PlanView({ plan, batch, save, reload, searching, onStarted, onSh
       />
       <Workspace
         {...{ batch, saved, draft, locks }}
-        left={missing}
+        left={draft.priced ? today : missing}
         onForbid={forbid}
         saveLabel={t('plan.draft.save')}
         onSave={() => setNaming(true)}

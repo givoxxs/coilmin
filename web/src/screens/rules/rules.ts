@@ -91,6 +91,10 @@ export function ruleText(name: RuleName, value: number, f: Format): string {
   }
 }
 
+/** "420 EUR/h": beside a price per kg, which is written in the same way. */
+export const hourText = (value: number, f: Format): string =>
+  `${f.number(value, 2)} ${ruleUnit(RULES.line_cost_per_hour, f).unit}`
+
 /** What the server says about "settings.bands.2.max_cuts" belongs to the bands; about the whole, to what was changed. */
 export function refusedRules(fields: readonly FieldError[], changed: string): Record<string, string> {
   return Object.fromEntries(fields.map(({ path, message }) => [path.split('.')[1] ?? changed, message]))

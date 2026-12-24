@@ -51,7 +51,7 @@
 .planLine,
 .otherLine,
 .floorLine {
-  stroke: var(--action);
+  stroke: var(--plan-line);
   stroke-width: 2;
 }
 

@@ -14,6 +14,7 @@ export type SheetField = {
   label: PlainKey
   hint?: PlainKey
   kind: 'id' | 'text' | 'date' | 'choice' | NumberKind
+  /** Pixels: enough for the longest word of the heading and for usual values, so that a sheet fits on a laptop. */
   width: number
   required?: boolean
   /** Shown only when a row uses it or when the user asks for all columns. */
@@ -30,36 +31,36 @@ export type SheetField = {
 
 const ID = { kind: 'id', required: true, length: 80 } as const
 const SIZE = { required: true, above: 0 } as const
-const PERCENT = { kind: 'percent', min: 0, max: 100, width: 84, extra: true } as const
-const FINISH = { name: 'finish', label: 'data.col.finish', kind: 'text', width: 96, length: 200 } as const
+const PERCENT = { kind: 'percent', min: 0, max: 100, width: 78, extra: true } as const
+const FINISH = { name: 'finish', label: 'data.col.finish', kind: 'text', width: 84, length: 200 } as const
 
 const COIL_FIELDS: readonly SheetField[] = [
-  { name: 'id', label: 'data.col.coil', width: 116, ...ID },
-  { name: 'grade', label: 'data.col.grade', kind: 'text', width: 104, required: true, length: 80 },
-  { name: 'thickness_mm', label: 'data.col.thickness_mm', kind: 'thickness', width: 100, max: 100, ...SIZE },
-  { name: 'width_mm', label: 'data.col.width_mm', kind: 'width', width: 92, max: 5000, ...SIZE },
-  { name: 'weight_kg', label: 'data.col.weight_kg', kind: 'weight', width: 124, max: 1_000_000, ...SIZE },
-  { name: 'price_per_kg', label: 'data.col.price_per_kg', hint: 'data.hint.price_per_kg', kind: 'price', width: 124, above: 0, max: 1e9 },
-  { name: 'edge_trim_mm', label: 'data.col.edge_trim_mm', hint: 'data.hint.edge_trim_mm', kind: 'width', width: 112, min: 0, max: 200, extra: true },
+  { name: 'id', label: 'data.col.coil', width: 104, ...ID },
+  { name: 'grade', label: 'data.col.grade', kind: 'text', width: 96, required: true, length: 80 },
+  { name: 'thickness_mm', label: 'data.col.thickness_mm', kind: 'thickness', width: 84, max: 100, ...SIZE },
+  { name: 'width_mm', label: 'data.col.width_mm', kind: 'width', width: 84, max: 5000, ...SIZE },
+  { name: 'weight_kg', label: 'data.col.weight_kg', kind: 'weight', width: 88, max: 1_000_000, ...SIZE },
+  { name: 'price_per_kg', label: 'data.col.price_per_kg', hint: 'data.hint.price_per_kg', kind: 'price', width: 96, above: 0, max: 1e9 },
+  { name: 'edge_trim_mm', label: 'data.col.edge_trim_mm', hint: 'data.hint.edge_trim_mm', kind: 'width', width: 98, min: 0, max: 200, extra: true },
   { ...FINISH, hint: 'data.hint.finish' },
-  { name: 'location', label: 'data.col.location', kind: 'text', width: 96, length: 200 },
+  { name: 'location', label: 'data.col.location', kind: 'text', width: 84, length: 200 },
 ]
 
 const ORDER_FIELDS: readonly SheetField[] = [
   { name: 'id', label: 'data.col.order', width: 104, ...ID },
-  { name: 'customer', label: 'data.col.customer', kind: 'text', width: 128, length: 200 },
+  { name: 'customer', label: 'data.col.customer', kind: 'text', width: 120, length: 200 },
   { name: 'grade', label: 'data.col.grade', kind: 'text', width: 96, required: true, length: 80 },
   { name: 'thickness_mm', label: 'data.col.thickness_mm', kind: 'thickness', width: 82, max: 100, ...SIZE },
   { name: 'width_mm', label: 'data.col.strip_mm', kind: 'width', width: 84, max: 5000, ...SIZE },
-  { name: 'weight_kg', label: 'data.col.ordered_kg', kind: 'weight', width: 80, max: 1_000_000, ...SIZE },
+  { name: 'weight_kg', label: 'data.col.ordered_kg', kind: 'weight', width: 84, max: 1_000_000, ...SIZE },
   { name: 'under_pct', label: 'data.col.under_pct', hint: 'data.hint.under_pct', ...PERCENT },
   { name: 'over_pct', label: 'data.col.over_pct', hint: 'data.hint.over_pct', ...PERCENT },
-  { name: 'min_strip_kg', label: 'data.col.min_strip_kg', hint: 'data.hint.min_strip_kg', kind: 'weight', width: 104, above: 0, max: 1_000_000, extra: true },
-  { name: 'max_strip_kg', label: 'data.col.max_strip_kg', hint: 'data.hint.max_strip_kg', kind: 'weight', width: 104, above: 0, max: 1_000_000, extra: true },
-  { ...FINISH, width: 88, hint: 'data.hint.finish', extra: true },
-  { name: 'due', label: 'data.col.due', kind: 'date', width: 118 },
+  { name: 'min_strip_kg', label: 'data.col.min_strip_kg', hint: 'data.hint.min_strip_kg', kind: 'weight', width: 100, above: 0, max: 1_000_000, extra: true },
+  { name: 'max_strip_kg', label: 'data.col.max_strip_kg', hint: 'data.hint.max_strip_kg', kind: 'weight', width: 100, above: 0, max: 1_000_000, extra: true },
+  { ...FINISH, hint: 'data.hint.finish', extra: true },
+  { name: 'due', label: 'data.col.due', kind: 'date', width: 100 },
   {
-    name: 'priority', label: 'data.col.priority', hint: 'data.hint.priority', kind: 'choice', width: 120,
+    name: 'priority', label: 'data.col.priority', hint: 'data.hint.priority', kind: 'choice', width: 106,
     choices: [
       { value: 'must', label: 'priority.must' },
       { value: 'normal', label: 'priority.normal' },
@@ -67,7 +68,7 @@ const ORDER_FIELDS: readonly SheetField[] = [
     ],
   },
   {
-    name: 'kind', label: 'data.col.kind', hint: 'data.hint.kind', kind: 'choice', width: 112, extra: true, usual: 'order',
+    name: 'kind', label: 'data.col.kind', hint: 'data.hint.kind', kind: 'choice', width: 122, extra: true, usual: 'order',
     choices: [
       { value: 'order', label: 'data.kindOrder' },
       { value: 'stock', label: 'kind.stock' },

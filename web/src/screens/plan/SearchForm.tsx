@@ -12,6 +12,7 @@ import { useI18n } from '../../i18n'
 import { errorText } from '../../i18n/describe'
 import { to } from '../../lib/router'
 import { useFormat } from '../../lib/useFormat'
+import { MoneyWarning } from '../rules/MoneyWarning'
 import { useSessionState } from './useSessionState'
 import { scopeOf } from './scope'
 import css from './SearchForm.module.css'
@@ -28,7 +29,7 @@ export type SearchRequest = {
   /** Runs changed by hand but not saved; the user decides whether they stay as well. */
   byHand?: readonly RunRow[]
   /** The search starts here instead of from nothing. */
-  from: { id: string; name: string } | null
+  from: { id: string; name: string; feasible: boolean } | null
   onStarted: (job: string) => void
 }
 
@@ -67,6 +68,7 @@ function useSearchForm({ batch, save, locked: lockedRuns, byHand = [], from, onS
   const problems = (error?.params.problems ?? []) as (Problem | RunProblem)[]
   const body = (
     <div className="stack">
+      <MoneyWarning settings={batch.settings} coils={batch.coils} rules={to.batch(batch.id, 'rules')} />
       <section>
         <h3>{t('plan.scope.title')}</h3>
         <ul className={css.list}>
@@ -88,7 +90,8 @@ function useSearchForm({ batch, save, locked: lockedRuns, byHand = [], from, onS
             </li>
           )}
           {locked.length > 0 && <li>{t('plan.scope.locked', { count: locked.length })}</li>}
-          {from && <li>{t('plan.scope.from', { name: from.name })}</li>}
+          {/* a plan that breaks rules may only be cheap because of that */}
+          {from?.feasible && <li>{t('plan.scope.from', { name: from.name })}</li>}
         </ul>
       </section>
       {byHand.length > 0 && (

@@ -89,7 +89,8 @@ export function CoilBar({ run, colors, scaleMm, orders, selected = null, onSelec
 
   return (
     <div ref={box} className={css.bar} role="group" aria-label={summary}>
-      <svg width={total} height={height + (dense ? 0 : CAPTION)}>
+      {/* the box lets paper, which is narrower than the window, shrink the drawing */}
+      <svg width={total} height={height + (dense ? 0 : CAPTION)} viewBox={`0 0 ${total} ${height + (dense ? 0 : CAPTION)}`}>
         <defs>
           <pattern id={`${patterns}h`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="5" height="5" className={css.trimGround} />
@@ -111,7 +112,7 @@ export function CoilBar({ run, colors, scaleMm, orders, selected = null, onSelec
               tabIndex={i === Math.min(focused, groups.length - 1) ? 0 : -1}
               aria-label={title(g, t, f)}
               aria-pressed={pickable ? chosen : undefined}
-              className={[css.group, pickable && css.pick, chosen && css.chosen].filter(Boolean).join(' ')}
+              className={[css.group, pickable && css.pick, chosen && css.chosen, selected !== null && !chosen && g.order !== null && css.dim].filter(Boolean).join(' ')}
               onClick={(e) => {
                 if (!pickable || !g.order) return
                 e.stopPropagation()

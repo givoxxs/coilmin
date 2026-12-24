@@ -6,7 +6,9 @@ import { EmptyState } from '../../components/EmptyState'
 import { useI18n } from '../../i18n'
 import { to } from '../../lib/router'
 import { useFormat } from '../../lib/useFormat'
+import { useChanges } from '../data/history'
 import { ImportDialog } from '../data/ImportDialog'
+import { LeftOutRows } from '../data/LeftOutRows'
 import { bestPlan } from '../plan/figures'
 import { useDraft } from '../plan/useDraft'
 import { ActualEditor } from './ActualEditor'
@@ -16,6 +18,7 @@ import { AuditReport } from './AuditReport'
 export function CompareTab({ batch, save, saving }: TabProps) {
   const { t, lang } = useI18n()
   const { units } = useFormat()
+  const changes = useChanges(batch.id, save)
   const [importing, setImporting] = useState(false)
   const [editing, setEditing] = useState(false)
   const [chosen, setChosen] = useState<string | null>(null)
@@ -48,8 +51,15 @@ export function CompareTab({ batch, save, saving }: TabProps) {
   }
   const importDialog = importing && <ImportDialog kind="actual" batch={batch} save={save} onClose={() => setImporting(false)} />
 
+  const missing = <LeftOutRows changes={changes} kind="actual" /> // runs that none of the figures knows of
+
   if (editing || draft.active) {
-    return <ActualEditor batch={batch} save={save} draft={draft} floorFrom={plan?.id ?? null} onDone={() => setEditing(false)} />
+    return (
+      <div className="stack">
+        {missing}
+        <ActualEditor batch={batch} save={save} draft={draft} floorFrom={plan?.id ?? null} onDone={() => setEditing(false)} />
+      </div>
+    )
   }
   if (batch.actual.length === 0) {
     return (
@@ -83,6 +93,7 @@ export function CompareTab({ batch, save, saving }: TabProps) {
         plan={plan}
         plans={usable}
         onPlan={setChosen}
+        notices={missing}
         tools={
           <>
             <Button icon="pencil" onClick={() => setEditing(true)}>

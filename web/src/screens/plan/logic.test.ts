@@ -3,7 +3,7 @@ import type { Constraints, Issue, JobEvent } from '../../api/types'
 import { demo } from '../../fixtures/demo'
 import { nearest } from './ChartFrame'
 import { startDraft } from './edits'
-import { asWritten, bestPlan, figures, lossOf } from './figures'
+import { asWritten, bestPlan, figures, lossOf, scrapOf, standingPlan, steelOf } from './figures'
 import { bandFor, edgeOf, mayServe, runnable } from './fits'
 import { addEvent, NO_TRACK, startOf, steps, topOf } from './liveTrack'
 import { groupRuns, runItems } from './runGroups'
@@ -26,6 +26,11 @@ describe('figures', () => {
     expect(figures(0, 0, 100_000, 'EUR')).toMatchObject({ floor: 0, open: 0 })
   })
 
+  it('leave nothing open for a plan on its floor, whatever the cents', () => {
+    expect(figures(13_167.6, 13_167.6, 500_000, 'EUR')).toMatchObject({ loss: 13168, floor: 13168, open: 0 })
+    expect(figures(13_167.6, 13_167.2, 500_000, 'EUR')).toMatchObject({ floor: 13167, open: 1 })
+  })
+
   it('do not promise a gain when broken rules put the plan below the floor', () => {
     expect(figures(9000, 9950, 500_000, 'EUR').open).toBeNull()
   })
@@ -44,6 +49,28 @@ describe('figures', () => {
 it('asWritten rounds the way amounts are shown: cents only below 1000', () => {
   expect([999.994, 999.996, 1234.5, -1234.4, 12.345, -0.126].map((x) => asWritten(x, 'EUR'))).toEqual([999.99, 1000, 1235, -1234, 12.35, -0.13])
   expect(asWritten(12.6, 'VND')).toBe(13)
+})
+
+it('steelOf leaves out the charge for short orders, which nobody has paid', () => {
+  const { breakdown } = demo.plan.totals
+  const totals = { metal_cost: 12_000, metal_value: 400_000, metal_floor: 9000, breakdown: { ...breakdown, shortage: 2000 } }
+  expect(steelOf(totals, 'EUR')).toMatchObject({ loss: 10_000, pct: 2.5, floor: 9000, open: 1000 })
+  expect(steelOf({ ...totals, metal_cost: 10_500 }, 'EUR').open).toBeNull() // less metal than the floor: only because orders are short
+})
+
+it('scrapOf weighs head and tail on both sides of the share, and gives none where they were not weighed', () => {
+  expect(scrapOf({ trim_kg: 2000, head_tail_kg: 1000, consumed_kg: 99_000 })).toEqual({ kg: 2000, headTailKg: 1000, pct: 3 })
+  expect(scrapOf({ trim_kg: 2000, head_tail_kg: undefined, consumed_kg: 99_000 })).toEqual({ kg: 2000, headTailKg: undefined, pct: null })
+  expect(scrapOf({ trim_kg: 0, head_tail_kg: 0, consumed_kg: 0 }).pct).toBeNull()
+})
+
+it('standingPlan takes the newest plan that keeps the rules, a broken one only when there is no other', () => {
+  const plan = (id: string, feasible: boolean, verified: boolean | null) => ({ id, feasible, verified })
+  const [broken, older, refused, good] = [plan('broken', false, null), plan('older', false, null), plan('refused', true, false), plan('good', true, true)]
+  expect(standingPlan([refused, broken, good])?.id).toBe('good')
+  expect(standingPlan([refused, broken, older])?.id).toBe('broken')
+  expect(standingPlan([refused])?.id).toBe('refused')
+  expect(standingPlan([])).toBeUndefined()
 })
 
 it('bestPlan takes the cheapest plan that can still be trusted', () => {

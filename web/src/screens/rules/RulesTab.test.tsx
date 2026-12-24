@@ -70,6 +70,23 @@ describe('RulesTab', () => {
     await waitFor(() => expect(kept.batch.settings).toEqual({ ...demo.settings, name: 'Line 1' }))
   })
 
+  it('takes a change of currency back together with its prices', async () => {
+    const { kept, user } = await open()
+    const currency = screen.getByRole('combobox', { name: 'Currency' }) // it has a list of the usual ones
+    await user.clear(currency)
+    await user.type(currency, 'VND{Enter}')
+    const [price, hour] = dialog().getAllByRole<HTMLInputElement>('textbox')
+    if (!price || !hour) throw new Error('two prices are asked for')
+    await user.type(price, '17500')
+    await user.type(hour, '1500000')
+    await user.click(dialog().getByRole('button', { name: 'Change to VND' }))
+    await waitFor(() => expect(kept.batch.settings).toMatchObject({ currency: 'VND', price_per_kg: 17_500, line_cost_per_hour: 1_500_000 }))
+    expect(kept.batch.rev).toBe(2)
+    expect(screen.getByText('Currency changed to VND')).toBeTruthy()
+    await user.click(button('Undo'))
+    await waitFor(() => expect(kept.batch.settings).toEqual({ ...demo.settings, name: 'Line 1' }))
+  })
+
   it('keeps both of two quick changes, and a third one made elsewhere that was loaded in between', async () => {
     const { kept, store, user } = await open()
     await retype(user, 'Changing the knives', '30')

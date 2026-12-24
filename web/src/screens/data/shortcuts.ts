@@ -37,3 +37,17 @@ export function onPastedCells(take: (text: string) => void): () => void {
   document.addEventListener('paste', paste)
   return () => document.removeEventListener('paste', paste)
 }
+
+/** Leave slash available to all editors, including the search field itself. */
+export function onSearchKey(input: { current: HTMLInputElement | null }): () => void {
+  const key = (e: KeyboardEvent) => {
+    if (e.key !== '/' || e.defaultPrevented || e.isComposing || e.altKey || e.metaKey || e.ctrlKey || dialogOpen()) return
+    if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable], [role="menu"]')) return
+    if (!input.current) return
+    e.preventDefault()
+    input.current.focus()
+    input.current.select()
+  }
+  document.addEventListener('keydown', key)
+  return () => document.removeEventListener('keydown', key)
+}

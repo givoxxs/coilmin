@@ -16,7 +16,7 @@ from fastapi.responses import Response
 
 from . import exporter, tickets
 from .errors import ApiError
-from .planning import stored_view
+from .planning import plan_issues, stored_view
 
 LANGUAGES = ("en", "vi")
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -95,7 +95,10 @@ def tickets_pdf(plan: sqlite3.Row, lang: str, paper: str) -> Response:
 
 def plan_xlsx(plan: sqlite3.Row, lang: str) -> Response:
     view, settings, title = _parts(plan)
-    return download(exporter.plan_xlsx(view, settings, title, language(lang)), XLSX, file_name(*_names(plan)), "xlsx")
+    planned = {order["id"] for order in view["orders"]}
+    unserved = {i["id"]: i["order"] for i in plan_issues(plan) if "order" in i and i["id"] not in planned}
+    data = exporter.plan_xlsx(view, settings, title, language(lang), list(unserved.values()))
+    return download(data, XLSX, file_name(*_names(plan)), "xlsx")
 
 
 def plan_csv(plan: sqlite3.Row) -> Response:

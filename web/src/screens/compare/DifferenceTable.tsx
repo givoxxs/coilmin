@@ -41,9 +41,11 @@ export function DifferenceTable({ actual, best, sound = true }: {
     const difference = unknown ? NO_VALUE : signed(now - then, (x) => f.money(x, whole ? 0 : undefined))
     return row(key, name, unknown ? NO_VALUE : f.money(now), f.money(then), difference, strong)
   }
+  const metal: CostPart[] = METAL_PARTS.filter((part) => part !== 'shortage')
+  const penalty = actual.breakdown.shortage >= 0.005 || (best?.breakdown.shortage ?? 0) >= 0.005
   const known = (part: CostPart) => actual.breakdown[part] !== undefined
   const cost = (part: CostPart) =>
-    money(part, t(`cost.${part}`), (x) => x.breakdown[part] ?? 0, { unknown: !sound && METAL_PARTS.includes(part) })
+    money(part, t(`cost.${part}`), (x) => x.breakdown[part] ?? 0, { unknown: !sound && metal.includes(part) })
 
   return (
     <section className={`panel ${css.table}`} aria-labelledby="compare-costs">
@@ -58,10 +60,11 @@ export function DifferenceTable({ actual, best, sound = true }: {
           </tr>
         </thead>
         <tbody>
-          {METAL_PARTS.map(cost)}
-          {money('metal', t('plan.money.metalSum'), (x) => x.metal_cost, { strong: true, unknown: !sound })}
+          {metal.map(cost)}
+          {money('metal', t('compare.costs.metal'), (x) => x.metal_cost - x.breakdown.shortage, { strong: true, unknown: !sound })}
           {OTHER_PARTS.filter(known).map(cost)}
-          {money('total', t('plan.money.total'), (x) => x.total_cost, { strong: true, unknown: !sound })}
+          {penalty && money('shortage', t('compare.costs.penalty'), (x) => x.breakdown.shortage, { unknown: !sound })}
+          {money('total', t(penalty ? 'compare.costs.total' : 'plan.money.total'), (x) => x.total_cost, { strong: true, unknown: !sound })}
         </tbody>
         <tbody>
           {amount('coils', (x) => x.coils, f.number)}

@@ -6,12 +6,17 @@
   margin: var(--s2) 0 0;
   padding: 0;
   list-style: none;
+  /* one grid for all rows: the longest amount sets the last column, and the coils stay comparable */
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) minmax(84px, max-content);
+  column-gap: var(--s4);
 }
 
 .costly li {
   display: grid;
-  grid-template-columns: 130px minmax(0, 1fr) 84px;
-  gap: var(--s1) var(--s4);
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  row-gap: var(--s1);
   align-items: center;
   padding: var(--s2) 0;
   border-top: 1px solid var(--line-subtle);
@@ -36,14 +41,23 @@
   text-align: right;
 }
 
+.loss strong {
+  white-space: nowrap;
+}
+
 .why {
   grid-column: 2 / -1;
   font-size: var(--t-table);
 }
 
 @media (max-width: 640px) {
+  .costly ol {
+    display: block;
+  }
+
   .costly li {
     grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s4);
   }
 
   .costly li > :nth-child(2) {

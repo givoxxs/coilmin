@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, type ReactNode, useEffect, useRef, useState } from 'react'
 import { api, whenSignedOut } from '../api/client'
 import type { Session } from '../api/types'
 import { Button } from '../components/Button'
@@ -10,14 +10,15 @@ import { errorText } from '../i18n/describe'
 import { type Route, to, useRoute } from '../lib/router'
 import { useRemote } from '../lib/useRemote'
 import { BatchesScreen } from '../screens/batches/BatchesScreen'
-import { LinesScreen } from '../screens/lines/LinesScreen'
 import { LoginForm, LoginScreen } from '../screens/login/LoginScreen'
-import { Icon } from '../components/Icon'
 import css from './App.module.css'
+import { BatchFinder } from './BatchFinder'
 import { BatchScreen } from './BatchScreen'
 import { ErrorBoundary } from './ErrorBoundary'
 import { LanguageSwitch } from './LanguageSwitch'
 import { SessionContext } from './session'
+
+const LinesScreen = lazy(() => import('../screens/lines/LinesScreen').then(m => ({default: m.LinesScreen})))
 
 export function App() {
   const { t, lang } = useI18n()
@@ -98,17 +99,18 @@ function Shell({ session }: { session: Session }) {
       </button>
       <header className={`${css.bar} no-print`}>
         <a className={css.name} href={to.batches()}>
-          Coilmin
+          <img src="/coilmin-white.svg" alt="Coilmin" />
         </a>
         <nav className={css.links} aria-label={t('nav.main')}>
           <a href={to.batches()} aria-current={route.screen === 'lines' ? undefined : 'page'}>
-            <Icon name="layers" size={18} />{t('nav.batches')}
+            {t('nav.batches')}
           </a>
           <a href={to.lines()} aria-current={route.screen === 'lines' ? 'page' : undefined}>
-            <Icon name="factory" size={18} />{t('nav.lines')}
+            {t('nav.lines')}
           </a>
         </nav>
         <div className={css.end}>
+          {route.screen !== 'batch' && <BatchFinder />}
           <LanguageSwitch />
           {session.auth_required && (
             <Button look="quiet" onClick={signOut}>
@@ -119,7 +121,9 @@ function Shell({ session }: { session: Session }) {
       </header>
       <main ref={page} tabIndex={-1} className={css.page}>
         <ErrorBoundary key={place}>
-          <Screen route={route} />
+          <Suspense fallback={<p role="status">{t('state.loading')}</p>}>
+            <Screen route={route} />
+          </Suspense>
         </ErrorBoundary>
       </main>
     </>

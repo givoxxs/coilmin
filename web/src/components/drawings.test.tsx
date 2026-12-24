@@ -4,6 +4,10 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ViewRun } from '../api/types'
 import { demo } from '../fixtures/demo'
 import { assignStripColors } from '../lib/stripColors'
+import { startDraft, toRows } from '../screens/plan/edits'
+import { demoBatch, somePlan } from '../screens/plan/testData'
+import { type Draft, sortCheck } from '../screens/plan/useDraft'
+import { Workspace } from '../screens/plan/Workspace'
 import { show } from '../testing/render'
 import { CoilBar } from './CoilBar'
 import { FloorGauge } from './FloorGauge'
@@ -31,6 +35,11 @@ describe('CoilBar', () => {
     expect(drawn).toHaveLength(strips)
     const total = Number(container.querySelector('svg')?.getAttribute('width'))
     for (const r of drawn) expect(Number(r.getAttribute('x')) + Number(r.getAttribute('width'))).toBeLessThanOrEqual(total)
+  })
+
+  it('keeps its whole width in view when the paper is narrower than the screen', () => {
+    const svg = show(<CoilBar run={several} colors={colors} />).container.querySelector('svg')
+    expect(svg?.getAttribute('viewBox')).toBe(`0 0 ${svg?.getAttribute('width')} ${svg?.getAttribute('height')}`)
   })
 
   it('selects orders with mouse and keyboard', async () => {
@@ -108,6 +117,36 @@ describe('CoilBar', () => {
       expect(container.innerHTML).not.toMatch(/NaN|Infinity|undefined/)
       unmount()
     }
+  })
+})
+
+describe('the list of runs', () => {
+  const runs = startDraft(somePlan().runs)
+  const { rows, keys } = toRows(runs)
+  const draft: Draft = {
+    active: false, outdated: false, settled: false, runs, changed: new Set(), removed: 0, priced: null, before: null, checking: false,
+    error: null, undo: null, edit: () => {}, settle: () => {}, discard: () => () => {},
+  }
+  const list = () => (
+    <Workspace batch={demoBatch()} saved={sortCheck({ view: demo.plan, run_problems: [] }, rows, keys)} draft={draft} saveLabel="Save" onSave={() => {}} />
+  )
+
+  it('remembers that the drawings are enlarged', async () => {
+    localStorage.clear()
+    const { unmount } = show(list())
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Zoom strips', pressed: false }))
+    unmount()
+    show(list())
+    expect(screen.getByRole('button', { name: 'Collapse' }).getAttribute('aria-pressed')).toBe('true')
+    localStorage.clear()
+  })
+
+  it('says next to each figure of an open run what it is, also where the heading has no room', async () => {
+    const { container } = show(list())
+    await userEvent.setup().click(screen.getAllByRole('button', { expanded: false })[0] as Element)
+    const states = [...container.querySelectorAll('[data-detail] td[data-label]')]
+    expect(states).toHaveLength(demo.plan.runs[0]?.strips.length ?? 0)
+    for (const cell of states) expect(cell.getAttribute('data-label')).toBe('Order in this plan')
   })
 })
 

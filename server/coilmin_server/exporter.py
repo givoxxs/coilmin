@@ -54,7 +54,7 @@ TEXT: dict[str, tuple[str, str]] = {
     "metal_pct": ("Metal loss, share of the metal used", "Hao hụt thép so với giá trị thép cần dùng"),
     "floor_note": (
         "The floor is the least any plan can cost under the rules of this batch. The certificate of the plan proves it.",
-        "Mức tối thiểu: nếu theo đúng quy tắc của đợt này thì không kế hoạch nào tốn ít hơn số này. Phần chứng minh nằm trong "
+        "Mức tối thiểu: nếu theo đúng quy tắc của lô này thì không kế hoạch nào tốn ít hơn số này. Phần chứng minh nằm trong "
         "chứng nhận. Riêng với tổng chi phí, số tiền giảm được thật thường ít hơn nhiều so với cột “Còn giảm được tối đa”, "
         "vì khó biết chắc cần ít nhất bao nhiêu lần canh dao.",
     ),
@@ -88,8 +88,10 @@ TEXT: dict[str, tuple[str, str]] = {
     "trim_kg": ("Scrap: edges and scrap strips", "Phế liệu: biên xén và băng phế"),
     "remnant_kg": ("Leftover widths back to stock", "Băng dư nhập kho"),
     "returned_kg": ("Coil rests back to stock", "Phần cuộn còn lại, nhập lại kho"),
-    "orders_short": ("Orders short or not delivered", "Số đơn giao thiếu"),
+    "orders_short": ("Orders short", "Số đơn giao thiếu"),
     "short_kg": ("Weight missing on them", "Khối lượng thiếu so với mức giao ít nhất"),
+    "orders_unserved": ("Orders without a suitable coil, not in the plan", "Số đơn không có cuộn phù hợp, chưa đưa vào kế hoạch"),
+    "unserved_kg": ("Weight ordered on them", "Khối lượng khách đặt của các đơn đó"),
     "rules_broken": (
         "This plan breaks rules of the line. Correct it before cutting:",
         "Kế hoạch này vi phạm quy tắc của dây chuyền. Hãy sửa trước khi cắt:",
@@ -138,11 +140,12 @@ TEXT: dict[str, tuple[str, str]] = {
     "piece.strip": ("Strip", "Băng"),
     "piece.remnant": ("Leftover to stock", "Băng dư nhập kho"),
     "piece.scrap": ("Scrap strip", "Băng phế"),
-    "state.ok": ("In tolerance", "Trong dung sai"),
-    "state.short": ("Short", "Thiếu"),
+    "state.ok": ("Complete", "Đạt yêu cầu"),
+    "state.short": ("Short", "Giao thiếu"),
     "state.none": ("Not planned", "Chưa có băng"),
-    "state.over": ("Too much", "Thừa"),
+    "state.over": ("Too much", "Giao vượt"),
     "state.stock": ("For stock", "Không bắt buộc"),
+    "state.unserved": ("No usable coil", "Không có cuộn phù hợp"),
     "kind.order": ("Order", "Đơn hàng"),
     "kind.stock": ("Stock", "Cắt sẵn"),
     "priority.must": ("Must", "Phải giao"),
@@ -258,19 +261,22 @@ class Column:
     total: float | None = None
 
 
-def plan_xlsx(view: dict[str, Any], settings: Settings, title: str, lang: str) -> bytes:
+def plan_xlsx(view: dict[str, Any], settings: Settings, title: str, lang: str, unserved: Sequence[dict[str, Any]] = ()) -> bytes:
+    """`unserved` are orders as they were entered that no coil can serve. They are not in the view, but whoever reads the
+    list has to see that nothing is cut for them."""
     units = Units.of(settings)
     book = Workbook()
     book.properties.title, book.properties.creator = _legal(title), "Coilmin"
-    _summary(book.active, view, settings, title, lang)
+    _summary(book.active, view, settings, title, lang, unserved)
     runs, strips, orders = (book.create_sheet(say(f"sheet.{name}", lang)) for name in ("runs", "strips", "orders"))
-    alarming = [order["state"] in ("short", "none", "over") for order in view["orders"]]
+    listed = view | {"orders": [*map(_unserved, unserved), *view["orders"]]}
+    alarming = [order["state"] in ("short", "none", "over", "unserved") for order in listed["orders"]]
     return _save(
         book,
         {
             runs: _table(runs, _run_columns(view, units, lang), title, units, lang, new_group="setup"),
             strips: _table(strips, _strip_columns(view, units, lang), title, units, lang, new_group="run"),
-            orders: _table(orders, _order_columns(view, units, lang), title, units, lang, marked=alarming),
+            orders: _table(orders, _order_columns(listed, units, lang), title, units, lang, marked=alarming),
         },
     )
 
@@ -335,7 +341,9 @@ def _formats(view: dict[str, Any], units: Units) -> dict[str, str]:
     }
 
 
-def _summary(ws: Worksheet, view: dict[str, Any], settings: Settings, title: str, lang: str) -> None:
+def _summary(
+    ws: Worksheet, view: dict[str, Any], settings: Settings, title: str, lang: str, unserved: Sequence[dict[str, Any]]
+) -> None:
     ws.title = say("sheet.summary", lang)
     ws.sheet_view.showGridLines = False
     units, totals = Units.of(settings), view["totals"]
@@ -419,6 +427,9 @@ def _summary(ws: Worksheet, view: dict[str, Any], settings: Settings, title: str
             line(f"{say(key, lang)} ({units.weight})", units.mass(totals[name]), form=kg)
     line(say("orders_short", lang), totals["orders_short"], form="0", bold=totals["orders_short"] > 0)
     line(f"{say('short_kg', lang)} ({units.weight})", units.mass(totals["short_kg"]), form=kg)
+    if wanted := [o["weight_kg"] for o in unserved if o["kind"] == "order"]:  # nobody waits for stock
+        line(say("orders_unserved", lang), len(wanted), form="0", bold=True)
+        line(f"{say('unserved_kg', lang)} ({units.weight})", units.mass(sum(wanted)), form=kg)
 
     for letter, width in (("A", 48), ("B", 20), ("C", 20), ("D", 24)):
         ws.column_dimensions[letter].width = width
@@ -517,12 +528,21 @@ def _strip_columns(view: dict[str, Any], units: Units, lang: str) -> dict[str, C
     return {name: Column(head, [row[c] for row in rows], form) for c, (name, (head, form)) in enumerate(heads.items())}
 
 
+def _unserved(order: dict[str, Any]) -> dict[str, Any]:
+    """An order that was entered, as a row among those of the view. The least and the most mean nothing without a plan."""
+    nothing = {"min_kg": None, "max_kg": None, "short_kg": None, "strip_coils": None, "cost": None}
+    return order | nothing | {"target_kg": order["weight_kg"], "delivered_kg": 0, "runs": [], "state": "unserved"}
+
+
 def _order_columns(view: dict[str, Any], units: Units, lang: str) -> dict[str, Column]:
     orders, f = view["orders"], _formats(view, units)
     w, kg, cur = f" ({units.width})", f" ({units.weight})", f" ({units.currency})"
 
-    def weights(name: str) -> list[float]:
-        return [units.mass(o[name]) for o in orders]
+    def weights(name: str) -> list[float | None]:
+        return [None if o[name] is None else units.mass(o[name]) for o in orders]
+
+    def total(values: Iterable[float | None]) -> float:
+        return sum(v for v in values if v is not None)
 
     cost = [o["cost"] for o in orders]
     return {
@@ -538,13 +558,13 @@ def _order_columns(view: dict[str, Any], units: Units, lang: str) -> dict[str, C
         "ordered": Column(say("ordered", lang) + kg, weights("target_kg"), f["weight"]),
         "least": Column(say("least", lang) + kg, weights("min_kg"), f["weight"]),
         "most": Column(say("most", lang) + kg, weights("max_kg"), f["weight"]),
-        "planned": Column(say("planned", lang) + kg, weights("delivered_kg"), f["weight"], sum(weights("delivered_kg"))),
+        "planned": Column(say("planned", lang) + kg, weights("delivered_kg"), f["weight"], total(weights("delivered_kg"))),
         "missing": Column(
-            say("missing", lang) + kg, [v or None for v in weights("short_kg")], f["weight"], sum(weights("short_kg"))
+            say("missing", lang) + kg, [v or None for v in weights("short_kg")], f["weight"], total(weights("short_kg"))
         ),
         "coils": Column(say("strip_coils", lang), [o["strip_coils"] for o in orders], "0"),
         "runs": Column(say("in_runs", lang), [", ".join(map(str, o["runs"])) for o in orders]),
-        "cost": Column(say("shortage_cost", lang) + cur, cost, f["money"], sum(cost)),
+        "cost": Column(say("shortage_cost", lang) + cur, cost, f["money"], total(cost)),
     }
 
 

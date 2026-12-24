@@ -23,85 +23,22 @@
   cursor: pointer;
 }
 
-/* one level further down: smaller, with a thinner line */
-.inner .tab {
-  min-height: 34px;
-  padding-top: 2px;
-  border-bottom-width: 2px;
-  font-size: var(--t-small);
-}
-
-.tab:hover {
-  border-bottom-color: var(--line-strong);
+.tab:focus-visible { outline-offset: -2px; }
+.tab:hover { color: var(--ink); border-color: var(--line-strong); }
+.tab[aria-selected='true'], .tab[aria-current='page'] {
+  border-bottom-color: var(--accent);
   color: var(--ink);
 }
 
-.tab:focus-visible {
-  outline-offset: -2px;
+.inner { gap: 16px; scrollbar-width: thin; }
+.inner .tab { padding: 0 4px; margin: 0; font: 600 14px/1.35 var(--display); }
+.count { font: 500 13px/1 var(--mono); color: var(--ink-2); }
+.tab[aria-selected='true'] .count { color: var(--action-strong); }
+
+@media (max-width: 720px) {
+  .inner { gap: 2px 10px; flex-wrap: wrap; }
+  .inner .tab { min-height: 34px; padding-inline: 2px; font: 600 13px/1.4 var(--sans); }
 }
-
-.tab[aria-selected='true'],
-.tab[aria-current='page'] {
-  border-bottom-color: var(--action);
-  color: var(--action);
-}
-
-.count {
-  min-width: 18px;
-  padding: 0 5px;
-  border-radius: var(--r-tag);
-  background: var(--line-subtle);
-  color: var(--ink);
-  font-size: var(--t-label);
-  font-weight: 400;
-  text-align: center;
-}
-
-@media (max-width: 440px) {
-  .tabs:not(.inner) {
-    justify-content: space-between;
-    gap: 0;
-  }
-
-  .tab {
-    font-size: var(--t-small);
-    padding-inline: 5px;
-  }
-}
-
-.inner {
-  width: fit-content;
-  max-width: 100%;
-  gap: 3px;
-  padding: 4px;
-  background: #e7edf2;
-  border: 0;
-  border-radius: 10px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
-}
-
-.inner .tab {
-  border: 0;
-  margin: 0;
-  padding: 4px 12px;
-  border-radius: 7px;
-}
-
-.inner .tab:hover { background: var(--hover); }
-.inner .tab[aria-selected='true'] {
-  background: white;
-  box-shadow: 0 1px 4px #14232e20;
-}
-
-.inner [aria-selected='true'] .count {
-  background: var(--action-soft);
-  color: var(--action-strong);
-}
-
 @media (max-width: 560px) {
   .tabs:not(.inner) svg { display: none; }
-  .tab { min-height: 38px; padding-inline: 4px; }
-  .inner { width: 100%; flex-wrap: wrap; }
-  .inner .tab { flex: 1 0 auto; justify-content: center; padding-inline: 6px; }
 }

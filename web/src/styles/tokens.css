@@ -2,32 +2,38 @@
   color-scheme: light;
 
   /* surfaces */
-  --page: #f5f7fa;
+  --page: #ffffff;
   --surface: #ffffff;
-  --sunken: #f0f4f7; /* table heads, read-only cells */
-  --hover: #edf4f6;
-  --selected: #def3f0;
+  --sunken: #f5f7fa; /* table heads, read-only cells */
+  --hover: #f7f9fc;
+  --selected: #fff0e0;
 
   /* ink */
-  --ink: #14232e;
-  --ink-2: #506174;
+  --ink: #18232d;
+  --ink-2: #526072;
 
   /* lines, from the faintest: between rows, around panels, between groups, around inputs (3:1 on white) */
-  --line-subtle: #e8edf1;
-  --line: #dce3e9;
-  --line-strong: #b8c5d0;
-  --control: #768696;
+  --line-subtle: #e9edf2;
+  --line: #dbe1e8;
+  --line-strong: #b8bfbd;
+  --control: #7e898b;
 
-  /* the one action colour */
-  --action: #0f766e;
-  --action-strong: #115e59;
-  --action-soft: #def3f0;
+  /* dark controls, orange indexing and selection */
+  --accent: #f56518;
+  --rail: #f6f7f9;
+  --success: #20653e;
+  --display: 'Be Vietnam Pro', var(--sans);
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --action: #18232d;
+  --action-strong: #bd4009;
+  --action-soft: #fff0e0;
 
   /* meaning; the *-ink steps are for text, the plain ones for lines and areas */
-  --floor: #14232e;
+  --floor: #18232d;
+  --plan-line: #b54502;
   --gap: #c97706; /* still on the table */
   --gap-ink: #924b06;
-  --gap-soft: #fff6e5;
+  --gap-soft: #fff5dc;
   --problem: #b3261e;
   --problem-soft: #fdeeed;
 
@@ -40,8 +46,8 @@
   --t-body: 14px;
   --t-head: 18px;
   --t-number: 18px; /* figures of second rank */
-  --t-title: 24px;
-  --t-figure: 32px;
+  --t-title: 26px;
+  --t-figure: 28px;
 
   /* 4 px spacing scale */
   --s1: 4px;
@@ -56,12 +62,12 @@
   /* shape */
   --r-sm: 3px; /* things inside other things */
   --r-tag: 4px;
-  --r: 7px; /* buttons, inputs */
-  --r-table: 9px;
-  --r-panel: 12px;
-  --shadow-panel: 0 2px 4px rgb(15 35 58 / 5%), 0 6px 18px rgb(15 35 58 / 3%);
+  --r: 6px; /* buttons, inputs */
+  --r-table: 7px;
+  --r-panel: 9px;
+  --shadow-panel: none;
   --shadow-popover: 0 4px 12px rgb(15 23 42 / 10%), 0 1px 3px rgb(15 23 42 / 6%);
-  --focus-ring: 0 0 0 3px rgb(11 104 104 / 18%);
+  --focus-ring: 0 0 0 3px rgb(238 109 18 / 22%);
 
   --panel-pad: var(--s4) var(--s5);
   --control-h: 36px;

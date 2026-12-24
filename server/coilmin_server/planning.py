@@ -146,7 +146,7 @@ class Planning:
             "batch_id": row["batch_id"],
             "runs": json.loads(row["runs"]),
             "view": stored_view(row),
-            "issues": json.loads(row["issues"]),
+            "issues": plan_issues(row),
             "groups": json.loads(row["groups"]) if row["groups"] else None,
             "width_unit": settings["width_unit"],
             "weight_unit": settings["weight_unit"],
@@ -238,6 +238,16 @@ def stored_view(plan: sqlite3.Row) -> dict[str, Any]:
     return view | {"totals": _without_empty_pct(view["totals"])}
 
 
+def plan_issues(plan: sqlite3.Row) -> list[dict[str, Any]]:
+    """An order without a usable coil is not in the view, so its issue carries the order as it was when the plan was made."""
+    issues = json.loads(plan["issues"])
+    left = {i["id"]: i for i in issues if i["scope"] == "order" and i["level"] == "error"}
+    for order in json.loads(plan["orders"]) if left else ():
+        if order["id"] in left:
+            left[order["id"]]["order"] = order
+    return issues
+
+
 def _without_empty_pct(totals: dict[str, Any]) -> dict[str, Any]:
     """There is no percentage of no metal. Plans stored by earlier versions say 0, which looks like the best plan possible."""
     return totals if totals["metal_value"] else totals | {k: None for k in ("metal_pct", "metal_floor_pct") if k in totals}
@@ -253,6 +263,7 @@ def _batch_summary(row: sqlite3.Row) -> dict[str, Any]:
             totals = _without_empty_pct(json.loads(row["latest_totals"]))
             latest = {
                 "plan_id": row["latest_id"],
+                "feasible": bool(row["latest_feasible"]),
                 "metal_pct": totals["metal_pct"],
                 "metal_floor_pct": totals.get("metal_floor_pct"),
                 "orders_short": totals["orders_short"],

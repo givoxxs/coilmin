@@ -1,15 +1,20 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, renderHook, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useSyncExternalStore } from 'react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { type ReactNode, useSyncExternalStore } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Batch, BatchPatch, CoilRow, Inspection, OrderRow, ReadResult } from '../../api/types'
 import { BatchStore } from '../../app/batchStore'
 import { SessionContext } from '../../app/session'
+import { ToastProvider } from '../../components/Toast'
 import { type Call, fakeServer, refuse as no, session, someBatch } from '../../testing/server'
 import { show } from '../../testing/render'
+import { I18nProvider, useI18n } from '../../i18n'
 import { parseRoute, useRoute } from '../../lib/router'
+import { UnitsProvider, useFormat } from '../../lib/useFormat'
 import { DataTab } from './DataTab'
-import { NEW_ROW } from './fields'
+import { NEW_ROW, SHEET_FIELDS, type Values } from './fields'
+import { rowFinder } from './find'
+import { useChanges } from './history'
 
 const coil = (id: string, more: Partial<CoilRow> = {}) =>
   ({ ...NEW_ROW.coils, id, grade: 'DC01', thickness_mm: 1, width_mm: 1250, weight_kg: 10_000, ...more }) as CoilRow
@@ -59,9 +64,19 @@ const filePicker = () => document.querySelector('input[type=file]') as HTMLInput
 
 beforeEach(() => {
   location.hash = ''
+  localStorage.clear() // hidden columns and the like
 })
 
 describe('coils and orders', () => {
+  it('uses slash to find a row without intercepting typed slashes', async () => {
+    const { user } = await open()
+    await user.keyboard('/')
+    const search = screen.getByRole<HTMLInputElement>('searchbox')
+    expect(document.activeElement).toBe(search)
+    await user.keyboard('DC/01')
+    expect(search.value).toBe('DC/01')
+  })
+
   it('jumps from the list preview to the matching editable row', async () => {
     const { user } = await open()
     await user.click(screen.getByRole('button', { name: 'More for coils' }))
@@ -149,6 +164,98 @@ describe('coils and orders', () => {
   })
 })
 
+describe('search', () => {
+  const orders = [
+    order('O1', { customer: 'Ống thép An Phú', weight_kg: 15_000, width_mm: 386, due: '2026-12-17', priority: 'must' }),
+    order('O2', { customer: 'Hòa Phát', thickness_mm: 1.5, due: '2027-01-05', under_pct: 8 }),
+    order('O3', { customer: 'Cơ khí Minh Tâm', priority: 'low' }),
+  ]
+  const ids = (label: string) => screen.queryAllByRole<HTMLInputElement>('textbox', { name: new RegExp(`^${label} `) }).map((box) => box.value)
+
+  it.each([
+    ['17/12/2026', 'O1'], ['17/12', 'O1'], ['2026-12-17', 'O1'], ['17.12.26', 'O1'], ['5/1', 'O2'],
+    ['15.000', 'O1'], ['15000', 'O1'], ['386', 'O1'], ['1,5', 'O2'], ['1.5', 'O2'], ['1,50', 'O2'],
+    ['Phải giao', 'O1'], ['phai giao', 'O1'], ['must', 'O1'], ['giao sau', 'O3'],
+    ['an phu', 'O1'], ['HOA PHAT', 'O2'], ['cơ khí', 'O3'],
+  ])('finds what a cell shows and the value behind it in all columns: %s', async (typed, id) => {
+    const { user } = await open({ orders: orders.map((o) => ({ ...o, due: o.due ?? '2026-11-30' })) }, { view: 'orders', lang: 'vi' })
+    await user.type(screen.getByRole('searchbox', { name: 'Tìm đơn hàng' }), typed)
+    expect(ids('Đơn hàng của')).toEqual([id])
+  })
+
+  it('looks only at the chosen column, and never at what the rules say for an empty cell', async () => {
+    const { user } = await open({ orders }, { view: 'orders', lang: 'vi' })
+    const search = screen.getByRole('searchbox', { name: 'Tìm đơn hàng' })
+    const column = screen.getByRole('combobox', { name: 'Lọc theo cột' })
+    await user.selectOptions(column, 'Ưu tiên')
+    await user.type(search, 'binh thuong')
+    expect(ids('Đơn hàng của')).toEqual(['O2'])
+    await user.selectOptions(column, 'Dung sai thiếu')
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Dung sai thiếu của O1' }).placeholder).not.toBe('')
+    await user.type(search, screen.getByRole<HTMLInputElement>('textbox', { name: 'Dung sai thiếu của O1' }).placeholder)
+    expect(screen.getByText('Không tìm thấy dòng nào.')).toBeTruthy()
+  })
+
+  it('finds what stands in a column that the user has hidden', async () => {
+    const { user } = await open({ orders }, { view: 'orders', lang: 'vi' })
+    await user.click(screen.getByRole('button', { name: 'Cột' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Khách hàng' }))
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('columnheader', { name: /Khách hàng/ })).toBeNull()
+    await user.type(screen.getByRole('searchbox', { name: 'Tìm đơn hàng' }), 'hoa phat')
+    expect(ids('Đơn hàng của')).toEqual(['O2'])
+  })
+
+  it('writes numbers in the units of the batch', () => {
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <I18nProvider lang="en">
+        <UnitsProvider settings={{ width_unit: 'in', weight_unit: 't', currency: 'USD' }}>{children}</UnitsProvider>
+      </I18nProvider>
+    )
+    const { f, t } = renderHook(() => ({ f: useFormat(), t: useI18n().t }), { wrapper }).result.current
+    const fits = (typed: string) => rowFinder(f, t)(typed, SHEET_FIELDS.orders)(orders[0] as unknown as Values)
+    expect(['15.00', '15,00', '15.197', '15000', 'dec 17', '12/17/2026', 'must ship'].filter((typed) => !fits(typed))).toEqual([])
+    expect(fits('15.198')).toBe(false)
+  })
+})
+
+describe('picking several rows', () => {
+  const orders = [order('O1'), order('O2', { grade: 'S235' }), order('O3', { grade: 'S235' }), order('O4')]
+  const begin = async () => {
+    const opened = await open({ orders }, { view: 'orders' })
+    await opened.user.click(screen.getByRole('button', { name: 'More for orders' }))
+    await opened.user.click(screen.getByRole('menuitem', { name: 'Select rows' }))
+    return { ...opened, search: screen.getByRole('searchbox', { name: 'Find orders' }) }
+  }
+  const says = (text: string) => expect(screen.getByText(text)).toBeTruthy()
+
+  it('keeps the ticks while the search changes, counts those it hides and applies to all of them', async () => {
+    const { kept, user, search } = await begin()
+    await user.click(screen.getByRole('checkbox', { name: 'O1' }))
+    says('1 row selected')
+    await user.type(search, 's235')
+    says('1 row selected, 1 hidden by the search')
+    await user.click(screen.getByRole('button', { name: 'Select all (2)' }))
+    says('3 rows selected, 1 hidden by the search')
+    await user.clear(search)
+    says('3 rows selected')
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'O4' }).checked).toBe(false)
+    await user.type(search, 'O4')
+    await user.click(screen.getByRole('button', { name: 'Exclude (3)' }))
+    await waitFor(() => expect(kept.batch.constraints.skip_orders).toEqual(['O1', 'O2', 'O3']))
+  })
+
+  it('unticks all, and forgets rows that are gone', async () => {
+    const { user } = await begin()
+    await user.click(screen.getByRole('button', { name: 'Select all (4)' }))
+    await user.click(screen.getByRole('button', { name: 'Delete O2' }))
+    await waitFor(() => says('3 rows selected'))
+    await user.click(screen.getByRole('button', { name: 'Clear all ticks' }))
+    says('0 rows selected')
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Exclude (0)' }).disabled).toBe(true)
+  })
+})
+
 describe('problems', () => {
   const issues: Batch['issues'] = [
     { level: 'error', scope: 'order', id: 'O2', code: 'order_no_grade', message: '', params: { grade: 'AISI 304' } },
@@ -157,10 +264,59 @@ describe('problems', () => {
 
   it('says how many orders cannot be planned and leads to them', async () => {
     const { user } = await open({ orders: [order('O1'), order('O2')], issues })
-    expect(screen.getByText('1 of 2 orders cannot be planned')).toBeTruthy()
+    expect(screen.getByText('1 of 2 orders cannot be planned').closest('details')?.open).toBe(true)
+    expect(screen.getByText('1 coil matches no order').closest('details')?.open).toBe(false) // only a note
     await user.click(within(screen.getByRole('region', { name: 'Problems with the data' })).getByRole('button', { name: 'O2' }))
     await waitFor(() => expect(document.activeElement).toBe(cell('Order of O2')))
     expect(parseRoute(location.hash)).toMatchObject({ query: { view: 'orders' } })
+  })
+
+  describe('on a laptop', () => {
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+    const headings = () => screen.getAllByRole('columnheader').map((h) => h.textContent.trim())
+    const shown = { orders: [order('O1'), order('O2')], issues }
+    const reason = /AISI 304/
+
+    it('puts a sign beside the id when there is no room for the column with the reasons', async () => {
+      vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(900)
+      const { user } = await open(shown, { view: 'orders' })
+      expect(headings()).not.toContain('Notes')
+      const sign = screen.getByRole('button', { name: 'What is wrong with O2' })
+      const table = within(screen.getByRole('table'))
+      expect(table.queryByText(reason)).toBeNull()
+      await user.hover(sign)
+      expect(table.getByText(reason)).toBeTruthy()
+      await user.unhover(sign)
+      expect(table.queryByText(reason)).toBeNull()
+      await user.click(sign)
+      await user.unhover(sign)
+      expect(table.getByText(reason)).toBeTruthy()
+      await user.keyboard('{Escape}')
+      expect(table.queryByText(reason)).toBeNull()
+      cell('Order of O2').focus()
+      await user.tab() // typing goes on in the next cell, the sign comes before the id
+      expect(document.activeElement).toBe(cell('Customer of O2'))
+      cell('Order of O2').focus()
+      await user.tab({ shift: true })
+      expect(document.activeElement).toBe(sign)
+      expect(table.getByText(reason)).toBeTruthy()
+    })
+
+    it('shows the reasons right behind the ids to whoever asks for the rows with problems', async () => {
+      vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(900)
+      const { user } = await open(shown, { view: 'orders' })
+      await user.click(screen.getByRole('checkbox', { name: 'Orders with issues (1)' }))
+      expect(headings().slice(1, 3)).toEqual(['Order', 'Notes'])
+      expect(within(screen.getByRole('table')).getByText(reason)).toBeTruthy()
+    })
+
+    it('has a column for them where they fit', async () => {
+      await open(shown, { view: 'orders' })
+      expect(headings().slice(-2)).toEqual(['Notes', ''])
+      expect(screen.queryByRole('button', { name: 'What is wrong with O2' })).toBeNull()
+    })
   })
 
   it('says so when everything can be planned', async () => {
@@ -231,6 +387,111 @@ describe('import', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Import 2 coils' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(kept.batch.coils.map((c) => [c.id, c.weight_kg])).toEqual([['C1', 10_000], ['C2', 7], ['N1', 8]])
+  })
+
+  describe('with rows that were left out', () => {
+    const reminder = () => screen.queryByText(/^Coils: row 4 of list\.csv has errors and was left out\./)
+    const importCoils = async (user: ReturnType<typeof userEvent.setup>, file = 'list.csv') => {
+      await user.click(screen.getByRole('button', { name: 'Import coils' }))
+      await user.upload(filePicker(), new File(['x'], file))
+      await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Import 2 coils' }).disabled).toBe(false))
+      await user.click(screen.getByRole('button', { name: 'Import 2 coils' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    }
+
+    it('names them above every sheet of this batch until somebody closes it', async () => {
+      const { user } = await open({}, { more: more() })
+      expect(reminder()).toBeNull()
+      await importCoils(user)
+      expect(reminder()).toBeTruthy()
+      await user.click(screen.getByRole('tab', { name: /^Orders/ }))
+      expect(reminder()).toBeTruthy()
+      await user.click(screen.getByRole('tab', { name: /^Coils/ }))
+      const notice = within(reminder()?.closest('[role=status]') as HTMLElement)
+      await user.click(notice.getByRole('button', { name: 'Dismiss this message' }))
+      expect(reminder()).toBeNull()
+    })
+
+    it('does not follow into another batch', async () => {
+      const { user } = await open({}, { more: more() })
+      await importCoils(user)
+      cleanup()
+      await open()
+      expect(reminder()).toBeNull()
+    })
+
+    it('goes when the import is taken back, wherever that is done', async () => {
+      const { kept, user } = await open({}, { more: more() })
+      await importCoils(user)
+      const notice = within(reminder()?.closest('[role=status]') as HTMLElement)
+      await user.click(notice.getByRole('button', { name: 'Undo' }))
+      await waitFor(() => expect(kept.batch.coils.map((c) => c.id)).toEqual(['C1', 'C2']))
+      expect(reminder()).toBeNull()
+      await importCoils(user)
+      expect(reminder()).toBeTruthy()
+      ;(document.activeElement as HTMLElement | null)?.blur()
+      await user.keyboard('{Control>}z{/Control}')
+      await waitFor(() => expect(kept.batch.coils).toHaveLength(2))
+      expect(reminder()).toBeNull()
+    })
+
+    it('goes when the file is imported again without errors', async () => {
+      const results = [read, { ...read, errors: [] }]
+      let at = 0
+      const { user } = await open({}, { more: { ...more(), 'POST /import/read': () => results[at] } })
+      await importCoils(user)
+      expect(reminder()).toBeTruthy()
+      at = 1
+      await importCoils(user)
+      expect(reminder()).toBeNull()
+    })
+
+    it('stays when a file with other coils comes on top, and has a line for each file', async () => {
+      const others = (read.rows as CoilRow[]).map((r) => ({ ...r, id: `X-${r.id}` }))
+      const results = [read, { ...read, rows: others }, { ...read, rows: others, errors: [] }]
+      let at = 0
+      const { user } = await open({}, { more: { ...more(), 'POST /import/read': () => results[at] } })
+      await importCoils(user)
+      at = 1
+      await importCoils(user, 'second.csv')
+      const second = () => screen.queryByText(/^Coils: row 4 of second\.csv has errors/)
+      expect([reminder(), second()].every(Boolean)).toBe(true)
+      at = 2 // the second one again, corrected
+      await importCoils(user, 'second.csv')
+      expect(reminder()).toBeTruthy()
+      expect(second()).toBeNull()
+    })
+
+    it('comes back when the import that made up for it is taken back', async () => {
+      const results = [read, { ...read, errors: [] }]
+      let at = 0
+      const { user } = await open({}, { more: { ...more(), 'POST /import/read': () => results[at] } })
+      await importCoils(user)
+      at = 1
+      await importCoils(user)
+      expect(reminder()).toBeNull()
+      ;(document.activeElement as HTMLElement | null)?.blur()
+      await user.keyboard('{Control>}z{/Control}')
+      await waitFor(() => expect(reminder()).toBeTruthy())
+    })
+
+    it('is still there after so many changes that the import cannot be taken back any more', async () => {
+      const wrapper = ({ children }: { children: ReactNode }) => (
+        <I18nProvider lang="en">
+          <ToastProvider>{children}</ToastProvider>
+        </I18nProvider>
+      )
+      const save = async () => ({ ok: true, batch: someBatch() }) as const
+      const id = `b${++count}`
+      const { result } = renderHook(() => useChanges(id, save), { wrapper })
+      await act(async () => {
+        await result.current.apply('Import', () => ({ coils: [] }), { imported: { kind: 'coils', ids: ['C1'], replaced: true, leftOut: 'Row 4' } })
+        for (let i = 0; i < 60; i++) await result.current.apply(`Change ${i}`, () => ({ coils: [] }))
+      })
+      const [note] = result.current.leftOut
+      expect(note?.text).toBe('Row 4')
+      expect(note && result.current.has(note.step)).toBe(false)
+    })
   })
 
   it('reads again with the corrected mapping and cannot import while a needed column is missing', async () => {

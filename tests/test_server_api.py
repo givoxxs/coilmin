@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import unicodedata
 from collections.abc import Iterator
 from io import BytesIO
 from pathlib import Path
@@ -30,6 +31,37 @@ def patch(client: TestClient, batch: dict, status: int = 200, **values: object) 
 
 def by_hand(client: TestClient, batch: dict, **more: object) -> dict:
     return ok(client.post(f"/api/batches/{batch['id']}/plans", json={"name": "By hand", "runs": [RUN], **more}), 201)
+
+
+def test_search_across_batches(client: TestClient) -> None:
+    first = small_batch(client, "Thép Hà Nội")
+    second = small_batch(client)
+    plan = by_hand(client, first)
+
+    def find(query: str, **options: object) -> list:
+        return ok(client.post("/api/search", json={"query": query, **options}))
+
+    assert find("HÀ NỘI")[0]["batch"] == first["id"]
+    assert find("by HAND")[0]["id"] == plan["id"]
+    assert {row["batch"] for row in find("so-0")} == {first["id"], second["id"]}
+    assert len(find("shelving", exclude=first["id"])) == len(ORDERS)
+    assert len(find("C0", offset=1)) == 1
+    assert find("%") == []
+
+
+def test_search_does_not_need_accents(client: TestClient) -> None:
+    orders = [{**ORDERS[0], "customer": "Ống thép An Phú"}, {**ORDERS[1], "customer": "CÔNG TY ĐÔNG Á"}]
+    batch = small_batch(client, "Lô tháng Mười Hai")
+    patch(client, batch, orders=orders)
+
+    def find(query: str) -> list[str]:
+        return [row["label"].split(" · ")[-1] for row in ok(client.post("/api/search", json={"query": query}))]
+
+    for query in ("an phu", "AN PHÚ", "ong thep", unicodedata.normalize("NFD", "Ống thép")):
+        assert find(query) == ["Ống thép An Phú"]
+    assert find("dong a") == find("đông á") == ["CÔNG TY ĐÔNG Á"]
+    assert find("lo thang muoi hai") == ["Lô tháng Mười Hai"]
+    assert find("phu an") == []
 
 
 # --- lines -----------------------------------------------------------------------------------------------------------
@@ -68,6 +100,19 @@ def test_a_batch_copies_the_settings_of_its_line(client: TestClient) -> None:
     error(client.post("/api/batches", json={"name": "x", "line_id": "nope"}), 404, "line_not_found")
     assert error(client.post("/api/batches", json={}), 422, "validation_failed")["fields"][0]["path"] == "name"
     error(client.post("/api/batches", json={"name": "  "}), 422, "validation_failed")
+
+
+def test_a_batch_can_start_with_other_settings_than_its_line(client: TestClient) -> None:
+    line = ok(client.post("/api/lines", json={"settings": {"name": "Line 1", "currency": "USD"}}), 201)
+    money = {"currency": "VND", "price_per_kg": 17500, "line_cost_per_hour": 1500000}
+    body = {"name": "Week 51", "line_id": line["id"], "settings": line["settings"] | money}
+    batch = ok(client.post("/api/batches", json=body), 201)
+    assert batch["settings"] == line["settings"] | money
+    assert ok(client.get(f"/api/batches/{batch['id']}")) == batch
+    assert ok(client.get("/api/lines"))[-1] == line
+    refused = error(client.post("/api/batches", json=body | {"settings": {"currency": "dong"}}), 422, "validation_failed")
+    assert refused["fields"][0]["path"] == "settings.currency"
+    assert len(ok(client.get("/api/batches"))) == 1
 
 
 def test_saving_needs_the_latest_revision(client: TestClient) -> None:
@@ -284,6 +329,42 @@ def test_the_list_never_shows_figures_of_a_rejected_plan(tmp_path: Path) -> None
         with sqlite3.connect(cfg.data / "coilmin.sqlite3") as db:
             db.execute("UPDATE plans SET verified = 0")
         assert latest() is None
+
+
+def test_a_plan_that_breaks_rules_never_stands_for_the_batch(client: TestClient) -> None:
+    batch = small_batch(client)
+    too_much = [{"coil": "C0", "strips": [{"order": "SO-1", "count": 5}]}]
+
+    def latest() -> tuple[str, bool]:
+        shown = ok(client.get("/api/batches"))[0]["latest"]
+        return shown["plan_id"], shown["feasible"]
+
+    broken = [by_hand(client, batch, runs=too_much)["id"] for _ in range(2)]
+    assert latest() == (broken[1], False)  # nothing else to show: the newest of them, marked
+    good = by_hand(client, batch)["id"]
+    assert latest() == (good, True)
+    newest = by_hand(client, batch, runs=too_much)["id"]
+    assert latest() == (good, True)
+    newer = by_hand(client, batch)["id"]
+    assert latest() == (newer, True)
+    for plan in (good, newer):
+        ok(client.delete(f"/api/plans/{plan}"))
+    assert latest() == (newest, False)
+
+
+def test_a_plan_knows_the_orders_that_no_coil_serves(client: TestClient) -> None:
+    batch = small_batch(client)
+    odd = {**batch["orders"][0], "id": "SO-X", "customer": "Đại Phát", "grade": "X999"}
+    batch = patch(client, batch, orders=[*batch["orders"], odd])
+    assert [i["id"] for i in batch["issues"] if i["level"] == "error"] == ["SO-X"]
+    plan = by_hand(client, batch)
+    assert "SO-X" not in {o["id"] for o in plan["view"]["orders"]}
+    patch(client, batch, orders=batch["orders"][:-1])  # the plan keeps what it was made from
+    (left,) = (i for i in ok(client.get(f"/api/plans/{plan['id']}"))["issues"] if i["level"] == "error")
+    assert (left["code"], left["order"]) == ("order_no_grade", odd)
+    sheet = openpyxl.load_workbook(BytesIO(client.get(f"/api/plans/{plan['id']}/plan.xlsx").content))["Orders"]
+    listed = [row[0] for row in sheet.iter_rows(min_row=2, values_only=True)]
+    assert listed[0] == odd["id"] and listed.count(odd["id"]) == 1  # Excel lists it as well
 
 
 def test_every_download_of_a_plan_without_runs(client: TestClient) -> None:

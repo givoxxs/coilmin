@@ -1,24 +1,27 @@
-import type { CoilRow, OrderRow, Settings, Totals, ViewOrder, ViewRun } from '../../api/types'
+import type { CoilRow, OrderRow, Settings, Totals, View, ViewOrder, ViewRun } from '../../api/types'
 import { edgeOf } from '../plan/fits'
-import { asWritten, type Loss, lossOf, percentOf } from '../plan/figures'
+import { asWritten, type Loss, percentOf, steelOf } from '../plan/figures'
 
+/** Metal alone: the charge for short orders is assumed, nobody has paid it. It stands beside these figures, never in them. */
 export type Comparison = {
   actual: Loss
   best: Loss
   /** Metal loss of what was run minus that of the plan; below zero when the plan loses more metal. */
   avoidable: number
   avoidableShare: number // percent of what was lost
-  /** What a perfect plan could have saved: down to the floor. */
+  /**
+   * The floor, and what a perfect plan could have saved. The proof counts the charge for short orders, these figures do not:
+   * without what the plan pays of it, it holds for all plans that deliver as well as this one.
+   */
+  floor: number | null
   atMost: number | null
-  /** The part of `avoidable` that is the charge for short orders, not metal. */
-  shortage: number
-  /** The rest of `avoidable`: metal alone. */
-  metal: number
+  /** That floor when what was run lost less, because it delivered less or broke rules. */
+  floorApart: number | null
+  /** What the planner charges for short orders. */
+  penalty: { ran: number; best: number }
   /** Head and tail scrap of what was run minus that of the plan. Not in `avoidable`, whose floor knows nothing of it. */
   headTail: number
-  /** All costs, with coil handling and setups. */
-  total: number
-  /** For the projection: all metal, head and tail too. Charges for short orders weigh plans, nobody has spent them. */
+  /** For the projection: all metal, head and tail too. */
   metalPerDay: number
 }
 
@@ -26,28 +29,49 @@ const round = (value: number) => Math.round(value * 100) / 100
 
 /** Both sides must be calculated on the same data, and `actual` must carry the floor. */
 export function compareTotals(actual: Totals, best: Totals, currency: string): Comparison {
-  const [a, b] = [lossOf(actual, currency), lossOf({ ...best, metal_floor: actual.metal_floor }, currency)]
+  const rest = (actual.metal_floor ?? -1) - best.breakdown.shortage
+  const metal_floor = rest < 0 ? undefined : rest
+  const [a, b] = [steelOf({ ...actual, metal_floor }, currency), steelOf({ ...best, metal_floor }, currency)]
   const avoidable = round(a.loss - b.loss)
-  const shortage = round(actual.breakdown.shortage - best.breakdown.shortage)
+  const holds = a.open !== null && b.open !== null
   const headTail = round(asWritten(actual.breakdown.head_tail ?? 0, currency) - asWritten(best.breakdown.head_tail ?? 0, currency))
   return {
     actual: a,
     best: b,
     avoidable,
     avoidableShare: percentOf(avoidable, a.loss) ?? 0,
-    atMost: a.open,
-    shortage,
-    metal: Math.max(0, round(avoidable - shortage)),
+    floor: holds ? a.floor : null,
+    atMost: holds ? a.open : null,
+    floorApart: holds || b.floor === null ? null : a.floor,
+    penalty: { ran: asWritten(actual.breakdown.shortage, currency), best: asWritten(best.breakdown.shortage, currency) },
     headTail,
-    total: round(actual.total_cost - best.total_cost),
-    metalPerDay: Math.max(0, round(avoidable - shortage + headTail)),
+    metalPerDay: Math.max(0, round(avoidable + headTail)),
   }
 }
 
+const steel = ({ metal_cost, breakdown }: Totals) => metal_cost - breakdown.shortage
+
+// of the ordered weight
+const SAME = 0.02
+const NEARLY_ALL = 0.002
+
+/**
+ * Whether both sides cut the same work: they lack about the same weight. Otherwise the one that cut less loses less metal
+ * for that alone, so nearly nothing may be missing when it is the one that looks better. Not told by the delivered weight,
+ * which differs by what may be delivered beyond the order.
+ */
+export function sameWork(ran: Pick<View, 'orders' | 'totals'>, best: Pick<View, 'totals'>): boolean {
+  const ordered = ran.orders.reduce((sum, o) => sum + (o.kind === 'order' ? o.target_kg : 0), 0)
+  const lacks = ran.totals.short_kg - best.totals.short_kg // more than the plan does
+  const loses = steel(ran.totals) - steel(best.totals)
+  const looksBetter = lacks * loses < 0
+  return Math.abs(lacks) <= ordered * (looksBetter ? NEARLY_ALL : SAME)
+}
+
 /** Orders that got no strip at all, often because they were for another day, and what the planner charges for them. */
-export function leftOut(orders: readonly Pick<ViewOrder, 'state' | 'short_kg' | 'cost'>[]): { count: number; cost: number } {
+export function leftOut(orders: readonly Pick<ViewOrder, 'id' | 'state' | 'short_kg' | 'cost'>[]): { ids: string[]; cost: number } {
   const none = orders.filter((o) => o.state === 'none' && o.short_kg > 0)
-  return { count: none.length, cost: none.reduce((sum, o) => sum + o.cost, 0) }
+  return { ids: none.map((o) => o.id), cost: none.reduce((sum, o) => sum + o.cost, 0) }
 }
 
 export type Reason =

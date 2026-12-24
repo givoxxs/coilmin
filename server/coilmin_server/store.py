@@ -8,9 +8,11 @@ import logging
 import secrets
 import sqlite3
 import threading
+import unicodedata
 from collections.abc import Iterator, Mapping
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import UTC, datetime
+from itertools import filterfalse
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +63,14 @@ def now() -> str:
 
 def dumps(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+
+def fold(text: str) -> str:
+    """Text as people type it in a hurry: no capitals, no accents, đ as d. The browser does the same, see searchText.ts."""
+    if text.isascii():
+        return text.casefold()
+    plain = "".join(filterfalse(unicodedata.combining, unicodedata.normalize("NFD", text)))
+    return plain.casefold().replace("đ", "d")
 
 
 class Store:
@@ -150,16 +160,44 @@ class Store:
 
     # --- batches ----------------------------------------------------------------------------------------------
 
+    def search(self, query: str, exclude: str | None, offset: int) -> list[dict[str, str]]:
+        """Read a snapshot without occupying the write connection. One extra hit signals another page."""
+        uri = (self._folder / "coilmin.sqlite3").resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as db:
+            db.row_factory = sqlite3.Row
+            db.create_function("fold", 1, lambda text: fold(str(text or "")), deterministic=True)
+            rows = db.execute(
+                """
+                WITH hits(batch, name, kind, id, label) AS (
+                  SELECT id, name, 'batch', id, name FROM batches
+                  UNION ALL
+                  SELECT b.id, b.name, 'plan', p.id, p.name FROM plans p JOIN batches b ON p.batch_id=b.id
+                  UNION ALL
+                  SELECT b.id, b.name, 'orders', o.value->>'id',
+                         (o.value->>'id') || coalesce(' · ' || nullif(o.value->>'customer', ''), '')
+                    FROM batches b, json_each(CASE WHEN json_valid(b.orders) THEN b.orders END) o
+                  UNION ALL
+                  SELECT b.id, b.name, 'coils', c.value->>'id', c.value->>'id'
+                    FROM batches b, json_each(CASE WHEN json_valid(b.coils) THEN b.coils END) c
+                )
+                SELECT * FROM hits WHERE batch IS NOT ? AND instr(fold(label), ?) > 0
+                LIMIT 51 OFFSET ?
+                """,
+                (exclude, fold(query), offset),
+            )
+            return [dict(row) for row in rows]
+
     def batches(self) -> list[sqlite3.Row]:
         """Only small columns, so that the list stays fast and a damaged batch cannot break it. The latest plan is the latest
-        that the independent checker did not reject."""
+        that breaks no rule, or if all do the latest of these; never one that the independent checker rejected."""
         return self._all(f"""
             SELECT b.id, b.name, b.created_at, b.updated_at, b.sample, b.coil_count, b.order_count, b.grades,
               (SELECT count(*) FROM plans WHERE batch_id = b.id) AS plans,
               (SELECT id FROM jobs WHERE batch_id = b.id AND state IN {LIVE}) AS running_job,
-              p.id AS latest_id, p.totals AS latest_totals
+              p.id AS latest_id, p.totals AS latest_totals, p.feasible AS latest_feasible
             FROM batches b LEFT JOIN plans p
-              ON p.rowid = (SELECT max(rowid) FROM plans WHERE batch_id = b.id AND verified IS NOT 0)
+              ON p.rowid = (SELECT rowid FROM plans WHERE batch_id = b.id AND verified IS NOT 0
+                            ORDER BY feasible DESC, rowid DESC LIMIT 1)
             ORDER BY b.updated_at DESC, b.rowid DESC""")
 
     def batch(self, batch_id: str) -> sqlite3.Row:

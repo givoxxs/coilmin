@@ -65,18 +65,31 @@ function readStored(): string | null {
   }
 }
 
-type I18n = { lang: Lang; setLang: (lang: Lang) => void; t: Translate }
+const terms: Partial<Record<Key, string>> = {
+  'plan.runs.title': 'Runs', 'plan.runs.setup': 'Setup', 'plan.orders.title': 'Orders',
+  'plan.money.metal': 'Metal loss', 'plan.money.total': 'Total cost', 'gauge.floor': 'Lower bound',
+  'gauge.gap': 'Gap', 'tab.buying': 'Purchasing', 'tab.rules': 'Constraints',
+  'tab.plan': 'Cut plan', 'tab.compare': 'Actual vs plan', 'tab.data': 'Inputs',
+  'nav.lines': 'Slitting lines', 'nav.batches': 'Batches', 'data.col.coil': 'Coil', 'data.col.run': 'Run',
+  'data.col.order': 'Order', 'data.col.strip_mm': 'Strip width', 'cost.setup': 'Setup',
+   'rules.section.line': 'Line limits', 'rules.section.metal': 'Material costs', 'rules.section.time': 'Machine costs',
+  'rules.section.orders': 'Order tolerances', 'plan.run.strips': 'Strips', 'plan.files.tickets': 'Cut tickets',
+  'data.view.coils': 'Coils', 'data.view.orders': 'Orders', 'data.view.actual': 'Actual',
+}
+type Mode = Lang | 'dual'
+type I18n = { lang: Lang; mode: Mode; setLang: (lang: Mode) => void; t: Translate }
 
 const I18nContext = createContext<I18n | null>(null)
 
 export function I18nProvider({ children, lang: fixed }: { children: ReactNode; lang?: Lang }) {
-  const [lang, setLangState] = useState<Lang>(() => fixed ?? firstLanguage())
+  const [mode, setLangState] = useState<Mode>(() => fixed ?? (readStored() === 'dual' ? 'dual' : firstLanguage()))
+  const lang = mode === 'dual' ? 'vi' : mode
 
   useEffect(() => {
     document.documentElement.lang = LOCALE[lang]
   }, [lang])
 
-  const setLang = useCallback((next: Lang) => {
+  const setLang = useCallback((next: Mode) => {
     setLangState(next)
     try {
       localStorage.setItem(STORED, next)
@@ -86,8 +99,8 @@ export function I18nProvider({ children, lang: fixed }: { children: ReactNode; l
   }, [])
 
   const value = useMemo<I18n>(
-    () => ({ lang, setLang, t: (key, ...values) => translate(lang, key, values[0]) }),
-    [lang, setLang],
+    () => ({ lang, mode, setLang, t: (key, ...values) => translate(lang, key, values[0]) + (mode === 'dual' && terms[key] ? ' · ' + terms[key] : '') }),
+    [lang, mode, setLang],
   )
   return <I18nContext value={value}>{children}</I18nContext>
 }

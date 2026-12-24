@@ -1,6 +1,6 @@
-import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { api, downloads } from '../../api/client'
-import type { Batch, ImportKind, Inspection, ReadOptions, ReadResult, RunRow } from '../../api/types'
+import type { Batch, CoilRow, ImportKind, Inspection, ReadOptions, ReadResult, RunRow } from '../../api/types'
 import type { Save } from '../../app/batchStore'
 import { useSession } from '../../app/session'
 import { Button, LinkButton } from '../../components/Button'
@@ -13,7 +13,10 @@ import { type Column, Table } from '../../components/Table'
 import { hasText, type PlainKey, type Translate, translate, useI18n } from '../../i18n'
 import { errorText, localized } from '../../i18n/describe'
 import { sameCurrency } from '../../lib/format'
-import { type Format, useFormat } from '../../lib/useFormat'
+import { median, moneyDoubts, ownPrices } from '../../lib/money'
+import { type Format, UnitsProvider, useFormat } from '../../lib/useFormat'
+import { MoneyWarning } from '../rules/MoneyWarning'
+import { usePriceFields } from '../rules/PriceFields'
 import { fieldLabel, type Values, valuesOf } from './fields'
 import { useChanges } from './history'
 import css from './ImportDialog.module.css'
@@ -24,6 +27,9 @@ const TYPES = ['.xlsx', '.xlsm', '.csv', '.tsv', '.txt'] as const
 const READ_AFTER_MS = 250
 const PREVIEW_ROWS = 6
 const TOTALS_NAMED = 10
+const BAD_ROWS_NAMED = 5
+const NO_ROWS: ReadResult['rows'] = []
+const NO_COILS: readonly CoilRow[] = []
 
 export type ImportDialogProps = {
   kind: ImportKind // 'actual' is the plan that was really run
@@ -156,6 +162,7 @@ function CheckStep({ kind, batch, save, source, problem, onSheet, onBack, onClos
   onClose: () => void
 }) {
   const { t, lang } = useI18n()
+  const f = useFormat()
   const { limits } = useSession()
   const { apply } = useChanges(batch.id, save)
   const { file, inspection } = source
@@ -188,34 +195,69 @@ function CheckStep({ kind, batch, save, source, problem, onSheet, onBack, onClos
 
   const upToDate = reading?.of === options
   const result = reading?.result ?? null
-  const rows = result?.rows ?? []
+  const rows = result?.rows ?? NO_ROWS
   const missing = new Set(result?.errors.filter((e) => e.code === 'column_missing').map((e) => e.column))
   const errors = result?.errors.filter((e) => e.code !== 'column_missing') ?? []
+  const wholeRuns = kind === 'actual' // one bad row takes the other rows of its run with it; only the bad one is to be corrected
+  const faulty = errors.filter((e) => e.code !== 'run_left_out' && e.code !== 'more_errors')
+  const badRows = [...new Set(faulty.map((e) => e.row))].toSorted((a, b) => a - b)
+  const unnamed = Number(errors.find((e) => e.code === 'more_errors')?.params.count ?? 0) // the server names 500 at most
+  const badText =
+    rows.length > 0 && unnamed === 0
+      ? t(wholeRuns ? 'import.skipRuns' : 'import.skip', { count: badRows.length })
+      : t('import.bad', { count: unnamed > 0 ? errors.length - 1 + unnamed : errors.length })
+  const errorList = useRef<HTMLDivElement>(null)
 
   const known = kind === 'actual' ? null : new Set(valuesOf(batch, kind).map((r) => r.id))
   const same = known ? (rows as readonly Values[]).filter((r) => known.has(r.id)).length : 0
   const total = empty || mode === 'replace' ? rows.length : batch[kind].length + rows.length - same
   const tooMany = total > limits.rows
   const inFile = inspection.columns.find((c) => c.index === options.mapping.price_per_kg)?.currency
+  const usual = batch.settings.currency
+  const pricedRows = kind === 'coils' ? (rows as readonly CoilRow[]) : NO_COILS
+  // the file does not say what its prices are in, but they cannot be in the currency of the batch
+  const doubt = inFile ? undefined : moneyDoubts(batch.settings, pricedRows).find((d) => d.code === 'coils')
+  const dong = doubt !== undefined && doubt.own > doubt.price && lang === 'vi' && usual !== 'VND'
+  const other = inFile && !sameCurrency(inFile, usual) ? (inFile === '$' ? 'USD' : inFile) : dong ? 'VND' : null
+  const [switchMoney, setSwitchMoney] = useState(true)
+  const currency = other && switchMoney ? other : usual
+  const filePrice = useMemo(() => median(ownPrices(pricedRows)), [pricedRows])
+  const prices = usePriceFields({ ...batch.settings, currency }, filePrice)
+  // priced coils that stay and are not in the file, or not taken from it
+  const replaced = new Set(twins === 'file' ? (rows as readonly { id?: string }[]).map((r) => r.id) : [])
+  const oldPrices = kind === 'coils' && mode === 'append' ? ownPrices(batch.coils.filter((c) => !replaced.has(c.id))).length : 0
   const strangers = kind === 'actual' ? unknownIds(batch, rows as RunRow[]) : []
 
   const submit = async () => {
     if (!result) return
+    const money = currency === usual ? null : prices.take()
+    if (currency !== usual && !money) return // the empty box has the cursor now and says why
     setBusy(true)
     setRefused(null)
     const text = t(`data.did.import.${kind}`, { count: rows.length })
     const { width_unit, weight_unit } = options
+    const rules = { ...(otherUnits && switchUnits && { width_unit, weight_unit }), ...(money && { ...money, currency }) }
+    const some = { count: badRows.length, rows: someRows(badRows, unnamed > 0, t) }
+    const said = unnamed > 0 ? `${text}. ${badText}` : t(wholeRuns ? 'import.didSkipRuns' : 'import.didSkip', { done: text, ...some })
+    const leftOut = t(wholeRuns ? 'import.leftOutRuns' : 'import.leftOut', { sheet: t(`data.view.${kind}`), file: file.name, ...some })
+    const ids = kind === 'actual' ? [] : (result.rows as readonly Values[]).map((r) => String(r.id))
+    const done = { kind, ids, replaced: empty || mode === 'replace' }
     const answer = await apply(
       text,
       (b) => ({
         ...importRows(b, { kind, rows: result.rows, given: givenFields(options), mode: empty ? 'replace' : mode, twins }),
-        ...(otherUnits && switchUnits && { settings: { ...b.settings, width_unit, weight_unit } }),
+        ...(Object.keys(rules).length > 0 && { settings: { ...b.settings, ...rules } }),
       }),
-      { announce: true },
+      errors.length > 0
+        ? { announce: said, imported: { ...done, leftOut } }
+        : { announce: true, imported: { ...done, leftOut: null } },
     )
     setBusy(false)
-    if (answer.ok) onClose()
-    else setRefused(answer.error)
+    if (!answer.ok) {
+      setRefused(answer.error)
+      return
+    }
+    onClose()
   }
 
   const ready = upToDate && rows.length > 0 && !tooMany
@@ -228,7 +270,27 @@ function CheckStep({ kind, batch, save, source, problem, onSheet, onBack, onClos
       footer={
         <>
           <Button onClick={onBack}>{t('import.otherFile')}</Button>
-          <span className={css.space} />
+          <p className={css.outcome} role="status">
+            {result && (
+              <>
+                <strong>{t(`import.good.${kind}`, { count: rows.length })}</strong>{' '}
+                {errors.length > 0 && (
+                  <>
+                    <span className={css.bad}>{badText}</span>{' '}
+                    <Button
+                      small
+                      onClick={() => {
+                        errorList.current?.focus({ preventScroll: true })
+                        errorList.current?.scrollIntoView({ block: 'start' })
+                      }}
+                    >
+                      {t('import.toErrors')}
+                    </Button>
+                  </>
+                )}
+              </>
+            )}
+          </p>
           <Button onClick={onClose}>{t('do.cancel')}</Button>
           <Button look="primary" busy={busy} disabled={!ready} onClick={submit}>
             {rows.length > 0 ? t(`import.do.${kind}`, { count: rows.length }) : t('import.doNone')}
@@ -243,14 +305,39 @@ function CheckStep({ kind, batch, save, source, problem, onSheet, onBack, onClos
           <Notice tone="warning" title={t('import.doubts')}>
             <ul className={css.doubts}>
               {inspection.doubts.map(({ code, columns }) => (
-                <li key={code}>{t(`import.doubt.${code}`, { columns: columns.join(', ') })}</li>
+                <li key={code}>
+                  {t(code === 'not_used' && kind === 'actual' ? 'import.doubt.not_used.actual' : `import.doubt.${code}`, {
+                    columns: columns.join(', '),
+                  })}
+                </li>
               ))}
             </ul>
           </Notice>
         )}
-        {inFile && !sameCurrency(inFile, batch.settings.currency) && (
-          <Notice tone="warning" title={t('import.otherCurrency', { file: inFile, batch: batch.settings.currency })}>
-            {t('import.otherCurrencyHint', { batch: batch.settings.currency })}
+        {doubt && !other && <MoneyWarning settings={batch.settings} coils={pricedRows} />}
+        {other && (
+          <Notice
+            tone="warning"
+            title={inFile ? t('import.otherCurrency', { file: inFile, batch: usual }) : t('import.noCurrency', { batch: usual })}
+          >
+            {doubt && <p>{t('import.noCurrencyWhy', { own: f.price(doubt.own), price: f.price(doubt.price) })}</p>}
+            <div className={css.money}>
+              <RadioGroup
+                label={t('import.currency.choice')}
+                value={switchMoney ? 'switch' : 'keep'}
+                onChange={(choice) => setSwitchMoney(choice === 'switch')}
+                options={[
+                  {
+                    value: 'switch',
+                    label: t('import.currency.switch', { currency: other }),
+                    hint: t('import.currency.switchHint', { currency: other }),
+                  },
+                  { value: 'keep', label: t('import.currency.keep', { currency: usual }), hint: t('import.currency.keepHint', { currency: usual }) },
+                ]}
+              />
+              {switchMoney && prices.fields}
+              {switchMoney && oldPrices > 0 && <p>{t('import.currency.old', { count: oldPrices, currency: usual })}</p>}
+            </div>
           </Notice>
         )}
         <Mapping kind={kind} inspection={inspection} options={options} setOptions={setOptions} missing={missing} />
@@ -264,18 +351,26 @@ function CheckStep({ kind, batch, save, source, problem, onSheet, onBack, onClos
             <p className="muted">{t('import.reading')}</p>
           ) : (
             <>
-              <p role="status">
-                <strong>{t(`import.good.${kind}`, { count: rows.length })}</strong>{' '}
-                {errors.length > 0 && <span className={css.bad}>{t('import.bad', { count: errors.length })}</span>}{' '}
-                {result.skipped_blank > 0 && (
-                  <span className="muted">{t('import.blank', { count: result.skipped_blank })}</span>
-                )}{' '}
-                {result.hidden_rows > 0 && t('import.hidden', { count: result.hidden_rows })}
-              </p>
+              {result.skipped_blank + result.hidden_rows > 0 && (
+                <p>
+                  {result.skipped_blank > 0 && (
+                    <span className="muted">{t('import.blank', { count: result.skipped_blank })}</span>
+                  )}{' '}
+                  {result.hidden_rows > 0 && t('import.hidden', { count: result.hidden_rows })}
+                </p>
+              )}
               {result.skipped_totals.length > 0 && <SkippedTotals totals={result.skipped_totals} />}
               {missing.size > 0 && <Notice tone="problem">{t('import.columnsMissing')}</Notice>}
-              {errors.length > 0 && <ErrorList errors={errors} />}
-              {rows.length > 0 && <Preview kind={kind} result={result} options={options} />}
+              {errors.length > 0 && (
+                <div ref={errorList} className={css.errors} role="group" aria-label={t('import.errors')} tabIndex={-1}>
+                  <ErrorList errors={errors} wholeRuns={wholeRuns} />
+                </div>
+              )}
+              {rows.length > 0 && (
+                <UnitsProvider settings={{ ...batch.settings, currency }}>
+                  <Preview kind={kind} result={result} options={options} />
+                </UnitsProvider>
+              )}
             </>
           )}
         </section>
@@ -323,6 +418,13 @@ function CheckStep({ kind, batch, save, source, problem, onSheet, onBack, onClos
   )
 }
 
+/** "26, 27, 30 and 4 more"; `cut`: there are others that the server has not named */
+function someRows(rows: readonly number[], cut: boolean, t: Translate): string {
+  const named = rows.slice(0, BAD_ROWS_NAMED).join(', ')
+  if (cut) return t('import.manyRows', { rows: named })
+  return rows.length > BAD_ROWS_NAMED ? t('import.moreRows', { rows: named, count: rows.length - BAD_ROWS_NAMED }) : named
+}
+
 function optionsFrom(kind: ImportKind, inspection: Inspection): ReadOptions {
   const { sheet, header_row, mapping, width_unit, thickness_unit, weight_unit, price_unit, decimal, date_order } = inspection
   return { kind, sheet, header_row, mapping, width_unit, thickness_unit, weight_unit, price_unit, decimal, date_order }
@@ -339,7 +441,8 @@ function FileLine({ file, inspection, options, setOptions, onSheet }: OptionProp
   const { sheets, sheet, rows } = inspection
   return (
     <div className={css.file}>
-      <div>
+      {/* the cursor starts here and not in the first box, where a slip of the finger would change it */}
+      <div tabIndex={-1} data-autofocus>
         <strong>{file.name}</strong>
         <div className="muted small">{t('count.rows', { count: rows })}</div>
       </div>
@@ -469,7 +572,7 @@ function SkippedTotals({ totals }: { totals: ReadResult['skipped_totals'] }) {
 
 type Numbered = ReadResult['errors'][number] & { n: number }
 
-function ErrorList({ errors }: { errors: ReadResult['errors'] }) {
+function ErrorList({ errors, wholeRuns }: { errors: ReadResult['errors']; wholeRuns: boolean }) {
   const { t, lang } = useI18n()
   const { units } = useFormat()
   const rows = errors.map((e, n): Numbered => ({ ...e, n }))
@@ -491,7 +594,7 @@ function ErrorList({ errors }: { errors: ReadResult['errors'] }) {
   return (
     <>
       <Table label={t('import.errors')} columns={columns} rows={rows} rowKey={(e) => String(e.n)} height={rows.length > 5 ? 200 : undefined} />
-      <p className="muted small">{t('import.errorsHint')}</p>
+      <p className="muted small">{t(wholeRuns ? 'import.errorsHintRuns' : 'import.errorsHint')}</p>
     </>
   )
 }

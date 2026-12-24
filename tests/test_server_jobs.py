@@ -199,7 +199,7 @@ def test_a_search_that_found_nothing_is_not_shown_as_a_perfect_plan(tmp_path: Pa
         assert (plan["stopped"], plan["verified"]) == ("user", None)
         assert plan["totals"]["metal_pct"] is None and plan["totals"]["metal_floor_pct"] is None
         latest = ok(client.get("/api/batches"))[0]["latest"]
-        assert latest == {"plan_id": plan["id"], "metal_pct": None, "metal_floor_pct": None, "orders_short": 5}
+        assert latest == {"plan_id": plan["id"], "feasible": True, "metal_pct": None, "metal_floor_pct": None, "orders_short": 5}
 
 
 def test_a_full_disk_at_the_end_of_a_search_does_not_block_the_batch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

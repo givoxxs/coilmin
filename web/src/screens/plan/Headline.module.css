@@ -32,7 +32,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s1);
-  color: var(--action-strong);
+  color: var(--success);
   font-weight: 600;
 }
 
@@ -48,6 +48,7 @@
 
 .summary { display: flex; gap: var(--s5); }
 .metrics {
+  container-type: inline-size;
   flex: 1;
   min-width: 0;
   display: flex;

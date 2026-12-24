@@ -3,6 +3,7 @@
 import csv
 import io
 import itertools
+import re
 import sys
 import time
 import zipfile
@@ -653,6 +654,171 @@ def test_column_names_in_three_languages(kind, header, want):
     data = text(header.replace("|", ","), "17,S235,2,1250,18500,5", "18,S235,2,1219,9500,6")
     mapping = inspect(data, "f.csv", kind)["mapping"]
     assert [name for name, _ in sorted(((n, c) for n, c in mapping.items() if c is not None), key=lambda p: p[1])] == want
+
+
+# fields whose column on the screen goes by another key than the field itself
+ON_SCREEN = {
+    ("coils", "id"): "coil", ("orders", "id"): "order", ("orders", "width_mm"): "strip_mm", ("orders", "weight_kg"): "ordered_kg",
+}  # fmt: skip
+CELLS = {
+    "id": "K-17", "coil": "C-1", "order": "D-1", "run": "1", "customer": "ACME", "grade": "S235", "thickness_mm": "2",
+    "width_mm": "600", "weight_kg": "9500", "price_per_kg": "0.92", "edge_trim_mm": "5", "finish": "Z275", "location": "A3",
+    "under_pct": "5", "over_pct": "10", "min_strip_kg": "500", "max_strip_kg": "3000", "due": "2026-12-31", "kind": "stock",
+    "priority": "must", "strips": "4", "consumed_kg": "9000", "keep_remnant": "yes",
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("backwards", [False, True])
+@pytest.mark.parametrize("kind", ["coils", "orders", "actual"])
+@pytest.mark.parametrize("lang", ["vi", "en"])
+def test_every_column_name_on_the_screen_is_understood(lang, kind, backwards):
+    texts = (ROOT / f"web/src/i18n/data.{lang}.ts").read_text(encoding="utf-8")
+    names = dict(re.findall(r"^  'data\.col\.(\w+)': '(.+)',$", texts, re.M))
+    fields = [f.name for f in FIELDS[kind]]
+    if backwards:
+        fields.reverse()
+    data = text(",".join(names[ON_SCREEN.get((kind, f), f)] for f in fields), ",".join(CELLS[f] for f in fields))
+    guess = inspect(data, "f.csv", kind)
+    assert guess["mapping"] == {f: col for col, f in enumerate(fields)}
+    assert {d["code"] for d in guess["doubts"]} <= {"units"}  # the screen writes them in small print beside the name
+    assert good(data, kind)
+
+
+@pytest.mark.parametrize("name", ["Giữ dải dư", "Dải dư", "Dải dư nhập kho", "Giữ băng dư", "Băng dư", "Băng dư nhập kho"])
+def test_a_leftover_strip_goes_by_two_names_in_vietnamese(name):
+    data = text(f"Mã cuộn,Đơn hàng,Số dải,{name}", "C1,D1,4,có", "C2,D1,3,không")
+    assert [r["keep_remnant"] for r in good(data, "actual")] == [True, False]
+
+
+@pytest.mark.parametrize("name", ["Băng dư", "Băng dư (mm)", "Băng dư (kg)", "Dải dư (mm)", "Băng dư nhập kho (mm)", "Leftover"])
+@pytest.mark.parametrize("amounts", [("", "211", "45"), ("0", "0", "45"), ("320.5", "0", "115")])
+def test_how_much_is_left_over_does_not_say_whether_it_was_kept(name, amounts):
+    data = text(f"Mã cuộn,Đơn hàng,Số băng,{name}", *(f"C{k},D{k},4,{amount}" for k, amount in enumerate(amounts)))
+    assert [r["coil"] for r in good(data, "actual")] == ["C0", "C1", "C2"]  # the runs with a leftover are not lost
+    assert doubts(data, "actual") == {"not_used": [name]}
+
+
+@pytest.mark.parametrize(
+    "notes", [("1x211 nhập kho", "", "", "1x45"), ("nhập kho", "nhập kho", "", "phế"), ("", "HP001-D", "", "")]
+)
+def test_a_note_about_the_leftover_does_not_say_whether_it_was_kept(notes):
+    data = text("Mã cuộn,Đơn hàng,Số băng,Băng dư", *(f"C{k},D{k},4,{note}" for k, note in enumerate(notes)))
+    assert [r["coil"] for r in good(data, "actual")] == ["C0", "C1", "C2", "C3"]
+    assert doubts(data, "actual") == {"not_used": ["Băng dư"]}
+
+
+def test_a_mistyped_word_under_the_leftover_is_an_error_of_its_row():
+    data = text("Mã cuộn,Đơn hàng,Số băng,Băng dư", "C1,D1,4,có", "C2,D2,4,cóo", "C3,D3,4,0", "C4,D4,4,1")
+    result = load(data, "actual")
+    assert [(r["coil"], r["keep_remnant"]) for r in result["rows"]] == [("C1", True), ("C3", False), ("C4", True)]
+    assert (3, "Băng dư", "bad_choice") in problems(result)
+
+
+ORDERED, DELIVERED, LEFT = (12000, 9000), (8000, 3000), (4000, 6000)
+WHO, WHO_NO, PIECES, DAYS = ("Hòa Phát", "Nam Á"), (1021, 1034), (40, 60), ("2026-01-05", "2026-01-06")
+
+
+@pytest.mark.parametrize(
+    ("columns", "weight", "customer", "asks"),
+    [
+        # what is still to be delivered comes before what was ordered
+        ({"Khách đặt (kg)": ORDERED, "Đã giao (kg)": DELIVERED, "Còn phải giao (kg)": LEFT}, "Còn phải giao (kg)", None, False),
+        ({"Còn phải giao (kg)": LEFT, "Khách đặt (kg)": ORDERED}, "Còn phải giao (kg)", None, False),
+        ({"Khách hàng": WHO, "Khách đặt": ORDERED, "Đã giao": DELIVERED, "Còn nợ": LEFT}, "Còn nợ", "Khách hàng", False),
+        ({"Khách hàng": WHO, "Khách đặt": ORDERED, "Đã giao": DELIVERED, "Còn thiếu": LEFT}, "Còn thiếu", "Khách hàng", False),
+        ({"Khách đặt (kg)": ORDERED, "Đã giao (kg)": DELIVERED, "Chưa giao (kg)": LEFT}, "Chưa giao (kg)", None, False),
+        ({"Khách hàng": WHO, "Khách đặt": ORDERED, "Đã giao": DELIVERED, "Cần giao": LEFT}, "Cần giao", "Khách hàng", True),
+        ({"Ordered (kg)": ORDERED, "Shipped (kg)": DELIVERED, "Remaining (kg)": LEFT}, "Remaining (kg)", None, False),
+        ({"Ordered": ORDERED, "Shipped": DELIVERED, "To ship": LEFT}, "To ship", None, True),
+        ({"Ordered (kg)": ORDERED, "Shipped (kg)": DELIVERED, "Open (kg)": LEFT}, "Open (kg)", None, False),
+        # an unknown name for it, or none at all: at least a question
+        ({"Ordered (kg)": ORDERED, "Shipped (kg)": DELIVERED, "Left to ship (kg)": LEFT}, "Ordered (kg)", None, True),
+        ({"Khách đặt": ORDERED, "Đã giao": DELIVERED}, "Khách đặt", None, True),
+        # customers and pieces are not kilograms
+        ({"Khách đặt": WHO, "Khối lượng (kg)": ORDERED}, "Khối lượng (kg)", "Khách đặt", False),
+        ({"Khách đặt": WHO_NO, "Tổng KL (kg)": ORDERED}, "Tổng KL (kg)", "Khách đặt", False),
+        ({"Khách đặt": WHO_NO, "Tổng KL": ORDERED}, "Tổng KL", "Khách đặt", False),
+        ({"Khách đặt": WHO_NO, "KL giao": ORDERED}, "KL giao", "Khách đặt", False),
+        ({"Mã khách đặt": WHO_NO, "KL đơn này (kg)": ORDERED}, "KL đơn này (kg)", "Mã khách đặt", False),
+        ({"Số PO khách đặt": WHO_NO, "KL giao (kg)": ORDERED}, "KL giao (kg)", None, False),
+        ({"Khách đặt": WHO_NO, "Thành phẩm (kg)": ORDERED}, None, "Khách đặt", False),
+        ({"Khách đặt": WHO}, None, "Khách đặt", False),
+        ({"Khách đặt (cuộn)": PIECES}, None, None, False),
+        ({"Ordered": PIECES, "Total weight (kg)": ORDERED}, "Total weight (kg)", None, False),
+        ({"Ordered": PIECES, "Total weight": ORDERED}, "Total weight", None, False),
+        ({"Ordered": PIECES, "Gross weight (kg)": ORDERED}, "Gross weight (kg)", None, True),
+        ({"Ordered": DAYS, "Qty (kg)": ORDERED}, "Qty (kg)", None, False),
+        ({"Ordered": DAYS}, None, None, False),
+        ({"Ordered (m)": ORDERED}, None, None, False),
+        ({"Kunde": WHO, "Ordered": PIECES, "Gesamtgewicht (kg)": ORDERED}, None, "Kunde", False),
+        # empty columns say nothing
+        ({"Khách hàng": WHO, "Khách đặt (kg)": ("", ""), "Tổng KL (kg)": ORDERED}, "Tổng KL (kg)", "Khách hàng", False),
+        # but they are the weight when nothing speaks against it
+        ({"Khách hàng": WHO, "Khách đặt": ORDERED}, "Khách đặt", "Khách hàng", False),
+        ({"Customer": WHO, "Ordered (lb)": ORDERED}, "Ordered (lb)", "Customer", False),
+        ({"Khách đặt (kg)": ORDERED, "Khối lượng cuộn (kg)": LEFT}, "Khách đặt (kg)", None, True),
+    ],
+)  # fmt: skip
+def test_ordered_is_the_weight_only_when_no_better_column_is_there(columns, weight, customer, asks):
+    names = ["Mã đơn", "Mác thép", "Độ dày (mm)", "Khổ băng (mm)", *columns]
+    data = text(";".join(names), *(f"D{k};S235;2;{100 + k};" + ";".join(str(v[k]) for v in columns.values()) for k in (0, 1)))
+    guess = inspect(data, "f.csv", "orders")
+    chosen = {n: None if (c := guess["mapping"][n]) is None else names[c] for n in ("weight_kg", "customer")}
+    assert chosen == {"weight_kg": weight, "customer": customer}
+    asked = {d["code"]: d["columns"] for d in guess["doubts"]}.get("columns", [])
+    assert (weight in asked) == asks
+    if weight:
+        kilos = 0.45359237 if "(lb)" in weight else 1
+        assert [r["weight_kg"] for r in good(data, "orders")] == pytest.approx([v * kilos for v in columns[weight]])
+
+
+ORDERED_NAMES = [
+    "SL đặt (kg)", "KL đặt (kg)", "Khối lượng (kg)", "Khối lượng đặt (kg)", "Trọng lượng đặt (kg)", "Số lượng đặt (kg)",
+    "Weight (kg)", "Qty ordered (kg)", "Bestellmenge (kg)", "Khách đặt (kg)",
+]  # fmt: skip
+OPEN_NAMES = [
+    "Còn phải giao (kg)", "Con phai giao (kg)", "Còn lại (kg)", "Chưa giao (kg)", "KL chưa giao (kg)", "KL còn phải giao (kg)",
+    "Còn phải giao (tấn)", "Remaining (kg)", "Balance (kg)", "To ship (kg)", "Offen (kg)",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("still", OPEN_NAMES)
+@pytest.mark.parametrize("ordered", ORDERED_NAMES)
+def test_what_is_still_to_be_delivered_is_planned_and_not_all_that_was_ordered(ordered, still):
+    amounts = [v / 1000 if "tấn" in still else v for v in LEFT]
+    rows = [f"D{k};S235;2;{100 + k};{ORDERED[k]};{DELIVERED[k]};{amounts[k]:g}" for k in (0, 1)]
+    data = text(f"Mã đơn;Mác thép;Độ dày (mm);Khổ băng (mm);{ordered};Đã giao (kg);{still}", *rows)
+    assert [r["weight_kg"] for r in good(data, "orders")] == list(LEFT)
+
+
+@pytest.mark.parametrize(
+    ("ordered", "still", "asks"),
+    [
+        ("Khối lượng", "Cần giao", True),  # no unit: perhaps pieces, so all that was ordered stays, with a question
+        ("SL đặt", "Chưa giao", True),
+        ("Qty ordered", "Pending", True),
+        ("Khối lượng (kg)", "Còn phải giao", True),
+        ("KL đặt", "Còn lại", True),
+        ("Khối lượng (kg)", "Còn phải giao (cuộn)", False),
+        ("Khối lượng (kg)", "SL cuộn còn lại", False),
+        ("Khối lượng (kg)", "Ngày cần giao", False),
+    ],
+)
+def test_a_column_that_may_say_what_is_still_open_is_asked_about(ordered, still, asks):
+    cells = DAYS if "Ngày" in still else PIECES
+    rows = [f"D{k};S235;2;{100 + k};{ORDERED[k]};{cells[k]}" for k in (0, 1)]
+    data = text(f"Mã đơn;Mác thép;Độ dày (mm);Khổ băng (mm);{ordered};{still}", *rows)
+    assert [r["weight_kg"] for r in good(data, "orders")] == list(ORDERED)
+    asked = doubts(data, "orders").get("columns", [])
+    assert ({ordered, still} <= set(asked)) == asks
+
+
+@pytest.mark.parametrize("unknown", ["Cần cắt", "Nhu cầu", "Sản lượng"])
+def test_codes_of_customers_are_not_taken_for_a_weight_without_a_question(unknown):
+    rows = [f"D{k};S235;2;{100 + k};{WHO_NO[k]};{ORDERED[k]}" for k in (0, 1)]
+    data = text(f"Mã đơn;Mác thép;Độ dày (mm);Khổ băng (mm);Khách đặt;{unknown}", *rows)
+    guess = inspect(data, "f.csv", "orders")
+    assert guess["mapping"]["weight_kg"] != 4 or {"Khách đặt", unknown} <= set(doubts(data, "orders").get("columns", []))
 
 
 def test_look_alike_columns_are_not_confused():

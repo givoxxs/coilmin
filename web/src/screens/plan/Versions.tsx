@@ -11,14 +11,15 @@ import { type Column, Table } from '../../components/Table'
 import { useToast } from '../../components/Toast'
 import { useI18n } from '../../i18n'
 import { errorText } from '../../i18n/describe'
-import { useFormat } from '../../lib/useFormat'
+import { NO_VALUE } from '../../lib/format'
+import { type Format, useFormat } from '../../lib/useFormat'
 import { useWidth } from '../../lib/useWidth'
 import css from './Versions.module.css'
 
 const ROOM_FOR_SHORT = 420 // on a phone the column stands under the name, so that the menu stays in view
 
-/** The costs of a plan that breaks rules are nothing to compare with. */
-const broken = (plan: PlanSummary) => (plan.feasible ? '' : 'muted')
+/** A plan that breaks rules can look cheaper than any that can be cut: its costs are nothing to compare with. */
+const money = (f: Format, plan: PlanSummary, value: number) => (plan.feasible ? f.money(value) : NO_VALUE)
 
 /** All plans of the batch, newest first. */
 export function Versions({ plans, shown, onOpen, onChanged }: {
@@ -36,7 +37,7 @@ export function Versions({ plans, shown, onOpen, onChanged }: {
   const [deleting, setDeleting] = useState<PlanSummary | null>(null)
 
   // millions of euros or billions of dong need more room than a normal day
-  const moneyWidth = Math.max(84, 18 + 7.6 * Math.max(0, ...plans.map((p) => f.money(p.totals.total_cost).length)))
+  const moneyWidth = Math.max(84, 18 + 7.6 * Math.max(0, ...plans.map((p) => money(f, p, p.totals.total_cost).length)))
   const columns = useMemo(
     (): Column<PlanSummary>[] => [
       {
@@ -52,7 +53,7 @@ export function Versions({ plans, shown, onOpen, onChanged }: {
             </span>
             {!wide && (
               <span className="muted small">
-                {t('plan.versions.total')}: <span className="nowrap">{f.money(p.totals.total_cost)}</span>
+                {t('plan.versions.total')}: <span className="nowrap">{money(f, p, p.totals.total_cost)}</span>
               </span>
             )}
             {!wide && p.totals.orders_short > 0 && (
@@ -71,8 +72,8 @@ export function Versions({ plans, shown, onOpen, onChanged }: {
         align: 'right',
         cell: (p) => (
           <>
-            <div className={`nowrap ${broken(p)}`}>{f.money(p.totals.metal_cost)}</div>
-            <div className="muted small">{f.percent(p.totals.metal_pct)}</div>
+            <div className="nowrap">{money(f, p, p.totals.metal_cost)}</div>
+            {p.feasible && <div className="muted small">{f.percent(p.totals.metal_pct)}</div>}
           </>
         ),
       },
@@ -80,7 +81,7 @@ export function Versions({ plans, shown, onOpen, onChanged }: {
         ? [
             {
               key: 'total', header: t('plan.versions.total'), hint: t('plan.versions.totalHint'), width: moneyWidth, align: 'right' as const,
-              cell: (p: PlanSummary) => <span className={broken(p)}>{f.money(p.totals.total_cost)}</span>,
+              cell: (p: PlanSummary) => money(f, p, p.totals.total_cost),
             },
             { key: 'short', header: t('plan.versions.short'), width: 58, align: 'right' as const, cell: (p: PlanSummary) => f.number(p.totals.orders_short) },
           ]

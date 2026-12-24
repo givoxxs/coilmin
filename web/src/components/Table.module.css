@@ -175,5 +175,5 @@ button.head:focus-visible {
 }
 
 .scroll { box-shadow: var(--shadow-panel); }
-.table th { vertical-align: middle; color: #374b60; }
+.table th { vertical-align: middle; color: var(--ink); }
 .table th + th { border-left: 1px solid var(--line); }

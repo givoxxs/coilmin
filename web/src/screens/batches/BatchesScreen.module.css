@@ -26,6 +26,12 @@
   font-weight: 600;
 }
 
+span.broken { /* stronger than .tag */
+  background: var(--problem-soft);
+  color: var(--problem);
+  font-weight: 600;
+}
+
 .name:hover {
   color: var(--action-strong);
   text-decoration-color: currentColor;
@@ -48,11 +54,11 @@
 .drawing {
   display: grid;
   place-items: center;
-  padding: 8%;
+  padding: 5%;
   min-height: 340px;
-  color: #305767;
-  background-color: #eff8f7;
-  background-image: radial-gradient(#b9d9d7 0.8px, transparent 1px);
+  color: #28373a;
+  background-color: #f4f4ef;
+  background-image: radial-gradient(#c1c7c4 0.8px, transparent 1px);
   background-size: 16px 16px;
 }
 

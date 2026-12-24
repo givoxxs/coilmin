@@ -1,11 +1,13 @@
+import type { CSSProperties } from 'react'
 import type { PlanSummary } from '../../api/types'
 import { FloorGauge } from '../../components/FloorGauge'
 import { Icon } from '../../components/Icon'
 import { Notice } from '../../components/Notice'
 import { type ResultFigure, ResultFigures } from '../../components/ResultFigures'
 import { useI18n } from '../../i18n'
+import { NO_VALUE } from '../../lib/format'
 import { useFormat } from '../../lib/useFormat'
-import { figures as costFigures, lossOf, percentOf } from './figures'
+import { figures as costFigures, lossOf, percentOf, scrapOf } from './figures'
 import css from './Headline.module.css'
 
 /** The one sentence this product is about, and the picture of it. */
@@ -17,7 +19,7 @@ export function Headline({ plan, broken, senseless, groups, locked, missing }: {
   locked: number // coils the search had to leave as they were
   missing: number // orders without a coil that can be used for them
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const f = useFormat()
   const { totals } = plan
   const { loss, pct, floor, floorPct, open } = lossOf(totals, f.units.currency)
@@ -34,6 +36,17 @@ export function Headline({ plan, broken, senseless, groups, locked, missing }: {
   const figures: ResultFigure[] = [{ label: t('plan.money.metal'), value: f.money(loss), detail: f.percent(pct), mark: 'plan' }]
   if (floor !== null) figures.push({ label: t('gauge.floor'), value: f.money(floor), detail: open ? t('plan.figure.floor', { percent: f.percent(floorPct) }) : f.percent(floorPct), mark: 'floor' })
   if (open !== null) figures.push({ label: t('gauge.gap'), value: f.money(open), detail: percent(open), mark: 'gap' })
+  // by weight, as workshops compare it: the percentage beside it is one of money
+  const scrap = scrapOf(totals)
+  const weight = scrap.headTailKg === undefined || scrap.pct === null
+    ? t('plan.scrapOnly', { scrap: f.weight(scrap.kg) })
+    : t('plan.scrap', { scrap: f.weight(scrap.kg), ends: f.weight(scrap.headTailKg), percent: f.percent(scrap.pct, 1) })
+  const room = floor === null
+    ? t('gauge.noFloor')
+    : !plan.feasible
+      ? t('plan.floor.rules')
+      : open === 0 ? t('plan.floor.reached') : open !== null && t('plan.floor.open', { money: f.money(open) })
+  const longest = Math.max(...[total.loss, loss, floor ?? 0].map((value) => f.money(value).length))
   const trusted = pct !== null && !refused && !senseless
   const stopped = plan.stopped && !(refused && plan.stopped === 'proven') && (
     <span>
@@ -68,15 +81,29 @@ export function Headline({ plan, broken, senseless, groups, locked, missing }: {
       <div className={css.summary}>
         {trusted && (
           <div className={css.metrics}>
+            <div className="keyFigures" style={{ '--longest': longest } as CSSProperties}>
+              <div>{t('plan.money.total')} <strong>{f.money(total.loss)}</strong></div>
+              <div>{t('plan.money.metal')} <strong>{f.money(loss)}</strong>{shortage >= 0.005 && <small>{t('plan.withShort', { money: f.money(shortage) })}</small>}<small>{weight}</small></div>
+              <div>{t('plan.rate')} <strong>{f.percent(pct)}</strong><small>{t('plan.rate.of')}</small></div>
+              <div>{t('gauge.floor')} <strong>{floor === null ? NO_VALUE : f.money(floor)}</strong><small>{room}</small></div>
+            </div>
+            <details className="costAnalysis"><summary>{lang === 'vi' ? 'Phân tích giới hạn tối ưu' : 'Optimization bounds'}</summary>
             <ResultFigures figures={figures} />
             <FloorGauge bare="all" plan={{ value: loss }} floor={floor} format={share} />
-            <span className="small muted">{t('plan.basis')}</span>
+            <span className="small muted"><span>{t('plan.basis')}</span> {open !== null && open > 0 && (lang === 'vi' ? 'Chênh lệch là giới hạn lý thuyết, không phải khoản chắc chắn tiết kiệm được.' : 'The gap is a theoretical limit, not guaranteed savings.')}</span>
+            </details>
           </div>
         )}
         <div className={css.status}>
-          {trusted && <div className={css.total}>{t('plan.money.total')} <strong>{f.money(total.loss)}</strong></div>}
+
           <Checked plan={plan} />
-          {missing > 0 && <span className={css.missing}><Icon name="warning" />{t('plan.missing', { count: missing })}</span>}
+          {missing > 0 && <button type="button" className="jumpIssue" onClick={() => {
+            const list = document.querySelector<HTMLDetailsElement>('#unplanned-orders')
+            if (list) list.open = true
+            const target = list ?? document.getElementById('plan-orders')
+            target?.scrollIntoView({block:'center'})
+            target?.querySelector('summary')?.focus()
+          }}><Icon name="warning" />{t('plan.missing', { count: missing })} →</button>}
           {trusted && shortage >= 0.005 && <span className={css.missing}>{t('plan.shortInside', short)}</span>}
           {/* these change what the figures mean, so they never wait in the fold */}
           {locked > 0 && <span>{t('plan.lockedInside', { count: locked })}</span>}
