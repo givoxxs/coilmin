@@ -36,3 +36,12 @@
 .panels[aria-busy='true'] {
   cursor: progress;
 }
+
+.summary { padding: 12px 16px; }
+.summary summary { color: var(--action); font-weight: 600; }
+.summary > div { overflow: auto; }
+.summary table { width: 100%; margin-top: 12px; text-align: right; border-collapse: collapse; }
+.summary :is(td, th) { padding: 8px; white-space: nowrap; border-top: 1px solid var(--line); }
+.summary th:first-child { text-align: left; }
+.summary thead { background: var(--sunken); }
+.summary td:nth-child(3) { color: var(--action); font-weight: 600; }

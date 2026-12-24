@@ -91,3 +91,7 @@
     gap: var(--s2) var(--s8);
   }
 }
+
+.figures dd.pending { font: 500 16px/1.7 var(--sans); color: var(--ink-2); }
+.figures div:first-child dd:not(.pending) { color: var(--action); }
+.live > p { max-width: 110ch; }

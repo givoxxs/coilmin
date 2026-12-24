@@ -12,6 +12,7 @@ import { useRemote } from '../lib/useRemote'
 import { BatchesScreen } from '../screens/batches/BatchesScreen'
 import { LinesScreen } from '../screens/lines/LinesScreen'
 import { LoginForm, LoginScreen } from '../screens/login/LoginScreen'
+import { Icon } from '../components/Icon'
 import css from './App.module.css'
 import { BatchScreen } from './BatchScreen'
 import { ErrorBoundary } from './ErrorBoundary'
@@ -101,10 +102,10 @@ function Shell({ session }: { session: Session }) {
         </a>
         <nav className={css.links} aria-label={t('nav.main')}>
           <a href={to.batches()} aria-current={route.screen === 'lines' ? undefined : 'page'}>
-            {t('nav.batches')}
+            <Icon name="layers" size={18} />{t('nav.batches')}
           </a>
           <a href={to.lines()} aria-current={route.screen === 'lines' ? 'page' : undefined}>
-            {t('nav.lines')}
+            <Icon name="factory" size={18} />{t('nav.lines')}
           </a>
         </nav>
         <div className={css.end}>

@@ -88,3 +88,27 @@
     order: -1;
   }
 }
+
+.runs {
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  gap: 0;
+}
+
+.head { padding: 12px 16px; }
+.group h3 {
+  padding: 8px 16px;
+  margin: 0;
+  background: var(--sunken);
+  border-block: 1px solid var(--line);
+}
+
+.group .setups { border: none; border-radius: 0; box-shadow: none; }
+.group:last-child .setups { border-radius: 0 0 var(--r-panel) var(--r-panel); }
+.group + .group { margin-top: 0; }
+@media (max-width: 540px) {
+  .head, .group h3 { padding: 8px; }
+  .setup { grid-template-columns: 42px minmax(0, 1fr); }
+}

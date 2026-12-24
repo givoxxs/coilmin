@@ -171,3 +171,36 @@
 @page {
   margin: 12mm;
 }
+
+.bars {
+  display: grid;
+  gap: 9px;
+  border-block: 1px solid var(--line-subtle);
+  padding-block: 14px;
+}
+
+.bars > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 15%) 1fr minmax(90px, 13%);
+  align-items: center;
+  gap: 12px;
+}
+
+.bars strong { text-align: right; overflow-wrap: anywhere; }
+.bars svg {
+  width: 100%;
+  min-width: 0;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--sunken);
+  fill: #66798d;
+}
+
+.bars > div:nth-child(2) svg { fill: var(--action); }
+.bars > div:nth-child(3) svg { fill: #a2b3c4; }
+.chart summary { color: var(--action); font-weight: 600; }
+.chart[open] summary { margin-bottom: var(--s3); }
+@media (max-width: 540px) {
+  .bars > div { grid-template-columns: 1fr auto; gap: 3px; }
+  .bars svg { grid-column: 1 / -1; grid-row: 2; height: 9px; }
+}

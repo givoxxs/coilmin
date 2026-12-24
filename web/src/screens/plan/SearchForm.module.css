@@ -36,3 +36,16 @@
 .custom {
   width: 220px;
 }
+
+.panel { margin: 12px auto; width: 100%; padding: clamp(16px, 3vw, 32px); }
+.panel h2 { font-size: var(--t-title); }
+.panel > p { color: var(--ink-2); max-width: none; }
+.panel .list {
+  margin-top: var(--s2);
+  list-style: none;
+  padding: var(--s3) var(--s4);
+  background: var(--sunken);
+  border-radius: var(--r);
+}
+.panel li + li { margin-top: 4px; }
+.panel .times { padding-top: 8px; border-top: 1px solid var(--line); }

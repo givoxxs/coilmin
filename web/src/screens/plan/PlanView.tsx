@@ -84,8 +84,9 @@ export function PlanView({ plan, batch, save, reload, searching, onStarted, onSh
     await save((b) => ({ constraints: { ...b.constraints, forbidden: without(b.constraints.forbidden, pair) } }))
   }
 
+  const ready = plan.feasible && !plan.stale && plan.verified !== false && !draft.changed.size
   const planAgain = (
-    <Button look="primary" disabled={searching} onClick={() => setSearchOpen(true)}>
+    <Button icon="refresh" look={ready ? 'plain' : 'primary'} disabled={searching} onClick={() => setSearchOpen(true)}>
       {locks.coils.size > 0 ? t('plan.startRest') : t('plan.again')}
     </Button>
   )
@@ -99,13 +100,16 @@ export function PlanView({ plan, batch, save, reload, searching, onStarted, onSh
         <span className="muted">{f.dateTime(plan.created_at)}</span>
         <div className={css.actions}>
           <nav aria-label={t('plan.below')}>
-            {(['money', 'versions', 'files'] as const).map((part) => (
-              <Button key={part} small look="quiet" onClick={() => jumpTo(part)}>
+            {(['money', 'versions'] as const).map((part) => (
+              <Button key={part} icon={part === 'money' ? 'data' : 'copy'} onClick={() => jumpTo(part)}>
                 {t(`plan.${part}.title`)}
               </Button>
             ))}
+            {planAgain}
           </nav>
-          {planAgain}
+          <Button icon="download" look={ready ? 'primary' : 'plain'} onClick={() => jumpTo('files')}>
+            {t('plan.files.title')}
+          </Button>
         </div>
       </div>
       {excluded ? (

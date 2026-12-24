@@ -37,6 +37,13 @@ export const planEn = {
   'plan.time.range': 'From {min} to {max}',
 
   // --- while it searches ---
+  'plan.basis': 'Percentages of planned metal value',
+  'plan.notes': 'Calculation and checks',
+  'compare.chart': 'Detailed chart and calculation',
+  'buying.summary': 'Recommended widths',
+  'buying.material': 'Material',
+  'buying.need': 'Demand',
+  'compare.basis': 'Loss percentages use the actual metal value',
   'plan.live.title': 'Searching for a plan',
   'plan.live.waiting': 'Waiting to start',
   'plan.live.queue': 'The search starts as soon as the server has a free place. Place in the queue: {position}.',
@@ -47,7 +54,7 @@ export const planEn = {
   'plan.live.finishing': 'Checking and storing the plan',
   'plan.live.elapsed': '{now} of {limit}',
   'plan.live.offline': 'The connection to the server is lost. The search goes on there, and this page tries again by itself.',
-  'plan.live.best': 'Best plan so far',
+  'plan.live.best': 'Best total cost so far',
   'plan.live.open': 'Still between them',
   'plan.live.none': 'not yet',
   'plan.live.chart': 'Cost of the best plan so far and proven floor since the start of the search',
@@ -64,7 +71,7 @@ export const planEn = {
   'plan.belowFloor': 'A plan that keeps all rules loses at least {floor}. This one gets below only because it breaks some.',
   'plan.noFloor':
     'No useful floor has been proven yet, so nobody can say how much of this could be avoided. A longer search may prove one.',
-  'plan.shortInside': { one: '{money} of it is not lost metal but the charge for {count} order that lacks {weight}.', other: '{money} of it is not lost metal but the charge for {count} orders that together lack {weight}.' },
+  'plan.shortInside': { one: '{money} of it is not lost metal but the charge for {count} order that lacks {weight} of the least it may get.', other: '{money} of it is not lost metal but the charge for {count} orders that together lack {weight} of the least they may get.' },
   'plan.headTail':
     'Head and tail scrap comes on top: {money} for {weight}. It is cut off once in every run and is part of neither this loss nor its floor.',
   'plan.noMetal': 'This plan uses no metal',

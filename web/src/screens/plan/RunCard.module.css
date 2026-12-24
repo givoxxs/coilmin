@@ -136,3 +136,5 @@
     order: 6;
   }
 }
+
+.coil { color: var(--action-strong); }

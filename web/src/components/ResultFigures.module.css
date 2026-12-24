@@ -1,4 +1,11 @@
+.box {
+  container-type: inline-size;
+}
+
+/* --fit: the size at which the longest figure fills its column; a character is about half as wide as it is high */
 .figures {
+  --in-row: var(--figures);
+  --fit: calc(((100cqi - (var(--in-row) - 1) * var(--s6)) / var(--in-row) - var(--s4)) / (var(--longest) * 0.5));
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: var(--s3) var(--s6);
@@ -27,7 +34,7 @@
 }
 
 .value {
-  font: 600 var(--t-figure) / 1.15 var(--cond);
+  font: 600 min(var(--t-figure), var(--fit)) / 1.15 var(--cond);
   font-variant-numeric: tabular-nums;
 }
 
@@ -77,6 +84,7 @@
 
 @media screen and (max-width: 540px) {
   .figures {
+    --in-row: min(var(--figures), 2);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: var(--s2);
   }
@@ -103,5 +111,21 @@
   .detail {
     font-size: var(--t-small);
     line-height: 18px;
+  }
+}
+
+@media screen {
+  .figures dt { font-size: 14px; font-weight: 600; }
+  .value { margin-block: 3px; letter-spacing: -0.02em; }
+  .figures > div:has(.gap) .value { color: var(--gap-ink); }
+  .figures > div:first-child:has(.plan) .value,
+  .gain { color: var(--action); font-size: min(var(--t-figure) + 4px, var(--fit)); }
+  .figures > div:has(.gain) .detail { font-weight: 600; color: var(--action-strong); }
+}
+
+@media screen and (min-width: 541px) {
+  .figures > div + div {
+    padding-left: var(--s4);
+    border-left: 1px solid var(--line);
   }
 }

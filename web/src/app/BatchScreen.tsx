@@ -76,9 +76,8 @@ export function BatchScreen({ id, tab, query }: { id: string; tab: Tab; query: R
     <UnitsProvider settings={batch.settings}>
       <div className={`${css.head} no-print`}>
         <div className={css.top}>
-          <a href={to.batches()} className="row nowrap">
-            <Icon name="back" />
-            {t('batch.back')}
+          <a href={to.batches()} className={css.back} aria-label={t('batch.back')} title={t('batch.back')}>
+            <Icon name="arrow" size={19} />
           </a>
           <BatchName key={batch.id} name={batch.name} onRename={(name) => void save({ name })} />
           {batch.sample && batch.name !== t('state.demo') && <span className="tag">{t('state.demo')}</span>}
@@ -87,7 +86,7 @@ export function BatchScreen({ id, tab, query }: { id: string; tab: Tab; query: R
         <TabLinks
           label={t('batch.tabs')}
           value={tab}
-          tabs={TABS.map((value) => ({ value, label: t(`tab.${value}`), href: to.batch(id, value) }))}
+          tabs={TABS.map((value) => ({ value, icon: value, label: t(`tab.${value}`), href: to.batch(id, value) }))}
         />
       </div>
       <ErrorBoundary key={tab}>
@@ -178,7 +177,7 @@ function SaveState({ state, t }: { state: BatchState; t: Translate }) {
         t('state.saving')
       ) : (
         <>
-          <Icon name="check" size={14} />
+          <Icon name="verified" size={16} />
           {t('state.saved')}
         </>
       )}

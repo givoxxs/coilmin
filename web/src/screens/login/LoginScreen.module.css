@@ -10,3 +10,13 @@
   justify-content: space-between;
   margin-bottom: var(--s5);
 }
+
+.box { margin-top: 8vh; }
+.top { flex-wrap: wrap; gap: 12px; }
+.top h1 { display: flex; align-items: center; gap: 9px; }
+.top h1::before {
+  content: '';
+  width: 28px;
+  height: 28px;
+  background: url('/favicon.svg') center / contain no-repeat;
+}

@@ -3,6 +3,7 @@ import type { Batch, Issue } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Icon, type IconName } from '../../components/Icon'
 import { useI18n } from '../../i18n'
+import { scopeOf } from '../plan/scope'
 import { groupBy } from '../../lib/groupBy'
 import { useFormat } from '../../lib/useFormat'
 import css from './Data.module.css'
@@ -31,6 +32,7 @@ const SECTIONS: readonly Section[] = [
 export function IssueSummary({ batch, onJump }: { batch: Batch; onJump: (sheet: Sheet, id: string) => void }) {
   const { t } = useI18n()
   const f = useFormat()
+  const [compact] = useState(() => window.matchMedia?.('(max-width: 720px)').matches ?? false)
   const { issues, orders, coils } = batch
   if (orders.length === 0 || coils.length === 0) return null
 
@@ -41,9 +43,11 @@ export function IssueSummary({ batch, onJump }: { batch: Batch; onJump: (sheet: 
   }).filter((section) => section.reasons.length > 0)
 
   const stopped = sections.some((s) => s.scope === 'order' && s.level === 'error')
+  const available = scopeOf(batch)
+  const blocked = !available.coils.count || !(available.orders.count + available.stock.count)
   const watched = sections.some((s) => s.level !== 'info')
   return (
-    <section className={`panel ${css.issues} ${stopped ? css.stop : watched ? css.watch : ''}`} aria-label={t('data.issues.title')}>
+    <section className={`panel ${css.issues} ${blocked ? css.stop : watched ? css.watch : ''}`} aria-label={t('data.issues.title')}>
       {!stopped && (
         <p className={css.allGood}>
           <Icon name="check" />
@@ -54,10 +58,10 @@ export function IssueSummary({ batch, onJump }: { batch: Batch; onJump: (sheet: 
         const rows = scope === 'order' ? orders : coils
         const kg = rows.reduce((sum, r) => (ids.has(r.id) ? sum + r.weight_kg : sum), 0)
         return (
-          <details key={title} open={level !== 'info'}>
+          <details key={title} open={level !== 'info' && (blocked || !compact)}>
             <summary>
-              <span className={level === 'error' ? css.problem : level === 'warning' ? css.warning : css.quiet}>
-                <Icon name={icon} />
+              <span className={level === 'error' && blocked ? css.problem : level !== 'info' ? css.warning : css.quiet}>
+                <Icon name={level === 'error' && !blocked ? 'warning' : icon} />
               </span>
               <strong>{t(title, { count: ids.size, all: rows.length })}</strong>
               <span className="muted">{f.weight(kg)}</span>

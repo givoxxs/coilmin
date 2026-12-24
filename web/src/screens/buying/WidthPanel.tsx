@@ -61,7 +61,6 @@ export function WidthPanel({ advice }: { advice: Advice }) {
       {verdict && (
         <>
           <p className={css.verdict}>{verdict}</p>
-          <WidthChart widths={widths} label={`${grade} ${f.thickness(thickness_mm)}. ${verdict}`} />
           <dl className={css.facts}>
             <div>
               <dt>{t('buying.best')}</dt>
@@ -88,6 +87,7 @@ export function WidthPanel({ advice }: { advice: Advice }) {
               ))}
             </div>
           </dl>
+          <WidthChart widths={widths} label={`${grade} ${f.thickness(thickness_mm)}. ${verdict}`} />
           <details>
             <summary>{t('buying.asTable')}</summary>
             <Table label={t('buying.asTable')} columns={columns} rows={widths} rowKey={(w) => String(w.width_mm)} height={280} />

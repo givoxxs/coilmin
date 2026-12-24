@@ -73,3 +73,14 @@
     padding-inline: var(--s1);
   }
 }
+
+.head h2 { font-size: 21px; }
+.actions nav { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 720px) {
+  .actions nav button { font-size: var(--t-small); padding-inline: 6px; }
+  .actions nav button svg { display: none; }
+}
+@media (max-width: 540px) {
+  .actions nav { gap: 4px; }
+  .actions nav button { flex: 1 0 auto; padding-inline: 4px; }
+}

@@ -147,7 +147,7 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
             />
           )}
           {tools}
-          <Button onClick={() => print()}>{t('compare.print')}</Button>
+          <Button icon="print" look="primary" onClick={() => print()}>{t('compare.print')}</Button>
         </div>
       </header>
 
@@ -229,7 +229,27 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
         {difference ? (
           <>
             <ResultFigures figures={figures} />
+            {!printing && <span className="small muted">{t('compare.basis')}</span>}
+            {sound && !printing && (
+              <div className={css.bars}>
+                {[
+                  { label: t('compare.ran'), amount: own.loss },
+                  { label: t('compare.best'), amount: difference.best.loss },
+                  { label: t('gauge.floor'), amount: own.floor },
+                ].map(({ label, amount }) => amount !== null && (
+                  <div key={label}>
+                    <span>{label}</span>
+                    <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                      <rect width={100 * Math.max(0, amount) / Math.max(own.loss, difference.best.loss, own.floor ?? 0, 1e-9)} height="10" />
+                    </svg>
+                    <strong>{f.money(amount)}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
             {sound && (
+              <details className={css.chart} open={printing}>
+                <summary className="no-print">{t('compare.chart')}</summary>
               <FloorGauge
                 key={String(printing)}
                 plan={{ value: difference.best.loss, label: t('compare.best') }}
@@ -238,6 +258,7 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
                 format={share}
                 bare="plans"
               />
+              </details>
             )}
             {sound && (
               <div className={css.text}>

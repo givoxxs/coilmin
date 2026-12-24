@@ -57,3 +57,13 @@
 .unserved {
   color: var(--problem);
 }
+
+.facts {
+  margin: 0;
+  background: var(--sunken);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r);
+}
+.facts > div:first-child { flex: 1; }
+.facts .best { font-size: 22px; color: var(--action); }
+.verdict { color: var(--ink-2); }

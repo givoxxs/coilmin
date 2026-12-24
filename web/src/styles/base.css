@@ -173,3 +173,10 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
+
+h1, h2 { letter-spacing: -0.025em; }
+summary { cursor: pointer; }
+@media screen {
+  .panel > h2:first-child { color: var(--ink); }
+  main { max-width: 1920px; margin-inline: auto; }
+}

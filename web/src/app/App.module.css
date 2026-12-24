@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: var(--s1) var(--s5);
-  min-height: 48px;
+  min-height: 56px;
   padding: 0 var(--gutter);
   border-bottom: 1px solid var(--line);
   background: var(--surface);
@@ -10,8 +10,11 @@
 
 .name {
   color: var(--ink);
-  font-family: var(--cond);
-  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: -0.8px;
+  font-size: 22px;
   font-weight: 600;
   line-height: 24px;
   text-decoration: none;
@@ -28,7 +31,10 @@
 
 /* filled, not underlined: the tabs of a batch below have the line */
 .links a {
-  padding: 6px var(--s3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px var(--s4);
   border-radius: var(--r);
   color: var(--ink-2);
   line-height: 20px;
@@ -48,8 +54,14 @@
 }
 
 .links a[aria-current='page'] {
-  background: var(--action-soft);
-  color: var(--action-strong);
+  background: var(--action);
+  color: white;
+}
+
+/* the ring lies inside the link, and its usual colour is the one the link is filled with */
+.links a[aria-current='page']:focus-visible {
+  outline-color: white;
+  outline-offset: -4px;
 }
 
 .end {
@@ -135,4 +147,19 @@
     order: 3;
     width: 100%;
   }
+}
+
+.name::before {
+  content: '';
+  width: 30px;
+  height: 30px;
+  background: url('/favicon.svg') center / contain no-repeat;
+}
+
+@media (max-width: 650px) {
+  .bar { flex-wrap: wrap; padding-block: 6px; gap: 5px; }
+  .links { order: 3; width: 100%; }
+  .links a { padding: 5px 8px; font-size: 13px; }
+  .name { font-size: 19px; }
+  .name::before { width: 24px; height: 24px; }
 }

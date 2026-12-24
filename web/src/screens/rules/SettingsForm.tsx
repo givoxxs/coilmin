@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 import type { Settings, WeightUnit, WidthUnit } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Checkbox, SelectField, TextField } from '../../components/Field'
@@ -44,133 +44,151 @@ export function SettingsForm({ settings, onChange, problems = {}, grades = [], n
   const rule = (name: RuleName, more?: { min?: number }) => (
     <RuleField name={name} settings={settings} problem={problems[name]} onCommit={(value) => set({ [name]: value })} {...more} />
   )
+  const form = useRef<HTMLDivElement>(null)
+  const sections = ['line', 'metal', 'partial', 'time', 'orders', 'match', named ? 'namedUnits' : 'units'] as const
+  const jump = (key: string) => {
+    const section = form.current?.querySelector<HTMLElement>(`[data-rule="rules.section.${key}"]`)
+    section?.focus({ preventScroll: true })
+    section?.scrollIntoView({ block: 'start' })
+  }
   const limited = settings.max_edge_mm !== null
 
   return (
-    <div className={css.form}>
-      <Section title="rules.section.line" intro="rules.section.lineIntro">
-        <BandsTable settings={settings} problem={problems.bands} onChange={(bands) => set({ bands })} />
-        {rule('max_coil_width_mm')}
-        <Checkbox
-          label={t('rules.edgeLimited')}
-          hint={limited ? undefined : t('rules.edgeUnlimited')}
-          checked={limited}
-          onChange={(on) => set({ max_edge_mm: on ? Math.max(USUAL_EDGE_MM, widestTrim(settings)) : null })}
-        />
-        {limited && rule('max_edge_mm', { min: widestTrim(settings) })}
-        {rule('max_runs_per_coil')}
-      </Section>
-
-      <Section title="rules.section.metal">
-        {rule('price_per_kg')}
-        {rule('scrap_value_pct')}
-        <Checkbox
-          label={t('rules.keep_remnants')}
-          hint={t('rules.effect.keep_remnants')}
-          checked={settings.keep_remnants}
-          onChange={(keep_remnants) => set({ keep_remnants })}
-        />
-        {settings.keep_remnants && (
-          <>
-            {rule('remnant_min_mm')}
-            {rule('remnant_min_kg')}
-            {rule('remnant_value_pct')}
-          </>
-        )}
-      </Section>
-
-      <Section title="rules.section.partial">
-        <Checkbox
-          label={t('rules.allow_partial')}
-          hint={t('rules.effect.allow_partial')}
-          checked={settings.allow_partial}
-          onChange={(allow_partial) => set({ allow_partial })}
-        />
-        {settings.allow_partial && (
-          <>
-            {rule('partial_min_run_kg')}
-            {rule('partial_min_return_kg')}
-            {rule('return_cost_pct')}
-          </>
-        )}
-      </Section>
-
-      <Section title="rules.section.time">
-        {rule('line_cost_per_hour')}
-        {rule('setup_minutes')}
-        {rule('handling_minutes')}
-        {rule('head_tail_m')}
-      </Section>
-
-      <Section title="rules.section.orders" intro="rules.section.ordersIntro">
-        {rule('under_pct')}
-        {rule('over_pct')}
-        {rule('small_order_kg')}
-        {settings.small_order_kg > 0 && (
-          <>
-            {rule('small_under_pct')}
-            {rule('small_over_pct')}
-          </>
-        )}
-        {rule('shortage_factor')}
-        {rule('stock_strip_cost_pct')}
-      </Section>
-
-      <Section title="rules.section.match">
-        {rule('thickness_tolerance_mm')}
-        {rule('density_g_cm3')}
-        <div className={css.presets}>
-          {METALS.map(({ label, density }) => (
-            <Button key={label} small disabled={settings.density_g_cm3 === density} onClick={() => set({ density_g_cm3: density })}>
-              {t(label, { density })}
-            </Button>
-          ))}
-        </div>
-        <SubstitutionsTable
-          substitutions={settings.substitutions}
-          problem={problems.substitutions}
-          grades={grades}
-          onChange={(substitutions) => set({ substitutions })}
-        />
-      </Section>
-
-      <Section title={named ? 'rules.section.namedUnits' : 'rules.section.units'}>
-        {named && (
-          <TextField
-            className={css.rule}
-            label={t('rules.name')}
-            hint={t('rules.effect.name')}
-            error={problems.name}
-            maxLength={200}
-            value={lineName(settings.name, t)}
-            onCommit={(name) => name && set({ name })}
+    <div className={css.layout}>
+      <nav aria-label={t('tab.rules')} className={css.index}>
+        <select value="" aria-label={t('rules.jump')} onChange={(e) => jump(e.target.value)}>
+          <option value="" disabled>{t('rules.jump')}</option>
+          {sections.map((key) => <option key={key} value={key}>{t(`rules.section.${key}`)}</option>)}
+        </select>
+        {sections.map((key) => (
+          <button type="button" key={key} onClick={() => jump(key)}>{t(`rules.section.${key}`)}</button>
+        ))}
+      </nav>
+      <div ref={form} className={css.form}>
+        <Section title="rules.section.line" intro="rules.section.lineIntro">
+          <BandsTable settings={settings} problem={problems.bands} onChange={(bands) => set({ bands })} />
+          {rule('max_coil_width_mm')}
+          <Checkbox
+            label={t('rules.edgeLimited')}
+            hint={limited ? undefined : t('rules.edgeUnlimited')}
+            checked={limited}
+            onChange={(on) => set({ max_edge_mm: on ? Math.max(USUAL_EDGE_MM, widestTrim(settings)) : null })}
           />
-        )}
-        <SelectField<WidthUnit>
-          className={css.rule}
-          label={t('rules.width_unit')}
-          hint={t('rules.effect.width_unit')}
-          value={settings.width_unit}
-          options={[
-            { value: 'mm', label: t('import.width_unit.mm') },
-            { value: 'in', label: t('import.width_unit.in') },
-          ]}
-          onChange={(width_unit) => set({ width_unit })}
-        />
-        <SelectField<WeightUnit>
-          className={css.rule}
-          label={t('rules.weight_unit')}
-          hint={t('rules.effect.weight_unit')}
-          value={settings.weight_unit}
-          options={[
-            { value: 'kg', label: t('import.weight_unit.kg') },
-            { value: 't', label: t('import.weight_unit.t') },
-            { value: 'lb', label: t('import.weight_unit.lb') },
-          ]}
-          onChange={(weight_unit) => set({ weight_unit })}
-        />
-        <CurrencyField value={settings.currency} problem={problems.currency} onChange={(currency) => set({ currency })} />
-      </Section>
+          {limited && rule('max_edge_mm', { min: widestTrim(settings) })}
+          {rule('max_runs_per_coil')}
+        </Section>
+
+        <Section title="rules.section.metal">
+          {rule('price_per_kg')}
+          {rule('scrap_value_pct')}
+          <Checkbox
+            label={t('rules.keep_remnants')}
+            hint={t('rules.effect.keep_remnants')}
+            checked={settings.keep_remnants}
+            onChange={(keep_remnants) => set({ keep_remnants })}
+          />
+          {settings.keep_remnants && (
+            <>
+              {rule('remnant_min_mm')}
+              {rule('remnant_min_kg')}
+              {rule('remnant_value_pct')}
+            </>
+          )}
+        </Section>
+
+        <Section title="rules.section.partial">
+          <Checkbox
+            label={t('rules.allow_partial')}
+            hint={t('rules.effect.allow_partial')}
+            checked={settings.allow_partial}
+            onChange={(allow_partial) => set({ allow_partial })}
+          />
+          {settings.allow_partial && (
+            <>
+              {rule('partial_min_run_kg')}
+              {rule('partial_min_return_kg')}
+              {rule('return_cost_pct')}
+            </>
+          )}
+        </Section>
+
+        <Section title="rules.section.time">
+          {rule('line_cost_per_hour')}
+          {rule('setup_minutes')}
+          {rule('handling_minutes')}
+          {rule('head_tail_m')}
+        </Section>
+
+        <Section title="rules.section.orders" intro="rules.section.ordersIntro">
+          {rule('under_pct')}
+          {rule('over_pct')}
+          {rule('small_order_kg')}
+          {settings.small_order_kg > 0 && (
+            <>
+              {rule('small_under_pct')}
+              {rule('small_over_pct')}
+            </>
+          )}
+          {rule('shortage_factor')}
+          {rule('stock_strip_cost_pct')}
+        </Section>
+
+        <Section title="rules.section.match">
+          {rule('thickness_tolerance_mm')}
+          {rule('density_g_cm3')}
+          <div className={css.presets}>
+            {METALS.map(({ label, density }) => (
+              <Button key={label} small disabled={settings.density_g_cm3 === density} onClick={() => set({ density_g_cm3: density })}>
+                {t(label, { density })}
+              </Button>
+            ))}
+          </div>
+          <SubstitutionsTable
+            substitutions={settings.substitutions}
+            problem={problems.substitutions}
+            grades={grades}
+            onChange={(substitutions) => set({ substitutions })}
+          />
+        </Section>
+
+        <Section title={named ? 'rules.section.namedUnits' : 'rules.section.units'}>
+          {named && (
+            <TextField
+              className={css.rule}
+              label={t('rules.name')}
+              hint={t('rules.effect.name')}
+              error={problems.name}
+              maxLength={200}
+              value={lineName(settings.name, t)}
+              onCommit={(name) => name && set({ name })}
+            />
+          )}
+          <SelectField<WidthUnit>
+            className={css.rule}
+            label={t('rules.width_unit')}
+            hint={t('rules.effect.width_unit')}
+            value={settings.width_unit}
+            options={[
+              { value: 'mm', label: t('import.width_unit.mm') },
+              { value: 'in', label: t('import.width_unit.in') },
+            ]}
+            onChange={(width_unit) => set({ width_unit })}
+          />
+          <SelectField<WeightUnit>
+            className={css.rule}
+            label={t('rules.weight_unit')}
+            hint={t('rules.effect.weight_unit')}
+            value={settings.weight_unit}
+            options={[
+              { value: 'kg', label: t('import.weight_unit.kg') },
+              { value: 't', label: t('import.weight_unit.t') },
+              { value: 'lb', label: t('import.weight_unit.lb') },
+            ]}
+            onChange={(weight_unit) => set({ weight_unit })}
+          />
+          <CurrencyField value={settings.currency} problem={problems.currency} onChange={(currency) => set({ currency })} />
+        </Section>
+      </div>
     </div>
   )
 }
@@ -178,7 +196,7 @@ export function SettingsForm({ settings, onChange, problems = {}, grades = [], n
 function Section({ title, intro, children }: { title: PlainKey; intro?: PlainKey; children: ReactNode }) {
   const { t } = useI18n()
   return (
-    <section className={css.section}>
+    <section className={css.section} data-rule={title} tabIndex={-1}>
       <h2>{t(title)}</h2>
       {intro && <p className="muted">{t(intro)}</p>}
       {children}

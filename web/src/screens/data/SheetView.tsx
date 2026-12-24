@@ -4,7 +4,7 @@ import type { Batch, Issue, Settings } from '../../api/types'
 import type { SaveResult } from '../../app/batchStore'
 import { useSession } from '../../app/session'
 import { Button, IconButton } from '../../components/Button'
-import { ConfirmDialog } from '../../components/Dialog'
+import { ConfirmDialog, Dialog } from '../../components/Dialog'
 import { Checkbox, Input } from '../../components/Field'
 import { Icon, type IconName } from '../../components/Icon'
 import { Menu } from '../../components/Menu'
@@ -74,6 +74,8 @@ export function SheetView({ sheet, batch, changes, keys, goTo, onGoTo, onImport 
   const f = useFormat()
   const { limits } = useSession()
   const [drafts, setDrafts] = useKept(draftsKey(batch.id, sheet), NO_DRAFTS)
+  const [preview, setPreview] = useState(0)
+  const [roomy, setRoomy] = useKept('sheetRoomy', false)
   const [allColumns, setAllColumns] = useKept(`columns/${sheet}`, false)
   const [filter, setFilter] = useState<Filter>({ text: '', onlyProblems: false, keys: null })
   const [deleting, setDeleting] = useState(false)
@@ -227,7 +229,7 @@ export function SheetView({ sheet, batch, changes, keys, goTo, onGoTo, onImport 
         {rows.length > 0 && (
           <>
             <Checkbox
-              label={t('data.onlyProblems', { count: attention })}
+              label={t(sheet === 'coils' ? 'data.onlyCoils' : 'data.onlyOrders', { count: attention })}
               checked={filter.onlyProblems}
               disabled={attention === 0 && !filter.onlyProblems}
               onChange={(on) => search(filter.text, on)}
@@ -250,6 +252,16 @@ export function SheetView({ sheet, batch, changes, keys, goTo, onGoTo, onImport 
               icon: 'download',
               href: downloads.template(sheet, f.units.width, f.units.weight, lang),
               download: true,
+            },
+            {
+              label: t('data.preview'),
+              icon: 'layers',
+              disabled: visible.length ? undefined : t('table.empty'),
+              onSelect: () => setPreview(50),
+            },
+            {
+              label: t(roomy ? 'data.compact' : 'data.roomy'),
+              onSelect: () => setRoomy((old) => !old),
             },
             {
               label: t(allColumns ? 'data.fewerColumns' : 'data.allColumns'),
@@ -275,6 +287,7 @@ export function SheetView({ sheet, batch, changes, keys, goTo, onGoTo, onImport 
         label={t(`data.view.${sheet}`)}
         columns={columns}
         rows={visible}
+        roomy={roomy}
         rowKey={(r) => r.key}
         tone={toneOf}
         goTo={goTo}
@@ -291,6 +304,28 @@ export function SheetView({ sheet, batch, changes, keys, goTo, onGoTo, onImport 
         )}
         {rows.length > 0 && <p>{t('data.keys')}</p>}
       </div>
+      <Dialog open={preview > 0} title={t('data.preview')} onClose={() => setPreview(0)}>
+        <div className={css.preview}>
+          {visible.slice(0, preview).map(({ key, values, skipped: excluded, draft }) => (
+            <button type="button" key={key} onClick={() => {
+              setPreview(0)
+              onGoTo(key)
+            }}>
+              <strong>{values.id || t('data.newRow')}</strong>
+              <span>{values.grade}</span>
+              <span>
+                {typeof values.width_mm === 'number' ? f.width(values.width_mm) : '—'}
+                {' × '}
+                {typeof values.thickness_mm === 'number' ? f.thickness(values.thickness_mm) : '—'}
+              </span>
+              <span>{typeof values.weight_kg === 'number' ? f.weight(values.weight_kg) : '—'}</span>
+              <span>{sheet === 'coils' ? values.location : values.customer}</span>
+              <span>{excluded && t('data.skipped')}{draft && <Icon name="warning" />}</span>
+            </button>
+          ))}
+        </div>
+        {visible.length > preview && <Button onClick={() => setPreview(preview + 50)}>{t('data.loadMore')}</Button>}
+      </Dialog>
       <ConfirmDialog
         open={deleting}
         danger

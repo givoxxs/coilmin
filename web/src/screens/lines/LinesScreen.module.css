@@ -58,3 +58,7 @@
     overflow: auto;
   }
 }
+
+.list { gap: 4px; }
+.list a[aria-current='true'] { color: var(--action-strong); }
+.line > .head { border-bottom: 1px solid var(--line); padding-bottom: 16px; }

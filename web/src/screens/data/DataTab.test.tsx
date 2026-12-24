@@ -62,6 +62,15 @@ beforeEach(() => {
 })
 
 describe('coils and orders', () => {
+  it('jumps from the list preview to the matching editable row', async () => {
+    const { user } = await open()
+    await user.click(screen.getByRole('button', { name: 'More for coils' }))
+    await user.click(screen.getByRole('menuitem', { name: 'List preview' }))
+    const dialog = screen.getByRole('dialog', { name: 'List preview' })
+    await user.click(within(dialog).getByRole('button', { name: /C2/ }))
+    await waitFor(() => expect(document.activeElement).toBe(cell('Coil of C2')))
+  })
+
   it('saves a changed cell, moves on with Enter and takes the change back with Ctrl+Z', async () => {
     const { kept, user } = await open()
     await user.click(cell('Weight of C1'))

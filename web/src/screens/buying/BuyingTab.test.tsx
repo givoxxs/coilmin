@@ -33,6 +33,14 @@ function open(answer: (call: Call) => unknown, change: Partial<Batch> = {}, unit
 }
 
 describe('BuyingTab', () => {
+  it('lists material recommendations in the same order as the charts', async () => {
+    const { user } = open(() => [advice('DC01', 1250, 0.8), advice('S355MC', 1500, 14)])
+    await user.click(await screen.findByText('Recommended widths (2)'))
+    const rows = within(screen.getByRole('table', { name: 'Recommended widths' })).getAllByRole('row')
+    expect(rows[1]?.textContent).toMatch(/S355MC.*1,010.*0.70%/)
+    expect(rows[2]?.textContent).toContain('DC01')
+  })
+
   it('puts the material with the most to gain first and compares with the stock', async () => {
     open(() => [advice('DC01', 1250, 0.8), advice('S355MC', 1500, 14)])
     const [first, second] = await screen.findAllByRole('heading', { level: 3 })

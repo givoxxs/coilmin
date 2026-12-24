@@ -8,7 +8,7 @@ export const planVi: Translation<typeof planEn> = {
   'plan.empty.action': 'Sang thẻ Dữ liệu',
   'plan.first.title': 'Lập kế hoạch đầu tiên',
   'plan.first.text':
-    'Coilmin tìm cách cắt sao cho mất càng ít tiền càng tốt. Cùng lúc đó, Coilmin tính ra mức tối thiểu: với quy tắc của bạn, không cách cắt nào hao hụt ít hơn mức này. Bạn xem được cả hai con số ngay trong lúc tính.',
+    'Chọn thời gian tính để tìm phương án cắt có tổng chi phí thấp. Coilmin tính cả mức tối thiểu, tức là mức hao hụt mà không kế hoạch nào xuống thấp hơn được. Khi thấy kết quả đã đủ tốt, bạn có thể dừng bất cứ lúc nào.',
   'plan.start': 'Lập kế hoạch',
   'plan.startRest': 'Lập lại phần chưa khóa',
   'plan.again': 'Lập lại kế hoạch',
@@ -36,35 +36,42 @@ export const planVi: Translation<typeof planEn> = {
   'plan.time.range': 'Từ {min} đến {max}',
 
   // --- while it searches ---
+  'plan.basis': 'Tỷ lệ trên giá trị thép theo kế hoạch',
+  'plan.notes': 'Cách tính và kết quả kiểm tra',
+  'compare.chart': 'Biểu đồ chi tiết và cách tính',
+  'buying.summary': 'Tổng hợp khổ đề xuất',
+  'buying.material': 'Vật liệu',
+  'buying.need': 'Nhu cầu',
+  'compare.basis': 'Tỷ lệ hao hụt tính trên giá trị thép đã dùng thực tế',
   'plan.live.title': 'Đang lập kế hoạch',
   'plan.live.waiting': 'Đang chờ đến lượt',
   'plan.live.queue': 'Máy chủ đang bận, đến lượt là Coilmin bắt đầu tính ngay. Bạn đang ở vị trí thứ {position} trong hàng chờ.',
   'plan.live.cancel': 'Hủy',
   'plan.live.cancelled': 'Đã hủy khi chưa bắt đầu tính',
-  'plan.live.stop': 'Dừng luôn, lấy kế hoạch tốt nhất đến lúc này',
+  'plan.live.stop': 'Dừng và dùng kết quả',
   'plan.live.stopping': 'Đang dừng',
   'plan.live.finishing': 'Đang kiểm tra và lưu kế hoạch',
   'plan.live.elapsed': 'Đã tính {now}, tối đa {limit}',
   'plan.live.offline': 'Mất kết nối với máy chủ. Máy chủ vẫn đang tính, trang này sẽ tự kết nối lại.',
-  'plan.live.best': 'Kế hoạch tốt nhất đến lúc này',
+  'plan.live.best': 'Tổng chi phí tốt nhất',
   'plan.live.open': 'Còn cao hơn mức tối thiểu',
-  'plan.live.none': 'chưa có',
+  'plan.live.none': 'Đang tính…',
   'plan.live.chart': 'Chi phí của kế hoạch tốt nhất đến lúc này và mức tối thiểu, kể từ khi bắt đầu tính',
   'plan.live.seconds': 'giây',
   'plan.live.at': 'Sau {time}',
   'plan.live.note':
-    'Các con số ở đây là tổng chi phí: hao hụt thép, đầu đuôi cuộn cắt bỏ, lên xuống cuộn và canh dao. Khó chứng minh được cần ít nhất bao nhiêu lần canh dao, nên mức tối thiểu ở đây thường thấp hơn nhiều so với thực tế. Vì vậy hai đường ít khi gặp nhau, và khoảng cách giữa hai đường không phải là số tiền sẽ tiết kiệm được. Khi lập xong, bạn sẽ thấy riêng phần hao hụt thép.',
+    'Tổng chi phí gồm hao hụt, phần đầu và đuôi cuộn, lên xuống cuộn và canh dao. Mức tối thiểu có thể thấp hơn nhiều do khó xác định số lần canh dao ít nhất. Chênh lệch không phải khoản chắc chắn tiết kiệm được.',
   'plan.live.ready': 'Đã lập xong kế hoạch',
 
   // --- the result ---
   'plan.loses': 'Kế hoạch này hao hụt {money}, bằng {percent} giá trị thép đã dùng',
-  'plan.figure.floor': '{percent}, với các quy tắc này không kế hoạch nào thấp hơn được',
+  'plan.figure.floor': '{percent}, không kế hoạch nào thấp hơn được',
   'plan.atFloor': 'Với các quy tắc này, không kế hoạch nào hao hụt ít hơn. Hao hụt thép không giảm thêm được nữa.',
   'plan.belowFloor':
     'Nếu giữ đúng mọi quy tắc thì phải hao hụt ít nhất {floor}. Kế hoạch này thấp hơn chỉ vì đã vi phạm quy tắc.',
   'plan.noFloor':
     'Coilmin chưa tính được mức tối thiểu, nên chưa biết còn giảm được bao nhiêu. Nếu cho tính lâu hơn thì có thể sẽ tính được.',
-  'plan.shortInside': { other: 'Trong số tiền hao hụt có {money} là tiền phạt giao thiếu, không phải thép bị mất: {count} đơn, thiếu tổng cộng {weight} so với mức giao ít nhất.' },
+  'plan.shortInside': { other: 'Trong hao hụt có {money} là tiền phạt giao thiếu: {count} đơn, thiếu tổng cộng {weight} so với mức giao ít nhất.' },
   'plan.headTail':
     'Ngoài ra còn mất {money} vì phải cắt bỏ {weight} ở đầu và đuôi cuộn. Lần xả nào cũng mất phần này, nên khoản đó được ghi riêng, không tính vào hao hụt thép và cũng không tính vào mức hao hụt tối thiểu.',
   'plan.noMetal': 'Kế hoạch này không dùng cuộn nào',
@@ -73,8 +80,8 @@ export const planVi: Translation<typeof planEn> = {
   'plan.lockedInside': { other: '{count} cuộn đã khóa khi lập kế hoạch này, nên mức tối thiểu chỉ đúng khi giữ nguyên các cuộn đó' },
   'plan.groups': 'Số nhóm vật liệu đã xét hết mọi cách cắt: {settled} trong {all}',
   'plan.byHand': 'Đã sửa tay',
-  'plan.missing': { other: '{count} đơn hàng không có trong kế hoạch vì không có cuộn nào dùng được' },
-  'plan.checked': 'Chương trình kiểm tra độc lập đã tính lại và thấy đúng',
+  'plan.missing': { other: '{count} đơn không đưa vào kế hoạch được' },
+  'plan.checked': 'Đã kiểm chứng độc lập',
   'plan.notChecked':
     'Chương trình kiểm tra độc lập không chạy được nên kế hoạch này chưa được kiểm tra. Bạn có thể mở chứng nhận, trang đó sẽ tự kiểm tra ngay trên máy của bạn',
   'plan.refused.title': 'Chương trình kiểm tra độc lập phát hiện kế hoạch này có sai sót. Đừng dùng.',
@@ -251,7 +258,7 @@ export const planVi: Translation<typeof planEn> = {
   'plan.rule.thin': 'Cuộn băng của đơn {order} nhẹ hơn mức cho phép',
 
   // --- comparison with the plan that was run ---
-  'compare.title': 'Thực tế đã cắt so với kế hoạch Coilmin',
+  'compare.title': 'So sánh với thực tế',
   'compare.asOf': 'báo cáo tính lúc {date}',
   'compare.noData.title': 'Chưa có dữ liệu',
   'compare.noData.text':
@@ -276,9 +283,9 @@ export const planVi: Translation<typeof planEn> = {
   'compare.against': 'So sánh với',
   'compare.againstPlan': 'so với {name}',
   'compare.print': 'In báo cáo',
-  'compare.demo.title': 'Đây là dữ liệu tự đặt ra để thử',
+  'compare.demo.title': 'Dữ liệu mô phỏng',
   'compare.demo.text':
-    'Cuộn, đơn hàng và cách cắt ở đây đều là dữ liệu mẫu. Các con số chỉ cho thấy cách so sánh, không phải số tiền bạn sẽ tiết kiệm được.',
+    'Chênh lệch chỉ minh họa cách so sánh. Mức tiết kiệm thực tế phụ thuộc vào dữ liệu của xưởng.',
   'compare.uncounted.title': { other: 'Có {count} lần xả không tính được' },
   'compare.uncounted.text':
     'Có cuộn hoặc đơn hàng không nằm trong dữ liệu. Vì vậy các con số bên dưới chưa đầy đủ: chưa gồm hao hụt và các băng của những lần xả đó. Hãy thêm phần còn thiếu ở thẻ Dữ liệu, hoặc sửa số liệu thực tế.',
@@ -363,11 +370,11 @@ export const planVi: Translation<typeof planEn> = {
   // --- widths to buy ---
   'buying.title': 'Nên mua cuộn khổ nào',
   'buying.intro':
-    'Trang này thử cắt các đơn hàng chưa giao từ từng khổ cuộn, rồi cho biết khổ nào hao hụt ít nhất. Mỗi mác thép và độ dày được tính riêng. Xếp trước là những loại thép mà trong kho không có khổ nào phù hợp, sau đó là những loại giảm hao hụt được nhiều nhất.',
+    'So sánh hao hụt nếu cắt các đơn chưa giao từ từng khổ cuộn, tính riêng từng mác thép và độ dày. Xếp trước là loại mà trong kho không có khổ phù hợp, sau đó là loại giảm được hao hụt nhiều nhất.',
   'buying.assumes.title': 'Đây là so sánh các khổ cuộn, không phải kế hoạch cắt',
   'buying.assumes.text':
-    'Phép tính này giả định lúc nào cũng có đủ thép đúng khổ đó, mua được đúng khối lượng cần dùng chứ không phải mua cả cuộn, và không tính thời gian canh dao. Kế hoạch thật sẽ hao hụt nhiều hơn. Hãy dùng kết quả này để biết nên hỏi mua khổ nào của nhà máy thép.',
-  'buying.step': 'Khoảng cách giữa các khổ đem thử',
+    'Giả định mua đủ khối lượng cần dùng theo từng khổ, không phải mua trọn cuộn và chưa tính thời gian canh dao. Hao hụt thực tế có thể cao hơn.',
+  'buying.step': 'Bước thử khổ cuộn',
   'buying.empty.title': 'Chưa có đơn hàng nào',
   'buying.empty.text': 'Phải có đơn hàng chưa giao thì mới biết nên mua khổ nào.',
   'buying.nothing.title': 'Không có khổ nào để so sánh',
@@ -375,7 +382,7 @@ export const planVi: Translation<typeof planEn> = {
     'Có thể chưa có đơn nào của khách được đưa vào kế hoạch, hoặc dây chuyền này không cắt được đơn nào dù dùng cuộn khổ nào. Thẻ Dữ liệu ghi rõ từng đơn bị vướng ở đâu.',
   'buying.working': 'Đang thử các khổ cuộn',
   'buying.workingNote':
-    'Thường mất vài giây. Nếu nhiều đơn thì có thể mất một phút hoặc lâu hơn. Muốn nhanh hơn, hãy tăng khoảng cách giữa các khổ đem thử.',
+    'Thường mất vài giây. Nếu nhiều đơn thì có thể mất một phút hoặc lâu hơn. Muốn nhanh hơn, hãy chọn bước thử khổ cuộn lớn hơn.',
   'buying.verdict.gain':
     'Mua cuộn khổ {range} thì hao hụt có thể xuống còn {best}. Khổ tốt nhất đang có trong kho là {stock}, hao hụt ít nhất cũng tới {loss}.',
   'buying.verdict.fine':
@@ -386,7 +393,7 @@ export const planVi: Translation<typeof planEn> = {
     'Trong kho không có mác thép và độ dày này. Mua cuộn khổ {range} thì hao hụt có thể xuống còn {best}.',
   'buying.unserved': { other: '{count} đơn trong số đó ({weight}) không có cuộn phù hợp trong kho' },
   'buying.leftOut': { other: 'Còn {count} đơn cùng loại thép này ({weight}) chưa tính vào đây, vì dây chuyền không cắt được dù dùng cuộn khổ nào. Lý do nằm ở thẻ Dữ liệu.' },
-  'buying.skipped': { other: 'Còn {count} khổ ở giữa chưa kịp thử vì hết thời gian. Muốn thử được hết, hãy tăng khoảng cách giữa các khổ đem thử.' },
+  'buying.skipped': { other: 'Còn {count} khổ ở giữa chưa kịp thử vì hết thời gian. Muốn thử được hết, hãy chọn bước thử khổ cuộn lớn hơn.' },
   'buying.range': '{from} đến {to}',
   'buying.width': 'Khổ cuộn',
   'buying.loss': 'Hao hụt thấp nhất',

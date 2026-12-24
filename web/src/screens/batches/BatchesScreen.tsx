@@ -50,7 +50,7 @@ export function BatchesScreen() {
   return (
     <>
       <div className={css.top}>
-        <h1>{t('batches.title')}</h1>
+        <h1>{t(batches?.length === 0 ? 'batches.emptyTitle' : 'batches.title')}</h1>
         {batches && batches.length > 0 && (
           <Button look="primary" icon="plus" onClick={() => setCreating('empty')}>
             {t('batches.new')}
@@ -65,20 +65,39 @@ export function BatchesScreen() {
         )}
         {!batches && !error && <p className="muted">{t('state.loading')}</p>}
         {batches?.length === 0 && (
-          <div className="panel">
+          <div className={`panel ${css.welcome}`}>
             <EmptyState
-              title={t('batches.emptyTitle')}
+              title={t('batches.start')}
               actions={
                 <>
-                  <Button look="primary" onClick={() => setCreating('metric')}>
+                  <Button icon="plan" look="primary" onClick={() => setCreating('metric')}>
                     {t('batches.tryDemo')}
                   </Button>
-                  <Button onClick={() => setCreating('empty')}>{t('batches.new')}</Button>
+                  <Button icon="plus" onClick={() => setCreating('empty')}>{t('batches.new')}</Button>
                 </>
               }
             >
               <p>{t('batches.emptyText')}</p>
             </EmptyState>
+            <div className={css.drawing} aria-hidden="true">
+              <svg viewBox="0 0 460 225">
+                <path d="M24 41V23m0 9h412m0-9v18M24 32l8-4v8zM436 32l-8-4v8z" stroke="currentColor" />
+                <rect x="183" y="17" width="94" height="30" fill="#eff8f7" />
+                <text x="230" y="37" textAnchor="middle" fill="currentColor">1 250 mm</text>
+                {[[350, 350, 300, 220], [450, 280, 280, 210], [350, 300, 300, 270]].map((cuts, row) => (
+                  <g key={row} transform={`translate(29 ${52 + row * 52})`}>
+                    {cuts.map((width, i) => (
+                      <g key={i} transform={`translate(${cuts.slice(0, i).reduce((a, b) => a + b, 0) * 0.33} 0)`}>
+                        <rect width={width * 0.33 - 2} height="40" rx="3"
+                          fill={['#0f766e', '#25596e', '#8adaca', '#f9c469'][i]} />
+                        <text x={width * 0.165} y="25" textAnchor="middle" fill={i < 2 ? 'white' : '#14232e'}>{width}</text>
+                      </g>
+                    ))}
+                  </g>
+                ))}
+                <path d="M24 52v144M436 52v144" stroke="currentColor" strokeWidth="5" strokeDasharray="2 2" />
+              </svg>
+            </div>
           </div>
         )}
         {batches && batches.length > 0 && (

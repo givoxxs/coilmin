@@ -30,3 +30,34 @@
   color: var(--action-strong);
   text-decoration-color: currentColor;
 }
+
+.welcome {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1180px;
+  margin: clamp(20px, 7vh, 96px) auto 0;
+  overflow: hidden;
+}
+
+.welcome h2 {
+  font-size: clamp(26px, 2.6vw, 36px);
+  line-height: 1.2;
+}
+
+.welcome p { font-size: 16px; line-height: 1.65; }
+.drawing {
+  display: grid;
+  place-items: center;
+  padding: 8%;
+  min-height: 340px;
+  color: #305767;
+  background-color: #eff8f7;
+  background-image: radial-gradient(#b9d9d7 0.8px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.drawing svg { width: 100%; max-width: 510px; font-weight: 600; }
+@media (max-width: 860px) {
+  .welcome { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+  .drawing { min-height: 0; padding: 5%; }
+}

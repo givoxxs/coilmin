@@ -117,3 +117,13 @@
     font-size: var(--t-label);
   }
 }
+
+.panel > .head {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel) var(--r-panel) 0 0;
+  background: var(--surface);
+}
+
+.panel > .head + .table { margin-top: -9px; }
+.panel > .head + .table > div { border-start-start-radius: 0; border-start-end-radius: 0; }

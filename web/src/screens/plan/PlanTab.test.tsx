@@ -169,6 +169,15 @@ describe('while it searches', () => {
 })
 
 describe('a plan', () => {
+  it('keeps total cost next to the metal loss and identifies the percentage basis', async () => {
+    await open([plan])
+    const basis = await screen.findByText('Percentages of planned metal value')
+    const panel = basis.closest('section')
+    const amount = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(plan.totals.total_cost)
+    expect(panel?.textContent).toContain('All costs €' + amount)
+    expect(panel?.textContent).toContain('Metal loss')
+  })
+
   it('leads with the loss, the floor and what is still open', async () => {
     await open([plan])
     await screen.findByRole('heading', { name: 'This plan loses €13,168, 2.57% of the metal value' })
@@ -179,6 +188,20 @@ describe('a plan', () => {
       ['At most still on the table', '€3,219', '0.63%'],
     ])
     screen.getByText('Checked by the independent checker')
+  })
+
+  it.each([
+    ['locked coils', {}, /^2 coils were locked/],
+    ['a search the system cut short', { stopped: 'broken' as const }, /^Ended early: the system stopped a part of the search/],
+    ['a change by hand', { kind: 'edited' as const }, 'Changed by hand'],
+  ])('says outside the fold that the figures come from %s', async (_, change, text) => {
+    const totals = { ...plan.totals, breakdown: { ...plan.totals.breakdown, head_tail: 100 } }
+    await open([{ ...plan, totals, id: 'p-own', ...change }], {
+      more: { 'GET /plans/p-own/certificate.json': () => ({ coils: [{ locked: true }, { locked: true }, {}] }) },
+    })
+    const fold = (await screen.findByText('Calculation and checks')).closest('details')
+    expect(fold?.open).toBe(false)
+    expect(fold?.contains(await screen.findByText(text))).toBe(false)
   })
 
   it('warns loudly when the checker rejects it', async () => {

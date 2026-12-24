@@ -70,9 +70,9 @@ export const commonVi: Translation<typeof commonEn> = {
   'batches.deleteRunning': 'Coilmin đang lập kế hoạch cho đợt này. Nếu xóa, việc đó sẽ dừng và không có kết quả.',
   'batches.deleted': 'Đã xóa “{name}”',
   'batches.duplicated': 'Đã tạo “{name}”',
+  'batches.start': 'Lập kế hoạch xả băng',
   'batches.emptyTitle': 'Chưa có đợt nào',
-  'batches.emptyText':
-    'Bạn nhập danh sách cuộn trong kho và các đơn hàng cần giao. Coilmin tính xem nên cắt cuộn nào thành những khổ băng nào để mất càng ít tiền càng tốt cho biên xén, băng dư và canh dao. Coilmin còn cho biết mức hao hụt tối thiểu: nếu theo đúng các quy tắc đã nhập thì không cách cắt nào xuống thấp hơn mức này được. Nhờ vậy bạn biết mình còn giảm được tối đa bao nhiêu.',
+  'batches.emptyText': 'Nhập cuộn và đơn hàng để tìm phương án cắt ít hao hụt. Coilmin tính chi phí, kiểm chứng mức tối thiểu và tạo phiếu xả băng cho xưởng.',
   'batches.tryDemo': 'Dùng thử với dữ liệu mẫu',
 
   'newBatch.title': 'Tạo đợt mới',
@@ -260,7 +260,7 @@ export const commonVi: Translation<typeof commonEn> = {
   'error.server_stopping': 'Máy chủ đang tắt hoặc đang khởi động lại. Hãy thử lại sau một phút.',
   'error.batch_damaged': 'Không đọc được dữ liệu đã lưu của đợt này. Lý do nằm trong nhật ký của máy chủ.',
   'error.not_installed': 'Máy chủ chưa cài chức năng này.',
-  'error.advice_too_slow': 'Tính quá lâu nên đã dừng. Hãy tăng khoảng cách giữa các khổ đem thử.',
+  'error.advice_too_slow': 'Tính quá lâu nên đã dừng. Hãy chọn bước thử khổ cuộn lớn hơn.',
   'error.advice_failed': 'Không so sánh được các khổ cuộn. Lý do nằm trong nhật ký của máy chủ.',
   'error.bad_runs': 'Có lần xả ghi một cuộn hoặc một đơn hàng không dùng được cho kế hoạch.',
   'error.file_too_large': 'Tệp lớn hơn {limit_mb} MB.',

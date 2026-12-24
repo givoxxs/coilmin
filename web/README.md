@@ -129,7 +129,7 @@ helpers: `.panel .row .stack .muted .small .figure .nowrap .sr-only`.
 | `--line` / `--control` | hairlines / borders of inputs (3:1) |
 | `--action` | the one action colour: buttons, links, focus |
 | `--floor` `--gap` `--problem` | floor line, still on the table, problem |
-| `--gap-ink` | amber **text**; `--gap` itself is too light for small text on white (4.2:1) |
+| `--gap-ink` | amber **text**; `--gap` itself is too light for small text on white (3.4:1) |
 | `--sans` `--cond` | text / headings, figures and table heads |
 | `--t-small` … `--t-figure` | 12, 13 (tables), 14 (body), 16, 20, 24 px |
 | `--s1` … `--s10` | spacing, multiples of 4 px |

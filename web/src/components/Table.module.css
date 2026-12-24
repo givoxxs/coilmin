@@ -173,3 +173,7 @@ button.head:focus-visible {
   padding: var(--s6) var(--s4);
   color: var(--ink-2);
 }
+
+.scroll { box-shadow: var(--shadow-panel); }
+.table th { vertical-align: middle; color: #374b60; }
+.table th + th { border-left: 1px solid var(--line); }

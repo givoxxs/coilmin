@@ -2,14 +2,14 @@
   color-scheme: light;
 
   /* surfaces */
-  --page: #f4f6f8;
+  --page: #f5f7fa;
   --surface: #ffffff;
   --sunken: #f0f4f7; /* table heads, read-only cells */
   --hover: #edf4f6;
-  --selected: #e1f1ef;
+  --selected: #def3f0;
 
   /* ink */
-  --ink: #16212b;
+  --ink: #14232e;
   --ink-2: #506174;
 
   /* lines, from the faintest: between rows, around panels, between groups, around inputs (3:1 on white) */
@@ -19,15 +19,15 @@
   --control: #768696;
 
   /* the one action colour */
-  --action: #0b6868;
-  --action-strong: #085656;
-  --action-soft: #e1f1ef;
+  --action: #0f766e;
+  --action-strong: #115e59;
+  --action-soft: #def3f0;
 
   /* meaning; the *-ink steps are for text, the plain ones for lines and areas */
-  --floor: #16212b;
-  --gap: #b56a00; /* still on the table */
-  --gap-ink: #8f5300;
-  --gap-soft: #fff3dd;
+  --floor: #14232e;
+  --gap: #c97706; /* still on the table */
+  --gap-ink: #924b06;
+  --gap-soft: #fff6e5;
   --problem: #b3261e;
   --problem-soft: #fdeeed;
 
@@ -38,10 +38,10 @@
   --t-small: 13px;
   --t-table: 13px;
   --t-body: 14px;
-  --t-head: 16px;
+  --t-head: 18px;
   --t-number: 18px; /* figures of second rank */
-  --t-title: 22px;
-  --t-figure: 28px;
+  --t-title: 24px;
+  --t-figure: 32px;
 
   /* 4 px spacing scale */
   --s1: 4px;
@@ -56,16 +56,16 @@
   /* shape */
   --r-sm: 3px; /* things inside other things */
   --r-tag: 4px;
-  --r: 5px; /* buttons, inputs */
-  --r-table: 6px;
-  --r-panel: 8px;
-  --shadow-panel: 0 1px 2px rgb(15 23 42 / 4%);
+  --r: 7px; /* buttons, inputs */
+  --r-table: 9px;
+  --r-panel: 12px;
+  --shadow-panel: 0 2px 4px rgb(15 35 58 / 5%), 0 6px 18px rgb(15 35 58 / 3%);
   --shadow-popover: 0 4px 12px rgb(15 23 42 / 10%), 0 1px 3px rgb(15 23 42 / 6%);
   --focus-ring: 0 0 0 3px rgb(11 104 104 / 18%);
 
   --panel-pad: var(--s4) var(--s5);
-  --control-h: 34px;
-  --control-h-small: 30px;
+  --control-h: 36px;
+  --control-h-small: 32px;
   --row-h: 34px; /* the same as ROW_HEIGHT in Table.tsx */
   --gutter: 24px; /* page margin left and right */
 }

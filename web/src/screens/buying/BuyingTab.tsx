@@ -15,7 +15,7 @@ import { useFormat } from '../../lib/useFormat'
 import { useRemote } from '../../lib/useRemote'
 import css from './BuyingTab.module.css'
 import { WidthPanel } from './WidthPanel'
-import { byNeed } from './widths'
+import { bestRanges, byNeed } from './widths'
 
 /** Steps between the widths that are tried, round in the user's unit. */
 const STEPS_MM = { mm: [5, 10, 20, 50], in: [0.25, 0.5, 1, 2].map((inch) => inch * MM_PER_IN) }
@@ -91,6 +91,33 @@ export function BuyingTab({ batch }: TabProps) {
         </Notice>
       )}
       {working && <Working key={asked} />}
+      {advice && advice.length > 1 && (
+        <details className={`panel ${css.summary}`} aria-busy={working}>
+          <summary>{t('buying.summary')} ({advice.length})</summary>
+          <div>
+            <table aria-label={t('buying.summary')}>
+              <thead><tr>
+                <th>{t('buying.material')}</th><th>{t('buying.need')}</th>
+                <th>{t('buying.best')}</th><th>{t('buying.loss')}</th>
+              </tr></thead>
+              <tbody>
+                {advice.map((item) => {
+                  const [best] = bestRanges(item.widths)
+                  return (
+                    <tr key={`${item.grade}/${item.thickness_mm}`}>
+                      <th scope="row">{item.grade} {f.thickness(item.thickness_mm)}</th>
+                      <td>{f.weight(item.weight_kg)}</td>
+                      <td>{!best ? '—' : best.from_mm === best.to_mm ? f.width(best.from_mm) :
+                        t('buying.range', { from: f.width(best.from_mm, { unit: false }), to: f.width(best.to_mm) })}</td>
+                      <td>{best ? f.percent(best.loss_pct) : '—'}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
       {advice && advice.length > 0 && (
         <div className={css.panels} aria-busy={working}>
           {advice.map((entry) => (

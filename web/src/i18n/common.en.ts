@@ -69,9 +69,9 @@ export const commonEn = {
   'batches.deleteRunning': 'A planning run is still going for this batch. It will be stopped and its result lost.',
   'batches.deleted': '“{name}” was deleted',
   'batches.duplicated': '“{name}” was created',
+  'batches.start': 'Plan your coil cuts',
   'batches.emptyTitle': 'No batches yet',
-  'batches.emptyText':
-    'Coilmin takes your master coils and open orders and works out which strips to cut side by side from which coil, so that the least money goes into trim, leftovers and setups. With every plan it proves a floor, the loss nobody can get below under the same rules, so you can see how much at most is still on the table.',
+  'batches.emptyText': 'Import coils and orders to find a low-waste cutting plan. Coilmin calculates costs, proves a lower bound and prepares slitting tickets for the shop floor.',
   'batches.tryDemo': 'Try it with demo data',
 
   'newBatch.title': 'New batch',

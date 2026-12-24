@@ -68,18 +68,18 @@ export function LiveSearch({ job, onEnd }: { job: string; onEnd: (end: JobEnd) =
                   <span className={`${css.key} ${css.planKey}`} />
                   {t('plan.live.best')}
                 </dt>
-                <dd>{cost === null ? t('plan.live.none') : f.money(cost)}</dd>
+                <dd className={cost === null ? css.pending : undefined}>{cost === null ? t('plan.live.none') : f.money(cost)}</dd>
               </div>
               <div>
                 <dt>
                   <span className={`${css.key} ${css.floorKey}`} />
                   {t('gauge.floor')}
                 </dt>
-                <dd>{floor === null ? t('plan.live.none') : f.money(floor)}</dd>
+                <dd className={floor === null ? css.pending : undefined}>{floor === null ? t('plan.live.none') : f.money(floor)}</dd>
               </div>
               <div>
                 <dt>{t('plan.live.open')}</dt>
-                <dd className={css.open}>{cost !== null && floor !== null ? f.money(Math.max(0, cost - floor)) : t('plan.live.none')}</dd>
+                <dd className={cost === null || floor === null ? css.pending : css.open}>{cost !== null && floor !== null ? f.money(Math.max(0, cost - floor)) : t('plan.live.none')}</dd>
               </div>
             </dl>
             <StepChart track={track} elapsed={elapsed} />

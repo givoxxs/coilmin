@@ -1,9 +1,10 @@
 import { type KeyboardEvent, type ReactNode, useId, useRef } from 'react'
+import { Icon, type IconName } from './Icon'
 import css from './Tabs.module.css'
 
-type TabItem<T extends string> = { value: T; label: string; count?: number }
+type TabItem<T extends string> = { value: T; label: string; count?: number; icon?: IconName }
 
-function TabText({ label, count }: { label: string; count?: number }) {
+function TabText({ label, count }: { label: string; count?: number; icon?: IconName }) {
   return (
     <>
       {label}
@@ -69,6 +70,7 @@ export function TabLinks<T extends string>({ label, tabs, value }: {
     <nav aria-label={label} className={css.tabs}>
       {tabs.map((tab) => (
         <a key={tab.value} href={tab.href} className={css.tab} aria-current={tab.value === value ? 'page' : undefined}>
+          {tab.icon && <Icon name={tab.icon} size={17} />}
           <TabText {...tab} />
         </a>
       ))}

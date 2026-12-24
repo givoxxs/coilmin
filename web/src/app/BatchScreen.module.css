@@ -48,3 +48,20 @@
   color: var(--gap-ink);
   font-weight: 600;
 }
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--ink-2);
+  border-radius: var(--r);
+}
+
+.back:hover { background: var(--hover); }
+.top :global(.tag) { background: var(--action-soft); color: var(--action-strong); font-weight: 600; }
+.state:has(svg) { color: var(--action); font-weight: 600; }
+@media (max-width: 720px) {
+  .head { padding-top: 4px; margin-bottom: 12px; }
+  .top { gap: 6px; margin-bottom: 0; }
+}
