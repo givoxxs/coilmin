@@ -11,7 +11,8 @@
 }
 
 .section[aria-busy='true'] {
-  opacity: 0.6;
+  color: var(--ink-2);
+  cursor: progress;
 }
 
 .doubts {

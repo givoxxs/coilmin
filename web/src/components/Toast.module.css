@@ -9,7 +9,6 @@
   width: min(420px, calc(100vw - 2 * var(--s4)));
 }
 
-/* above the bar with unsaved changes; not by a variable on the root, which would make the browser style long lists again */
-:global(body:has([data-bottom-bar])) .area {
-  bottom: 78px;
+.area > * {
+  box-shadow: var(--shadow-popover);
 }

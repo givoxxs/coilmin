@@ -172,7 +172,12 @@ describe('a plan', () => {
   it('leads with the loss, the floor and what is still open', async () => {
     await open([plan])
     await screen.findByRole('heading', { name: 'This plan loses €13,168, 2.57% of the metal value' })
-    screen.getByText('No plan under these rules can lose less than €9,949 (1.94%), so at most €3,219 is still on the table.')
+    const figures = [...document.querySelectorAll('dl')].find((list) => list.textContent?.includes('Proven floor'))
+    expect([...(figures?.children ?? [])].map((figure) => [...figure.children].map((part) => part.textContent))).toEqual([
+      ['Metal loss', '€13,168', '2.57%'],
+      ['Proven floor', '€9,949', '1.94%, no plan under these rules can lose less'],
+      ['At most still on the table', '€3,219', '0.63%'],
+    ])
     screen.getByText('Checked by the independent checker')
   })
 
@@ -220,7 +225,10 @@ describe('a plan', () => {
     const table = await screen.findByRole('table', { name: 'Plan versions' })
     narrow.mockRestore()
     expect(within(table).queryByRole('columnheader', { name: 'Orders short' })).toBeNull()
-    expect(within(table).getByText('Plan 1').closest('td')?.textContent).toContain('Orders short: 1')
+    expect(within(table).queryByRole('columnheader', { name: 'All costs' })).toBeNull()
+    const name = within(table).getByText('Plan 1').closest('td')?.textContent
+    expect(name).toContain('Orders short: 1')
+    expect(name).toContain(`All costs: €${Math.round(plan.totals.total_cost).toLocaleString('en-US')}`)
   })
 
   it('marks unchecked plans in the list and points to the certificate, which checks itself', async () => {
@@ -232,9 +240,22 @@ describe('a plan', () => {
 
   it('warns about the tickets and the certificate of a plan that breaks rules', async () => {
     await open([{ ...plan, feasible: false, verified: null }])
-    await screen.findByText(/Look at the marks below before anybody cuts from these tickets/)
+    await screen.findByText(/Look at the marks in the list of runs before anybody cuts from these tickets/)
     screen.getByText('Not valid for this plan. The page shows what does not hold.')
     screen.getByRole('link', { name: /A4/ })
+  })
+
+  it('shows no loss for a plan whose strips are wider than their coil', async () => {
+    const runs = plan.view.runs.map((r, i) => (i === 0 ? { ...r, pieces: r.pieces.map((p) => (p.kind === 'edge' ? { ...p, width_mm: -200 } : p)) } : r))
+    await open([{ ...plan, feasible: false, verified: null, view: { ...plan.view, runs, problems: [{ code: 'R3', where: 'run 1', message: 'strips are too wide for the coil by 400000000 nm' }] } }])
+    const heading = await screen.findByRole('heading', { name: /The loss of this plan cannot be calculated/ })
+    const top = heading.closest('section') as HTMLElement
+    within(top).getByText('This plan breaks 1 rule')
+    expect(top.textContent).not.toMatch(/€|%/)
+    expect(within(top).queryByRole('img')).toBeNull()
+    const costs = screen.getByRole('heading', { name: 'Cost breakdown' }).closest('section') as HTMLElement
+    expect(within(costs).getByRole('row', { name: /^Metal loss/ }).textContent).toBe('Metal loss–')
+    expect(within(costs).getByRole('row', { name: /^All costs/ }).textContent).toBe('All costs–')
   })
 
   it('has no percentage, floor or gauge for a plan without metal', async () => {
@@ -318,6 +339,35 @@ describe('changing a plan', () => {
     screen.getByText(/This plan breaks/)
   })
 
+  it('leaves every order its colour while the plan is being changed', async () => {
+    const ids = demo.plan.orders.map((o) => o.id)
+    // an answer with other orders side by side, which would share out the colours differently
+    const runs = demo.plan.runs.map((r, n) => {
+      const other = new Map(r.strips.map((s, i) => [s.order, ids[(n * 7 + i) % ids.length] as string]))
+      return {
+        ...r,
+        strips: r.strips.map((s) => ({ ...s, order: other.get(s.order) as string })),
+        pieces: r.pieces.map((p) => (p.order ? { ...p, order: other.get(p.order) as string } : p)),
+      }
+    })
+    const { user } = await open([plan], { more: {
+      [`POST /batches/b${count + 1}/check`]: () => ({ feasible: true, view: { ...demo.plan, runs }, run_problems: [], issues: [] }),
+    } })
+    await screen.findByRole('heading', { name: /This plan loses/ })
+    const colors = () => [...screen.getByRole('complementary', { name: 'Orders' }).querySelectorAll<HTMLElement>('tbody tr')]
+      .map((row) => [row.textContent, row.querySelector<HTMLElement>('[style*=background]')?.style.background])
+      .map(([text, color]) => `${text?.slice(0, 7)} ${color}`)
+    const before = colors()
+    expect(new Set(before.map((c) => c.slice(8))).size).toBeGreaterThan(5)
+
+    await user.click(card())
+    await user.click(await screen.findByRole('button', { name: `One strip more for order ${strip.order}` }))
+    await within(screen.getByRole('region', { name: 'Changes not saved yet' })).findByText('Keeps all rules')
+    await user.click(card())
+    await waitFor(() => expect(colors()).toHaveLength(before.length))
+    expect(colors()).toEqual(before)
+  })
+
   it('plans the rest around locked coils, all runs of them', async () => {
     const { id, calls, user } = await open([plan], { more: { [`POST /batches/b${count + 1}/solve`]: () => answer(202, { job: 'j2' }) } })
     await screen.findByRole('heading', { name: /This plan loses/ })
@@ -356,6 +406,13 @@ describe('changing a plan', () => {
 })
 
 describe('plan versions', () => {
+  it('moves keyboard focus to the version history from the shortcut', async () => {
+    const { user } = await open([plan])
+    const shortcut = await screen.findByRole('button', { name: 'Plan versions' })
+    await user.click(shortcut)
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Plan versions' }))
+  })
+
   it('are renamed and deleted', async () => {
     const other = { ...plan, id: 'p0', name: 'Old plan', stale: true }
     const { kept, calls, user } = await open([plan, other], { more: {

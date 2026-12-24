@@ -1,5 +1,5 @@
-import type { Lang } from '../api/types'
-import { kgTo, LOCALE, mmTo, pricePer, type Units } from './units'
+import type { Lang, WeightUnit } from '../api/types'
+import { kgTo, LOCALE, mmTo, pricePer, toKg, type Units } from './units'
 
 const cache = new Map<string, Intl.NumberFormat>()
 
@@ -45,11 +45,18 @@ export function formatThickness(mm: number, units: Units, lang: Lang, show: Show
   return withUnit(text, units.width, show)
 }
 
+const weightDigits = (value: number, unit: WeightUnit): number => (unit === 't' ? 3 : Math.abs(value) < 100 ? 1 : 0)
+
 export function formatWeight(kg: number, units: Units, lang: Lang, show: Show = {}): string {
   const value = kgTo(kg, units.weight)
-  const text =
-    units.weight === 't' ? formatNumber(value, lang, 3, 2) : formatNumber(value, lang, Math.abs(value) < 100 ? 1 : 0)
+  const text = formatNumber(value, lang, weightDigits(value, units.weight), units.weight === 't' ? 2 : 0)
   return withUnit(text, units.weight, show)
+}
+
+/** A weight (in kg) the way it is written in this unit. */
+export function weightAsWritten(kg: number, unit: WeightUnit): number {
+  const value = kgTo(kg, unit)
+  return toKg(Number(value.toFixed(weightDigits(value, unit))), unit)
 }
 
 /** Digits a currency normally has: 2 for USD, 0 for VND. */

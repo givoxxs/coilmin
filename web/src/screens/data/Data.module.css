@@ -126,7 +126,17 @@
 /* --- what is wrong with the data --- */
 
 .issues {
-  padding: var(--s2) var(--s4);
+  padding: var(--s1) 14px;
+}
+
+.issues.watch {
+  border-left: 3px solid var(--gap);
+  background: var(--gap-soft);
+}
+
+.issues.stop {
+  border-left: 3px solid var(--problem);
+  background: var(--problem-soft);
 }
 
 .issues details + details,
@@ -138,7 +148,8 @@
   display: flex;
   align-items: center;
   gap: var(--s2);
-  padding: var(--s2) 0;
+  padding: 6px 0;
+  line-height: 20px;
   cursor: pointer;
 }
 
@@ -169,9 +180,11 @@
 .reasons {
   display: flex;
   flex-direction: column;
-  gap: var(--s2);
+  gap: var(--s1);
   margin: 0;
-  padding: 0 0 var(--s3) var(--s6);
+  padding: 0 0 var(--s2) var(--s6);
+  font-size: var(--t-small);
+  line-height: 18px;
   list-style: none;
 }
 
@@ -191,7 +204,7 @@
 }
 
 .pairForm > button {
-  margin-top: 23px; /* beside the boxes, below their labels */
+  margin-top: 25px; /* beside the boxes, below their labels */
 }
 
 .pairField {
@@ -212,9 +225,20 @@
   align-items: center;
   gap: var(--s2);
   padding: var(--s1) 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-subtle);
 }
 
 .skipped li button {
   margin-left: auto;
+}
+
+@media (max-width: 540px) {
+  .tools .space {
+    display: none;
+  }
+
+  .tools .search {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
 }

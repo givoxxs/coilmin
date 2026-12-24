@@ -169,7 +169,7 @@ export const commonVi: Translation<typeof commonEn> = {
   'orderState.ok': 'Đủ',
   'orderState.short': 'Thiếu',
   'orderState.over': 'Thừa',
-  'orderState.none': 'Chưa có trong kế hoạch',
+  'orderState.none': 'Chưa xếp',
   'orderState.stock': 'Trữ kho',
   'cost.trim': 'Phế biên và phế liệu',
   'cost.remnant': 'Phần dư giữ trong kho',

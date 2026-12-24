@@ -4,7 +4,7 @@
   overscroll-behavior: contain;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--r);
+  border-radius: var(--r-table);
 }
 
 .table {
@@ -12,6 +12,7 @@
   border-collapse: separate;
   border-spacing: 0;
   font-size: var(--t-table);
+  line-height: 18px;
   table-layout: fixed;
 }
 
@@ -19,12 +20,11 @@
   position: sticky;
   z-index: 2;
   top: 0;
-  height: 32px;
+  height: 36px;
   padding: 0;
-  border-bottom: 1px solid var(--control);
+  border-bottom: 1px solid var(--line-strong);
   background: var(--sunken);
   color: var(--ink-2);
-  font-family: var(--cond);
   font-weight: 600;
   text-align: left;
   vertical-align: bottom;
@@ -35,8 +35,8 @@
   align-items: center;
   gap: 2px;
   width: 100%;
-  min-height: 32px;
-  padding: var(--s1) var(--s2);
+  min-height: 36px;
+  padding: var(--s1) 10px;
   border: 0;
   background: transparent;
   color: inherit;
@@ -58,13 +58,13 @@ button.head:focus-visible {
 }
 
 .unit {
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .table td {
   height: var(--row-height);
-  padding: var(--s1) var(--s2);
-  border-bottom: 1px solid var(--line);
+  padding: var(--s1) 10px;
+  border-bottom: 1px solid var(--line-subtle);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -80,7 +80,13 @@ button.head:focus-visible {
 
 /* so that a row scrolled into view is not hidden behind the heading or the totals */
 .table tbody tr {
-  scroll-margin-block: 42px 33px; /* the heading may have two lines */
+  scroll-margin-block: 46px 35px; /* the heading may have two lines */
+}
+
+/* a small button is nearly as high as the row, and wider than what the usual padding leaves */
+.table td:has(button) {
+  padding: 1px 6px;
+  text-overflow: clip;
 }
 
 /* cells that hold an input give it the whole space */
@@ -110,6 +116,11 @@ button.head:focus-visible {
 
 .active:hover td {
   background: var(--hover);
+}
+
+/* its own ground is nearly the colour of the row under the pointer */
+.active:hover :global(.tag) {
+  background: var(--surface);
 }
 
 .table tr:focus-visible {
@@ -142,14 +153,23 @@ button.head:focus-visible {
   position: sticky;
   z-index: 1;
   bottom: 0;
-  height: 32px;
-  border-top: 1px solid var(--control);
+  height: 34px;
+  border-top: 1px solid var(--line-strong);
   border-bottom: 0;
   background: var(--sunken);
   font-weight: 600;
 }
 
+.roomy .head {
+  min-height: 38px;
+}
+
+.roomy .head,
+.roomy td {
+  padding-inline: 14px;
+}
+
 .empty {
-  padding: var(--s5) var(--s3);
+  padding: var(--s6) var(--s4);
   color: var(--ink-2);
 }

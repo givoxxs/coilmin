@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AdviceWidth } from '../../api/types'
-import { bestInStock, bestRanges, gainOf, topLoss, widthTicks } from './widths'
+import { bestInStock, bestRanges, gainOf, splitAtTop, topLoss, widthTicks } from './widths'
 
 const line = (...losses: [number, number, boolean?][]): AdviceWidth[] =>
   losses.map(([width_mm, loss_pct, in_stock = false]) => ({ width_mm, loss_pct, in_stock }))
@@ -31,10 +31,28 @@ it('gainOf compares the best width with the best one in stock', () => {
 describe('topLoss', () => {
   it('cuts off wasteful widths but never one in stock', () => {
     expect(topLoss(line([400, 40], [800, 0.7], [1000, 0.9, true]))).toBe(3)
-    expect(topLoss(line([400, 40], [800, 0.7], [1000, 20, true]))).toBeCloseTo(22, 9)
+    expect(topLoss(line([400, 60], [800, 0.7], [1000, 20, true]))).toBeCloseTo(22, 9)
+  })
+  it('shows the whole line when that does not flatten the good widths', () => {
+    expect(topLoss(line([400, 7], [800, 0.7]))).toBe(7)
+    expect(topLoss(line([400, 8], [800, 0.7]))).toBe(3)
   })
   it('does not reach above the data', () => {
     expect(topLoss(line([400, 1.4], [800, 0.7]))).toBe(1.4)
+  })
+})
+
+describe('splitAtTop', () => {
+  it('ends the line exactly at the top and tells where it is above', () => {
+    expect(splitAtTop([[0, 6], [10, 2], [20, 1], [30, 5]], 3)).toEqual({
+      inside: [[[7.5, 3], [10, 2], [20, 1], [25, 3]]],
+      above: [{ from: 0, to: 7.5 }, { from: 25, to: 30 }],
+    })
+  })
+  it('keeps a line that never leaves in one part, and draws none that never enters', () => {
+    expect(splitAtTop([[0, 1], [10, 3]], 3)).toEqual({ inside: [[[0, 1], [10, 3]]], above: [] })
+    expect(splitAtTop([[0, 4], [10, 5]], 3)).toEqual({ inside: [], above: [{ from: 0, to: 10 }] })
+    expect(splitAtTop([], 3)).toEqual({ inside: [], above: [] })
   })
 })
 

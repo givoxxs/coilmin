@@ -9,12 +9,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--s2) var(--s3);
 }
 
-.head h2 {
-  font-size: var(--t-title);
+.head > .tools {
+  margin-left: auto;
 }
 
 .plans {
@@ -30,48 +29,72 @@
   display: flex;
   flex-direction: column;
   gap: var(--s3);
-  padding: var(--s4) var(--s5);
+  padding: var(--panel-pad);
 }
 
 .headline p {
-  max-width: 110ch;
+  max-width: 130ch;
 }
 
-.headline .loss {
-  font-size: var(--t-figure);
-  line-height: 1.2;
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--ink-2);
+  font-size: var(--t-small);
 }
 
-.verdict {
-  font-size: var(--t-head);
+/* what the figures mean comes first, what they leave out after it */
+.text p:first-child {
+  color: var(--ink);
+  font-size: var(--t-body);
 }
 
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
-  gap: var(--s4);
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--s5);
   align-items: start;
 }
 
+.limits:global(.panel) {
+  padding: var(--panel-pad);
+}
+
 .limits ul {
-  margin: var(--s1) 0 0;
-  padding-left: var(--s5);
+  margin: var(--s2) 0 0;
+  padding-left: var(--s4);
+  color: var(--ink-2);
+  font-size: var(--t-small);
 }
 
-.limits li {
-  max-width: 110ch;
+.limits li + li {
+  margin-top: var(--s2);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
+@media (max-width: 720px) {
+  .head > .tools {
+    margin-left: 0;
+  }
+}
+
 /* A4 is 703 px wide between these margins and Letter 725; usePrinting has the drawings made for this width */
 .report.paper {
+  --panel-pad: 8px 12px;
+  --t-table: 11px;
+  --t-small: 11px;
+  --t-body: 12px;
+  --t-head: 14px;
+  --t-figure: 18px;
   display: block;
   width: 680px;
+  margin-inline: auto;
   font-size: 12px;
   line-height: 1.35;
   print-color-adjust: exact;
@@ -101,27 +124,48 @@
   padding: var(--s3) var(--s4);
 }
 
-.paper .headline .loss {
-  font-size: 20px;
+.report.paper dl {
+  --t-figure: 20px;
+  --t-small: 11px;
 }
 
-.paper .verdict {
-  font-size: var(--t-body);
+.report.paper dd:last-child {
+  font-size: 11px;
+  line-height: 1.35;
 }
 
-/* the figures fit on the first page, the runs begin the second; both classes, to win over the table's own spacing */
+.report.paper :is(ul, :global(.small)) {
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.report.paper .limits li + li {
+  margin-top: 2px;
+}
+
+/* both classes, to win over the table's own spacing */
 .report.paper td,
 .report.paper table th {
   padding-block: 1px;
   font-size: 11px;
 }
 
-.paper .second {
-  break-before: page;
-}
-
+/* what fits on the first page stays there; a part that does not fit begins the next one */
 .paper section {
   break-inside: avoid;
+}
+
+.paper .second li {
+  padding-block: 4px;
+  row-gap: 2px;
+}
+
+.paper .limits ul {
+  margin-top: 4px;
+}
+
+.paper .second + section {
+  gap: 4px;
 }
 
 @page {

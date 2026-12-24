@@ -1,8 +1,11 @@
 .keys {
   display: flex;
-  gap: var(--s4);
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+  margin-bottom: var(--s1);
   color: var(--ink-2);
-  font-size: var(--t-small);
+  font-size: var(--t-label);
+  line-height: 18px;
 }
 
 .key {
@@ -20,8 +23,24 @@
 .line {
   fill: none;
   stroke: var(--action);
-  stroke-width: 2;
+  stroke-width: 1.75;
+  stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* where the line is above the scale it runs along its edge, so that nobody takes the gap for missing data */
+.above {
+  fill: none;
+  stroke: var(--action);
+  stroke-width: 1.75;
+  stroke-dasharray: 2 4;
+}
+
+.key .beyond {
+  width: 18px;
+  height: 0;
+  border-top: 2px dotted var(--action);
+  border-radius: 0;
 }
 
 .dot {
@@ -41,6 +60,7 @@
 
 .name {
   fill: var(--ink);
+  /* a white edge, so that no line of the chart runs through it */
   stroke: var(--surface);
   stroke-width: 3px;
   paint-order: stroke;

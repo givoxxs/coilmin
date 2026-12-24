@@ -1,5 +1,5 @@
 .table {
-  padding: var(--s4) var(--s5);
+  padding: var(--panel-pad);
 }
 
 .table table {
@@ -11,27 +11,33 @@
 
 .table th,
 .table td {
-  padding: 3px 0 3px var(--s3);
+  padding: 5px var(--s2);
   text-align: right;
   white-space: nowrap;
 }
 
 .table tbody th {
-  padding-left: 0;
   font-weight: 400;
   text-align: left;
   white-space: normal;
 }
 
-.table thead th {
-  border-bottom: 1px solid var(--control);
+.table thead > tr > * {
+  border-bottom: 1px solid var(--line-strong);
   color: var(--ink-2);
-  font: 600 var(--t-table) var(--cond);
+  font-weight: 600;
 }
 
+/* the sums are what to look at first, the lines above say where they come from */
 .table tr.sum > * {
-  border-top: 1px solid var(--line);
+  background: var(--sunken);
   font-weight: 600;
+}
+
+@media screen {
+  .table tr.sum .difference {
+    font-size: 15px;
+  }
 }
 
 .table tr.sum + tr > *,
@@ -40,10 +46,34 @@
 }
 
 .table tbody + tbody tr:first-child > * {
-  border-top: 1px solid var(--control);
+  border-top: 1px solid var(--line-strong);
 }
 
-.difference {
-  font-family: var(--cond);
-  font-weight: 600;
+@media screen and (max-width: 540px) {
+  .table {
+    overflow-x: auto;
+  }
+
+  .table thead th {
+    white-space: normal;
+    vertical-align: bottom;
+  }
+
+  .table td,
+  .table th {
+    padding-inline: 3px;
+    line-height: 18px;
+  }
+
+  .table td {
+    font: 500 13px/18px var(--cond);
+  }
+
+  .table tr.sum .difference {
+    font-size: 14px;
+  }
+
+  .table tbody tr + tr > * {
+    border-top: 1px solid var(--line-subtle);
+  }
 }

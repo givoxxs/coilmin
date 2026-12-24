@@ -89,6 +89,7 @@ export function BatchesScreen() {
             rowKey={(b) => b.id}
             onOpen={(b) => navigate(to.batch(b.id, b.plans > 0 || b.running_job ? 'plan' : 'data'))}
             height="auto"
+            roomy
           />
         )}
       </div>
@@ -132,9 +133,9 @@ type Actions = { duplicate: (batch: BatchSummary) => void; remove: (batch: Batch
 
 function batchColumns(t: Translate, f: Format, wide: boolean, { duplicate, remove }: Actions): Column<BatchSummary>[] {
   const sizes: Column<BatchSummary>[] = [
-    { key: 'material', header: t('batches.material'), width: 220, cell: (b) => <span className="muted">{gradeList(b.grades, t)}</span> },
-    { key: 'coils', header: t('batches.coils'), width: 76, align: 'right', sort: (b) => b.coils, cell: (b) => f.number(b.coils) },
-    { key: 'orders', header: t('batches.orders'), width: 92, align: 'right', sort: (b) => b.orders, cell: (b) => f.number(b.orders) },
+    { key: 'material', header: t('batches.material'), width: 230, cell: (b) => <span className="muted">{gradeList(b.grades, t)}</span> },
+    { key: 'coils', header: t('batches.coils'), width: 96, align: 'right', sort: (b) => b.coils, cell: (b) => f.number(b.coils) },
+    { key: 'orders', header: t('batches.orders'), width: 116, align: 'right', sort: (b) => b.orders, cell: (b) => f.number(b.orders) },
   ]
   return [
     {
@@ -146,7 +147,7 @@ function batchColumns(t: Translate, f: Format, wide: boolean, { duplicate, remov
           <a className={css.name} href={to.batch(b.id, b.plans > 0 || b.running_job ? 'plan' : 'data')}>
             {b.name}
           </a>
-          {b.sample && <span className="muted small"> {t('state.demo')}</span>}
+          {b.sample && b.name !== t('state.demo') && <span className="tag">{t('state.demo')}</span>}
           {!wide && <div className="muted small">{gradeList(b.grades, t)}</div>}
         </>
       ),
@@ -180,7 +181,7 @@ function batchColumns(t: Translate, f: Format, wide: boolean, { duplicate, remov
     {
       key: 'short',
       header: t('batches.short'),
-      width: 110,
+      width: 136,
       align: 'right',
       sort: (b) => b.latest?.orders_short,
       cell: (b) => b.latest && <span className={b.latest.orders_short ? css.short : ''}>{f.number(b.latest.orders_short)}</span>,
@@ -188,7 +189,7 @@ function batchColumns(t: Translate, f: Format, wide: boolean, { duplicate, remov
     {
       key: 'changed',
       header: t('batches.changed'),
-      width: 178,
+      width: 186,
       align: 'right',
       sort: (b) => b.updated_at,
       cell: (b) => <span className="muted">{f.dateTime(b.updated_at)}</span>,

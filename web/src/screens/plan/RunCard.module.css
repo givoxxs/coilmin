@@ -1,21 +1,27 @@
 .card {
   display: grid;
-  grid-template-columns: 118px minmax(0, 1fr) 72px auto;
+  grid-template-columns: 110px minmax(0, 1fr) 84px auto;
   column-gap: var(--s3);
   align-items: center;
   padding: var(--s2) var(--s2) var(--s2) var(--s3);
   cursor: pointer;
   /* long plans: only what is near the window is laid out and painted; searching in the page still finds the rest */
   content-visibility: auto;
-  contain-intrinsic-size: auto 76px;
+  contain-intrinsic-size: auto 80px;
 }
 
 .card + .card {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-subtle);
 }
 
 .card:hover {
   background: var(--hover);
+}
+
+/* cuts the order that is chosen; the others keep their colours, so that nothing gets harder to read */
+.card[data-picked] {
+  background: var(--selected);
+  box-shadow: inset 3px 0 0 var(--action);
 }
 
 .open,
@@ -26,7 +32,7 @@
   content-visibility: visible;
 }
 
-.broken {
+.card.broken {
   box-shadow: inset 3px 0 0 var(--problem);
 }
 
@@ -48,6 +54,7 @@
   column-gap: 6px;
   color: var(--ink-2);
   font-size: var(--t-small);
+  line-height: 18px;
 }
 
 .changed {

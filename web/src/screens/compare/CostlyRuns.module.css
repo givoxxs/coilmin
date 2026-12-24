@@ -1,5 +1,5 @@
 .costly {
-  padding: var(--s4) var(--s5);
+  padding: var(--panel-pad);
 }
 
 .costly ol {
@@ -14,7 +14,7 @@
   gap: var(--s1) var(--s4);
   align-items: center;
   padding: var(--s2) 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-subtle);
   break-inside: avoid;
 }
 

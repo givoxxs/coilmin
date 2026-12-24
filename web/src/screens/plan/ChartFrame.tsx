@@ -4,8 +4,8 @@ import { useWidth } from '../../lib/useWidth'
 import css from './ChartFrame.module.css'
 
 const TOP = 10
-const FOOT = 40 // numbers and title of the lower axis
-const TICK_FONT = "500 11px 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif"
+const FOOT = 42 // numbers and title of the lower axis
+const TICK_FONT = "500 12px 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif"
 
 export type Axis = { from?: number; to: number; ticks: readonly number[]; format: (value: number) => string; title?: string }
 export type Scales = { x: (value: number) => number; y: (value: number) => number; left: number; right: number; top: number; bottom: number }
@@ -83,7 +83,7 @@ export function ChartFrame({ label, height, x, y, stops, readout, children }: {
         {x.ticks.map((tick) => (
           <g key={tick}>
             <line x1={scales.x(tick)} x2={scales.x(tick)} y1={bottom} y2={bottom + 4} className={css.base} />
-            <text x={scales.x(tick)} y={bottom + 16} className={css.xTick}>
+            <text x={scales.x(tick)} y={bottom + 17} className={css.xTick}>
               {x.format(tick)}
             </text>
           </g>

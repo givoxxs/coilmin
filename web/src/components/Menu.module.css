@@ -5,10 +5,12 @@
   min-width: 180px;
   max-width: 320px;
   padding: var(--s1);
-  border: 1px solid var(--control);
-  border-radius: var(--r);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-table);
+  box-shadow: var(--shadow-popover);
   background: var(--surface);
   color: var(--ink);
+  white-space: normal; /* also where the table around it keeps its cells on one line */
 }
 
 .item {
@@ -17,9 +19,9 @@
   gap: var(--s2);
   width: 100%;
   min-height: var(--control-h);
-  padding: 0 var(--s2);
+  padding: 6px var(--s2);
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--ink);
   text-align: left;

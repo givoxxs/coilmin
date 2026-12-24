@@ -41,8 +41,9 @@ export function IssueSummary({ batch, onJump }: { batch: Batch; onJump: (sheet: 
   }).filter((section) => section.reasons.length > 0)
 
   const stopped = sections.some((s) => s.scope === 'order' && s.level === 'error')
+  const watched = sections.some((s) => s.level !== 'info')
   return (
-    <section className={`panel ${css.issues}`} aria-label={t('data.issues.title')}>
+    <section className={`panel ${css.issues} ${stopped ? css.stop : watched ? css.watch : ''}`} aria-label={t('data.issues.title')}>
       {!stopped && (
         <p className={css.allGood}>
           <Icon name="check" />

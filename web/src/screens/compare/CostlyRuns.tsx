@@ -8,11 +8,12 @@ import type { CostlyRun, Reason } from './comparison'
 import css from './CostlyRuns.module.css'
 
 /** The runs that lost the most metal, each with its picture, the reason, and what the plan does with that coil. */
-export function CostlyRuns({ worst, actual, best, settings }: {
+export function CostlyRuns({ worst, actual, best, settings, printing }: {
   worst: readonly CostlyRun[]
   actual: View
   best: View | null
   settings: Settings
+  printing: boolean
 }) {
   const { t } = useI18n()
   const f = useFormat()
@@ -50,7 +51,7 @@ export function CostlyRuns({ worst, actual, best, settings }: {
                 {run.grade} {f.thickness(run.thickness_mm)}
               </span>
             </div>
-            <CoilBar run={run} colors={colors} scaleMm={scaleMm} orders={customers} />
+            <CoilBar run={run} colors={colors} scaleMm={scaleMm} orders={customers} spelled={printing} />
             <div className={css.loss}>
               <strong>{f.money(run.metal_cost)}</strong>
               <span className="muted small">{t('plan.run.loss')}</span>

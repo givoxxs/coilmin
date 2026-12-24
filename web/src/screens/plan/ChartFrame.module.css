@@ -17,7 +17,7 @@
 }
 
 .base {
-  stroke: var(--control);
+  stroke: var(--line-strong);
 }
 
 .cross {
@@ -28,7 +28,7 @@
 .yTick,
 .title {
   fill: var(--ink-2);
-  font: 500 11px var(--cond);
+  font: 500 12px var(--cond);
 }
 
 .xTick {
@@ -45,9 +45,10 @@
   z-index: 3;
   top: 6px;
   padding: var(--s1) var(--s2);
-  border: 1px solid var(--control);
-  border-radius: var(--r);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-table);
   background: var(--surface);
+  box-shadow: var(--shadow-popover);
   font-size: var(--t-small);
   white-space: nowrap;
   pointer-events: none;

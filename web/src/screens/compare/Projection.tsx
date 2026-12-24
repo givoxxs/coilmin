@@ -1,6 +1,7 @@
 import { NumberField } from '../../components/NumberField'
 import { useI18n } from '../../i18n'
 import { useFormat } from '../../lib/useFormat'
+import { asWritten } from '../plan/figures'
 import { useSessionState } from '../plan/useSessionState'
 import css from './Projection.module.css'
 
@@ -39,7 +40,7 @@ export function Projection({ batch, perDay, headTail }: {
           />
           {days !== null && (
             <p className={css.result} aria-live="polite">
-              <strong>{f.money(perDay * days, 0)}</strong>
+              <strong>{f.money(asWritten(perDay, f.units.currency) * days, 0)}</strong>
               <span>{t('compare.year.estimate', { days })}</span>
             </p>
           )}

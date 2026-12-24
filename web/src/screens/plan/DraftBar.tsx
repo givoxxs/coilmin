@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Settings } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Icon } from '../../components/Icon'
-import { useToast } from '../../components/Toast'
+import { useBottomBar, useToast } from '../../components/Toast'
 import { type Translate, useI18n } from '../../i18n'
 import { errorText, whereText } from '../../i18n/describe'
 import { NO_VALUE } from '../../lib/format'
@@ -31,6 +31,8 @@ export function DraftBar({ draft, settings, saveLabel, onSave, saveUnknown }: {
   const f = useFormat()
   const toast = useToast()
   const [listed, setListed] = useState(false)
+  const bar = useRef<HTMLDivElement>(null)
+  useBottomBar(bar)
   const { priced, before } = draft
   const problems = priced ? [...priced.problems.map((p) => ({ key: `${p.where} ${p.message}`, text: `${whereText(p.where, lang)}: ${ruleText(p, settings, t, f)}` })),
     ...priced.unknown.map((p, i) => ({ key: `u${i}`, text: f.runProblem({ ...p, run: i }) }))] : []
@@ -47,7 +49,7 @@ export function DraftBar({ draft, settings, saveLabel, onSave, saveUnknown }: {
     )
 
   return (
-    <div className={css.bar} role="region" aria-label={t('plan.draft.title')} data-bottom-bar>
+    <div ref={bar} className={css.bar} role="region" aria-label={t('plan.draft.title')}>
       {listed && problems.length > 0 && (
         <ul className={css.problems}>
           {problems.map((p) => (

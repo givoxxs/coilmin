@@ -14,7 +14,7 @@
 .track {
   height: 6px;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--r-sm);
   background: var(--line);
 }
 

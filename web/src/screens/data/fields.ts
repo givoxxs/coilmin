@@ -38,8 +38,8 @@ const COIL_FIELDS: readonly SheetField[] = [
   { name: 'grade', label: 'data.col.grade', kind: 'text', width: 104, required: true, length: 80 },
   { name: 'thickness_mm', label: 'data.col.thickness_mm', kind: 'thickness', width: 100, max: 100, ...SIZE },
   { name: 'width_mm', label: 'data.col.width_mm', kind: 'width', width: 92, max: 5000, ...SIZE },
-  { name: 'weight_kg', label: 'data.col.weight_kg', kind: 'weight', width: 96, max: 1_000_000, ...SIZE },
-  { name: 'price_per_kg', label: 'data.col.price_per_kg', hint: 'data.hint.price_per_kg', kind: 'price', width: 118, above: 0, max: 1e9 },
+  { name: 'weight_kg', label: 'data.col.weight_kg', kind: 'weight', width: 124, max: 1_000_000, ...SIZE },
+  { name: 'price_per_kg', label: 'data.col.price_per_kg', hint: 'data.hint.price_per_kg', kind: 'price', width: 124, above: 0, max: 1e9 },
   { name: 'edge_trim_mm', label: 'data.col.edge_trim_mm', hint: 'data.hint.edge_trim_mm', kind: 'width', width: 112, min: 0, max: 200, extra: true },
   { ...FINISH, hint: 'data.hint.finish' },
   { name: 'location', label: 'data.col.location', kind: 'text', width: 96, length: 200 },
@@ -57,9 +57,9 @@ const ORDER_FIELDS: readonly SheetField[] = [
   { name: 'min_strip_kg', label: 'data.col.min_strip_kg', hint: 'data.hint.min_strip_kg', kind: 'weight', width: 104, above: 0, max: 1_000_000, extra: true },
   { name: 'max_strip_kg', label: 'data.col.max_strip_kg', hint: 'data.hint.max_strip_kg', kind: 'weight', width: 104, above: 0, max: 1_000_000, extra: true },
   { ...FINISH, width: 88, hint: 'data.hint.finish', extra: true },
-  { name: 'due', label: 'data.col.due', kind: 'date', width: 98 },
+  { name: 'due', label: 'data.col.due', kind: 'date', width: 118 },
   {
-    name: 'priority', label: 'data.col.priority', hint: 'data.hint.priority', kind: 'choice', width: 104,
+    name: 'priority', label: 'data.col.priority', hint: 'data.hint.priority', kind: 'choice', width: 120,
     choices: [
       { value: 'must', label: 'priority.must' },
       { value: 'normal', label: 'priority.normal' },

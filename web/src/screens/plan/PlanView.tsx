@@ -5,7 +5,6 @@ import { Button } from '../../components/Button'
 import { Notice } from '../../components/Notice'
 import { useToast } from '../../components/Toast'
 import { useI18n } from '../../i18n'
-import { assignStripColors } from '../../lib/stripColors'
 import { useFormat } from '../../lib/useFormat'
 import { useRemote } from '../../lib/useRemote'
 import { Downloads } from './Downloads'
@@ -18,10 +17,17 @@ import css from './PlanView.module.css'
 import { SearchDialog } from './SearchForm'
 import { sortCheck, useDraft } from './useDraft'
 import { useSessionState } from './useSessionState'
+import { tooWide } from './runGroups'
 import { NameDialog, Versions } from './Versions'
 import { type Locks, Workspace } from './Workspace'
 
 const NO_COILS: string[] = []
+
+const jumpTo = (part: string) => {
+  const heading = document.getElementById(`plan-${part}`)
+  heading?.focus({ preventScroll: true })
+  heading?.scrollIntoView()
+}
 
 /** One stored plan with everything that can be done with it. */
 export function PlanView({ plan, batch, save, reload, searching, onStarted, onShow }: PlanProps & { plan: Plan }) {
@@ -40,12 +46,6 @@ export function PlanView({ plan, batch, save, reload, searching, onStarted, onSh
     const keys = startDraft(plan.runs).map((run) => run.key)
     return sortCheck({ view: plan.view, run_problems: [] }, plan.runs, keys)
   }, [plan.view, plan.runs])
-  const colors = useMemo(() => {
-    const planned = new Set(plan.runs.flatMap((run) => run.strips.map((s) => s.order)))
-    // orders without a strip get a colour too, for the moment somebody adds them by hand
-    const others = batch.orders.filter((o) => !planned.has(o.id)).map((o) => ({ strips: [{ order: o.id, count: 1 }] }))
-    return assignStripColors([...plan.runs, ...others])
-  }, [plan.runs, batch.orders])
 
   const fromSearch = plan.kind === 'search'
   const loadLocked = useCallback(
@@ -89,6 +89,7 @@ export function PlanView({ plan, batch, save, reload, searching, onStarted, onSh
       {locks.coils.size > 0 ? t('plan.startRest') : t('plan.again')}
     </Button>
   )
+  const senseless = plan.view.runs.some(tooWide)
   const missing = plan.issues.filter((i) => i.scope === 'order' && i.level === 'error')
 
   return (
@@ -96,7 +97,16 @@ export function PlanView({ plan, batch, save, reload, searching, onStarted, onSh
       <div className={css.head}>
         <h2>{plan.name}</h2>
         <span className="muted">{f.dateTime(plan.created_at)}</span>
-        <div className={css.actions}>{planAgain}</div>
+        <div className={css.actions}>
+          <nav aria-label={t('plan.below')}>
+            {(['money', 'versions', 'files'] as const).map((part) => (
+              <Button key={part} small look="quiet" onClick={() => jumpTo(part)}>
+                {t(`plan.${part}.title`)}
+              </Button>
+            ))}
+          </nav>
+          {planAgain}
+        </div>
       </div>
       {excluded ? (
         <Notice
@@ -121,14 +131,16 @@ export function PlanView({ plan, batch, save, reload, searching, onStarted, onSh
           </Notice>
         )
       )}
-      <Headline plan={plan} broken={plan.view.problems.length} groups={plan.groups} locked={keptCoils ?? 0} missing={missing.length} />
-      <div className={css.details}>
-        <MoneyTable plan={plan} />
-        <Versions plans={batch.plans} shown={plan.id} onOpen={onShow} onChanged={reload} />
-        <Downloads plan={plan} />
-      </div>
+      <Headline
+        plan={plan}
+        broken={plan.view.problems.length}
+        senseless={senseless}
+        groups={plan.groups}
+        locked={keptCoils ?? 0}
+        missing={missing.length}
+      />
       <Workspace
-        {...{ batch, saved, draft, colors, locks }}
+        {...{ batch, saved, draft, locks }}
         left={missing}
         onForbid={forbid}
         saveLabel={t('plan.draft.save')}
@@ -146,7 +158,15 @@ export function PlanView({ plan, batch, save, reload, searching, onStarted, onSh
             </>
           )
         }
-      />
+      >
+        <div className={css.details}>
+          <MoneyTable plan={plan} senseless={senseless} />
+          <div className="stack">
+            <Versions plans={batch.plans} shown={plan.id} onOpen={onShow} onChanged={reload} />
+            <Downloads plan={plan} />
+          </div>
+        </div>
+      </Workspace>
       {searchOpen && (
         <SearchDialog
           batch={batch}

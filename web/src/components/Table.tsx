@@ -38,13 +38,15 @@ export type TableProps<Row> = {
   tone?: (row: Row) => RowTone | undefined
   /** Height of the scrolling area; without it the table is as high as its rows, up to 70% of the window. */
   height?: number | string
+  /** Higher rows, for a list that is the whole page and has few of them. */
+  roomy?: boolean
   empty?: ReactNode
   /** Scrolls to a row and puts the cursor into this column of it, once for every new object given here. */
   goTo?: { row: string; column: string } | null
 }
 
-const ROW_HEIGHT = 32
-const HEAD_HEIGHT = 32
+const HEIGHTS = { row: 34, head: 36 } // the row is --row-h in tokens.css
+const ROOMY = { row: 44, head: 38 }
 const DRAW_ALL = 100 // up to here every row is drawn and may be as high as its text
 const FREE_COLUMN = 160 // least width of a column without one
 const CONTROL = 'input:not(:disabled), select:not(:disabled)'
@@ -56,7 +58,7 @@ const CONTROL = 'input:not(:disabled), select:not(:disabled)'
  * every row is one line high.
  */
 export function Table<Row>({
-  label, columns, rows, rowKey, sort: firstSort = null, onOpen, selected, tone, height, empty, goTo,
+  label, columns, rows, rowKey, sort: firstSort = null, onOpen, selected, tone, height, roomy = false, empty, goTo,
 }: TableProps<Row>) {
   const { t, lang } = useI18n()
   const [sort, setSort] = useState<Sort>(firstSort)
@@ -67,13 +69,14 @@ export function Table<Row>({
   const focusAfter = useRef<{ row: number; column: number | null } | null>(null)
   const wentTo = useRef<TableProps<Row>['goTo']>(null)
 
+  const { row: rowHeight, head: headHeight } = roomy ? ROOMY : HEIGHTS
   const windowed = ordered.length > DRAW_ALL
   const drawn = useMemo(
     () =>
       windowed
-        ? visibleRows({ count: ordered.length, rowHeight: ROW_HEIGHT, top: view.top, height: view.height, keep: active })
+        ? visibleRows({ count: ordered.length, rowHeight, top: view.top, height: view.height, keep: active })
         : ordered.map((_, i) => i),
-    [windowed, ordered, view, active],
+    [windowed, ordered, view, active, rowHeight],
   )
 
   // moving to a row that is not drawn yet: scroll first, focus once it exists
@@ -91,10 +94,10 @@ export function Table<Row>({
     const target = Math.max(0, Math.min(ordered.length - 1, row))
     const box = scroll.current
     if (box && windowed) {
-      const top = target * ROW_HEIGHT
+      const top = target * rowHeight
       if (top < box.scrollTop) box.scrollTop = top
-      else if (top + ROW_HEIGHT + HEAD_HEIGHT > box.scrollTop + box.clientHeight) {
-        box.scrollTop = top + ROW_HEIGHT + HEAD_HEIGHT - box.clientHeight
+      else if (top + rowHeight + headHeight > box.scrollTop + box.clientHeight) {
+        box.scrollTop = top + rowHeight + headHeight - box.clientHeight
       }
     } else box?.querySelector(`tr[data-row="${target}"]`)?.scrollIntoView({ block: 'nearest' })
     focusAfter.current = { row: target, column }
@@ -119,7 +122,7 @@ export function Table<Row>({
     if (!row?.dataset.row) return
     const at = Number(row.dataset.row)
     if (target === row) {
-      const page = Math.max(1, Math.floor(view.height / ROW_HEIGHT) - 2)
+      const page = Math.max(1, Math.floor(view.height / rowHeight) - 2)
       const to = { ArrowDown: at + 1, ArrowUp: at - 1, PageDown: at + page, PageUp: at - page, Home: 0, End: rows.length }[e.key]
       const current = ordered[at]
       if (to !== undefined) moveTo(to, null)
@@ -163,8 +166,8 @@ export function Table<Row>({
       tabIndex={rowsFocusable ? undefined : 0}
     >
       <table
-        className={`${css.table} ${windowed ? css.fixed : ''}`}
-        style={{ minWidth, ['--row-height' as string]: `${ROW_HEIGHT}px` } as CSSProperties}
+        className={[css.table, windowed && css.fixed, roomy && css.roomy].filter(Boolean).join(' ')}
+        style={{ minWidth, ['--row-height' as string]: `${rowHeight}px` } as CSSProperties}
         aria-label={label}
         aria-rowcount={ordered.length + 1}
       >
@@ -191,7 +194,7 @@ export function Table<Row>({
             return (
               // the key keeps a row and what is being typed in it while others come and go around it
               <Fragment key={key}>
-                {before > 0 && <Gap rows={before} columns={columns.length} />}
+                {before > 0 && <Gap rows={before} rowHeight={rowHeight} columns={columns.length} />}
                 <tr
                   data-row={i}
                   aria-rowindex={i + 2}
@@ -210,7 +213,7 @@ export function Table<Row>({
               </Fragment>
             )
           })}
-          {windowed && <Gap rows={ordered.length - 1 - (drawn.at(-1) ?? -1)} columns={columns.length} />}
+          {windowed && <Gap rows={ordered.length - 1 - (drawn.at(-1) ?? -1)} rowHeight={rowHeight} columns={columns.length} />}
         </tbody>
         {feet && rows.length > 0 && (
           <tfoot>
@@ -242,11 +245,11 @@ function isControl(target: EventTarget): boolean {
   return target instanceof Element && target.closest('a, button, input, select, label, [popover]') !== null
 }
 
-function Gap({ rows, columns }: { rows: number; columns: number }) {
+function Gap({ rows, rowHeight, columns }: { rows: number; rowHeight: number; columns: number }) {
   if (rows <= 0) return null
   return (
     <tr aria-hidden="true">
-      <td colSpan={columns} className={css.gap} style={{ height: rows * ROW_HEIGHT }} />
+      <td colSpan={columns} className={css.gap} style={{ height: rows * rowHeight }} />
     </tr>
   )
 }

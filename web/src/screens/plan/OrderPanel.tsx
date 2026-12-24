@@ -35,8 +35,10 @@ export function OrderPanel({ orders, colors, settings, picked, onPick, onJump, i
   const f = useFormat()
   const [search, setSearch] = useState('')
   const box = useRef<HTMLDivElement>(null)
-  const wide = useWidth(box, 440) >= ROOM_FOR_CUSTOMER
-  const columns = useMemo(() => orderColumns(t, f, colors, wide), [t, f, colors, wide])
+  const width = useWidth(box, 440)
+  const wide = width >= ROOM_FOR_CUSTOMER
+  const compact = width < 442
+  const columns = useMemo(() => orderColumns(t, f, colors, wide, compact), [t, f, colors, wide, compact])
 
   const rows = useMemo(() => {
     const wanted = search.trim().toLowerCase()
@@ -128,15 +130,15 @@ export function OrderPanel({ orders, colors, settings, picked, onPick, onJump, i
   )
 }
 
-function orderColumns(t: Translate, f: Format, colors: StripColors, wide: boolean): Column<ViewOrder>[] {
+function orderColumns(t: Translate, f: Format, colors: StripColors, wide: boolean, compact: boolean): Column<ViewOrder>[] {
   const bare = { unit: false }
   const columns: Column<ViewOrder>[] = [
-    { key: 'id', header: t('plan.orders.order'), sort: (o) => o.id, cell: (o) => <OrderMark order={o.id} colors={colors} /> },
+    { key: 'id', header: t('plan.orders.order'), width: compact ? 82 : 100, sort: (o) => o.id, cell: (o) => <OrderMark order={o.id} colors={colors} /> },
     {
       key: 'width',
       header: t('plan.orders.width'),
       unit: f.units.width,
-      width: f.units.width === 'in' ? 74 : 62, // 13.9375
+      width: f.units.width === 'in' ? 86 : compact ? 49 : 76, // 13.9375
       align: 'right',
       sort: (o) => o.width_mm,
       cell: (o) => f.width(o.width_mm, bare),
@@ -145,7 +147,7 @@ function orderColumns(t: Translate, f: Format, colors: StripColors, wide: boolea
       key: 'target',
       header: t('plan.orders.target'),
       unit: f.units.weight,
-      width: 72,
+      width: compact ? 63 : 78,
       align: 'right',
       sort: (o) => o.target_kg,
       cell: (o) => f.weight(o.target_kg, bare),
@@ -154,7 +156,7 @@ function orderColumns(t: Translate, f: Format, colors: StripColors, wide: boolea
       key: 'delivered',
       header: t('plan.orders.delivered'),
       unit: f.units.weight,
-      width: 80,
+      width: compact ? 63 : 84,
       align: 'right',
       sort: (o) => o.delivered_kg,
       cell: (o) => f.weight(o.delivered_kg, bare),
@@ -162,10 +164,10 @@ function orderColumns(t: Translate, f: Format, colors: StripColors, wide: boolea
     {
       key: 'state',
       header: t('plan.orders.state'),
-      width: 82,
+      width: compact ? 88 : 102,
       sort: (o) => RANK[o.state],
       cell: (o) => (
-        <span className={o.state === 'none' || o.state === 'over' ? css.bad : o.state === 'short' ? css.short : undefined}>
+        <span className={o.state === 'none' || o.state === 'over' ? `tag ${css.wrong}` : o.state === 'short' ? `tag ${css.short}` : css.fine}>
           {t(`orderState.${o.state}`)}
         </span>
       ),

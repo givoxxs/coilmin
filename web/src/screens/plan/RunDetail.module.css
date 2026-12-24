@@ -3,6 +3,9 @@
   flex-direction: column;
   gap: var(--s2);
   min-width: 0;
+  /* room for the focus rings, which would be cut off where this scrolls */
+  margin: -4px;
+  padding: 4px;
   overflow-x: auto;
 }
 
@@ -19,14 +22,14 @@
 .strips th {
   padding: 0 var(--s2) var(--s1);
   color: var(--ink-2);
-  font: 600 var(--t-table) var(--cond);
+  font-weight: 600;
   text-align: left;
   white-space: nowrap;
 }
 
 .strips td {
   padding: var(--s1) var(--s2);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-subtle);
 }
 
 .strips td:first-child > :first-child {
@@ -84,4 +87,44 @@
 
 .used input {
   width: 92px;
+}
+
+/* two lines for each order: what can be changed, and below it the width and how far the order is */
+@media (max-width: 560px) {
+  .strips thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .strips tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    padding: 6px 0;
+    border-top: 1px solid var(--line-subtle);
+  }
+
+  .strips tbody td {
+    padding: 0 0 0 4px;
+    border-top: 0;
+  }
+
+  .strips .extra {
+    display: none;
+  }
+
+  .strips tbody td.width,
+  .strips tbody td.now {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding-top: 4px;
+    text-align: left;
+  }
+
+  .strips tbody td.now {
+    padding-left: 84px;
+  }
 }

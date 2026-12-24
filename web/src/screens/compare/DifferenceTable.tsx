@@ -1,5 +1,6 @@
 import type { CostPart, Totals } from '../../api/types'
 import { useI18n } from '../../i18n'
+import { NO_VALUE, weightAsWritten } from '../../lib/format'
 import { useFormat } from '../../lib/useFormat'
 import { asWritten } from '../plan/figures'
 import { METAL_PARTS, OTHER_PARTS } from '../plan/MoneyTable'
@@ -13,7 +14,11 @@ function signed(difference: number, write: (value: number) => string): string {
 }
 
 /** What was run and the plan side by side: each kind of cost, then the quantities behind it. */
-export function DifferenceTable({ actual, best }: { actual: Totals; best: Totals | null }) {
+export function DifferenceTable({ actual, best, sound = true }: {
+  actual: Totals
+  best: Totals | null
+  sound?: boolean // false: strips wider than their coil were run, and what that metal cost is not known
+}) {
   const { t } = useI18n()
   const f = useFormat()
 
@@ -25,22 +30,24 @@ export function DifferenceTable({ actual, best }: { actual: Totals; best: Totals
       {best && <td className={css.difference}>{difference}</td>}
     </tr>
   )
+  // the difference of the two values as they stand in the row, so that nobody finds it off by one
   const amount = (key: Amount, value: (totals: Totals) => number, write: (value: number) => string) => {
-    const [now, then] = [value(actual), best ? value(best) : 0]
+    const [now, then] = [value(actual), best ? value(best) : 0].map((x) => (write === f.weight ? weightAsWritten(x, f.units.weight) : x)) as [number, number]
     return row(key, t(`compare.amount.${key}`), write(now), write(then), signed(now - then, write))
   }
-  // the difference of the two amounts as they stand in the row, so that nobody finds it off by one
-  const money = (key: string, name: string, value: (totals: Totals) => number, strong = false) => {
+  const money = (key: string, name: string, value: (totals: Totals) => number, { strong = false, unknown = false } = {}) => {
     const [now, then] = [asWritten(value(actual), f.units.currency), best ? asWritten(value(best), f.units.currency) : 0]
     const whole = Math.max(Math.abs(now), Math.abs(then)) >= 1000
-    return row(key, name, f.money(now), f.money(then), signed(now - then, (x) => f.money(x, whole ? 0 : undefined)), strong)
+    const difference = unknown ? NO_VALUE : signed(now - then, (x) => f.money(x, whole ? 0 : undefined))
+    return row(key, name, unknown ? NO_VALUE : f.money(now), f.money(then), difference, strong)
   }
   const known = (part: CostPart) => actual.breakdown[part] !== undefined
-  const cost = (part: CostPart) => money(part, t(`cost.${part}`), (x) => x.breakdown[part] ?? 0)
+  const cost = (part: CostPart) =>
+    money(part, t(`cost.${part}`), (x) => x.breakdown[part] ?? 0, { unknown: !sound && METAL_PARTS.includes(part) })
 
   return (
     <section className={`panel ${css.table}`} aria-labelledby="compare-costs">
-      <h2 id="compare-costs">{t('compare.costs.title')}</h2>
+      <h2 id="compare-costs">{t(best ? 'compare.costs.title' : 'compare.costs.ran')}</h2>
       <table>
         <thead>
           <tr>
@@ -52,9 +59,9 @@ export function DifferenceTable({ actual, best }: { actual: Totals; best: Totals
         </thead>
         <tbody>
           {METAL_PARTS.map(cost)}
-          {money('metal', t('plan.money.metal'), (x) => x.metal_cost, true)}
+          {money('metal', t('plan.money.metal'), (x) => x.metal_cost, { strong: true, unknown: !sound })}
           {OTHER_PARTS.filter(known).map(cost)}
-          {money('total', t('plan.money.total'), (x) => x.total_cost, true)}
+          {money('total', t('plan.money.total'), (x) => x.total_cost, { strong: true, unknown: !sound })}
         </tbody>
         <tbody>
           {amount('coils', (x) => x.coils, f.number)}

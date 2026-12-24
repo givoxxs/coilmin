@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--s2);
-  padding: var(--s4) var(--s5);
+  padding: var(--panel-pad);
 }
 
 .money table {
@@ -12,13 +12,13 @@
 }
 
 .money th {
-  padding: var(--s1) var(--s2) var(--s1) 0;
+  padding: 5px var(--s2) 5px 0;
   font-weight: 400;
   text-align: left;
 }
 
 .money td {
-  padding: var(--s1) 0;
+  padding: 5px 0;
   text-align: right;
   white-space: nowrap;
 }
@@ -41,8 +41,8 @@
   display: block;
   min-width: 1px;
   height: 10px;
-  border-radius: 0 var(--r) var(--r) 0;
-  background: var(--ink-2);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: var(--control);
 }
 
 .money tr.none {
@@ -55,7 +55,7 @@
 
 .money tr.sum > * {
   padding-block: 6px;
-  border-top: 1px solid var(--control);
+  border-top: 1px solid var(--line-strong);
   font-weight: 600;
 }
 
@@ -83,4 +83,23 @@
 .money li {
   max-width: 72ch;
   margin-bottom: var(--s1);
+}
+
+@media (max-width: 480px) {
+  .money td.bar {
+    width: 19%;
+  }
+
+  .money td:last-child {
+    padding-left: var(--s2);
+  }
+
+  .money td.amount {
+    padding-right: var(--s2);
+  }
+
+  .sumFloor {
+    display: block;
+    margin-left: 0;
+  }
 }

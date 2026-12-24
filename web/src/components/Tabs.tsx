@@ -35,7 +35,7 @@ export function Tabs<T extends string>({ label, tabs, value, onChange, children 
   }
   return (
     <div>
-      <div ref={list} role="tablist" tabIndex={-1} aria-label={label} className={css.tabs} onKeyDown={keys}>
+      <div ref={list} role="tablist" tabIndex={-1} aria-label={label} className={`${css.tabs} ${css.inner}`} onKeyDown={keys}>
         {tabs.map((tab) => (
           <button
             key={tab.value}

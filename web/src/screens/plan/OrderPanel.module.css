@@ -22,12 +22,18 @@
   height: var(--control-h-small);
 }
 
-.chosen {
+.panel .chosen {
   display: flex;
+  flex: none; /* the table gives way, not this */
   flex-direction: column;
   gap: var(--s1);
   padding: var(--s2) var(--s3);
+  max-height: 35vh;
+  overflow: auto;
+  border-color: var(--action);
+  background: var(--selected);
   font-size: var(--t-table);
+  overflow-wrap: anywhere;
 }
 
 .chosen :global(.row) {
@@ -35,9 +41,15 @@
   overflow: auto;
 }
 
+/* as high as its rows, up to the room there is */
 .table {
-  flex: 1;
+  display: flex;
   min-height: 0;
+}
+
+.table > * {
+  flex: 1;
+  height: auto !important;
 }
 
 .bad {
@@ -45,13 +57,28 @@
   font-weight: 600;
 }
 
-.short {
+/* a state is a tag, an order is a square: the two are never mistaken for each other */
+.table .short {
+  background: var(--gap-soft);
   color: var(--gap-ink);
   font-weight: 600;
 }
 
+.table .wrong {
+  background: var(--problem-soft);
+  color: var(--problem);
+  font-weight: 600;
+  white-space: normal;
+}
+
+.fine {
+  color: var(--ink-2);
+}
+
 .left {
-  max-height: 30%;
+  flex: none;
+  max-height: 30vh;
+  overflow-wrap: anywhere;
   overflow: auto;
   font-size: var(--t-table);
 }
@@ -69,6 +96,24 @@
 @media (max-width: 1100px) {
   .panel {
     position: static;
-    height: 420px;
+    height: auto;
+  }
+
+  .table {
+    max-height: 380px;
+  }
+}
+
+@media (max-width: 720px) {
+  .table {
+    max-height: 260px;
+  }
+}
+
+@media (max-width: 465px) {
+  .panel .table td,
+  .panel .table th > * {
+    padding-inline: 4px;
+    font-size: var(--t-label);
   }
 }

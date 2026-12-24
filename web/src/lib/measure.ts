@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react'
 let context: CanvasRenderingContext2D | null | undefined
 
 export const LABEL_FONT = "500 12px 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif"
+export const STRIP_FONT = LABEL_FONT.replace('500', '600')
 
 /** Width of a text in pixels, for deciding whether a label fits. */
 export function textWidth(text: string, font = LABEL_FONT): number {

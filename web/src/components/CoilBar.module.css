@@ -9,9 +9,9 @@
   overflow: visible;
 }
 
-.group {
+/* the ring inside the drawing shows the focus */
+.group:focus-visible {
   outline: none;
-  transition: opacity 120ms;
 }
 
 .pick {
@@ -19,8 +19,10 @@
 }
 
 .group:focus-visible .ring {
-  stroke: var(--action);
+  stroke: var(--ink);
   stroke-width: 2.5;
+  filter: drop-shadow(0 0 1px white);
+  stroke-dasharray: 5 2;
 }
 
 .ring {
@@ -30,15 +32,16 @@
 
 .chosen .ring {
   stroke: var(--ink);
-  stroke-width: 2;
+  stroke-width: 2.5;
 }
 
-.dimmed {
-  opacity: 0.28;
+.chosen .caption {
+  fill: var(--ink);
+  font-weight: 600;
 }
 
 .width {
-  font: 500 12px var(--cond);
+  font: 600 12px var(--cond);
   text-anchor: middle;
   pointer-events: none;
 }
@@ -50,9 +53,40 @@
   pointer-events: none;
 }
 
+.spelled {
+  color: var(--ink-2);
+  font: 500 11px/1.35 var(--cond);
+}
+
 .bracket {
   fill: none;
+  stroke: var(--line-strong);
+}
+
+.trimGround,
+.keptGround {
+  fill: var(--surface);
+}
+
+.trimLine {
+  fill: var(--control);
+}
+
+.keptGround {
+  fill: var(--sunken);
+}
+
+.keptDot {
+  fill: var(--control);
+}
+
+.outline {
+  fill: none;
   stroke: var(--control);
+}
+
+.used {
+  fill: var(--control);
 }
 
 .tip {
@@ -61,9 +95,10 @@
   margin: 0;
   max-width: 320px;
   padding: var(--s2) var(--s3);
-  border: 1px solid var(--control);
-  border-radius: var(--r);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-table);
   background: var(--surface);
+  box-shadow: var(--shadow-popover);
   color: var(--ink);
   font-size: var(--t-table);
   pointer-events: none;

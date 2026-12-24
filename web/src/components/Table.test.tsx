@@ -129,7 +129,7 @@ describe('Table', () => {
     expect(names().length).toBeLessThan(80)
     expect(screen.getByRole('table').getAttribute('aria-rowcount')).toBe('2001')
     const area = screen.getByRole('table').parentElement as HTMLElement
-    area.scrollTop = 32_000
+    area.scrollTop = 34_000
     fireEvent.scroll(area)
     expect(screen.getByText('C-1001')).toBeInstanceOf(HTMLElement)
     expect(screen.queryByText('C-20')).toBeNull()
@@ -140,7 +140,7 @@ describe('Table', () => {
     const user = userEvent.setup()
     await user.type(widthOf('C-3'), '12')
     const area = screen.getByRole('table').parentElement as HTMLElement
-    area.scrollTop = 32_000
+    area.scrollTop = 34_000
     fireEvent.scroll(area)
     expect(widthOf('C-3').value).toBe('12')
     expect(document.activeElement).toBe(widthOf('C-3'))

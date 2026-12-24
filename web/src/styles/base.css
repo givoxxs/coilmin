@@ -9,14 +9,15 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scrollbar-gutter: stable;
+  /* always there, so that nothing jumps sideways between short and long pages */
+  overflow-y: scroll;
 }
 
 body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
-  font: 400 var(--t-body) / 1.45 var(--sans);
+  font: 400 var(--t-body) / 1.5 var(--sans);
   font-variant-numeric: tabular-nums;
 }
 
@@ -24,27 +25,29 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-family: var(--cond);
   font-weight: 600;
-  line-height: 1.25;
   text-wrap: balance;
 }
 
 h1 {
   font-size: var(--t-title);
+  line-height: 1.27;
 }
 
 h2 {
   font-size: var(--t-head);
+  line-height: 1.375;
 }
 
 h3 {
   font-size: var(--t-body);
+  line-height: 1.43;
 }
 
 p {
   margin: 0;
   max-width: 72ch;
+  text-wrap: pretty; /* no single word on the last line */
 }
 
 a {
@@ -66,7 +69,7 @@ textarea {
 
 :focus-visible {
   outline: 2px solid var(--action);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 /* shared helpers, usable everywhere */
@@ -76,6 +79,7 @@ textarea {
 
 .small {
   font-size: var(--t-small);
+  line-height: 1.4;
 }
 
 .figure {
@@ -98,11 +102,24 @@ textarea {
   white-space: nowrap;
 }
 
+/* a word about a thing, beside its name */
+.tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--r-tag);
+  background: var(--sunken);
+  color: var(--ink-2);
+  font-size: var(--t-label);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
 /* a white area with a hairline around it */
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--r);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-panel);
 }
 
 /* things in a row that may wrap, and things under each other */
@@ -132,12 +149,18 @@ textarea {
   main {
     padding: 0 !important;
   }
+
+  .panel {
+    box-shadow: none;
+  }
 }
 
-/* waiting for the server; not worth a flicker when it answers at once */
-[inert] {
-  opacity: 0.6;
-  transition: opacity 0.2s 0.4s;
+/* waiting for the server: the text stays readable, the boxes show that nothing can be typed now */
+[inert] :is(input, select, textarea, button) {
+  color: var(--ink-2);
+  border-color: var(--line);
+  background-color: var(--sunken);
+  transition: color 0.2s 0.4s, background-color 0.2s 0.4s, border-color 0.2s 0.4s; /* not worth a flicker when it answers at once */
 }
 
 @media (prefers-reduced-motion: reduce) {

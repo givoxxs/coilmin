@@ -81,7 +81,7 @@ export function BatchScreen({ id, tab, query }: { id: string; tab: Tab; query: R
             {t('batch.back')}
           </a>
           <BatchName key={batch.id} name={batch.name} onRename={(name) => void save({ name })} />
-          {batch.sample && <span className={css.tag}>{t('state.demo')}</span>}
+          {batch.sample && batch.name !== t('state.demo') && <span className="tag">{t('state.demo')}</span>}
           <SaveState state={state} t={t} />
         </div>
         <TabLinks

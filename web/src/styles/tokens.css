@@ -2,40 +2,46 @@
   color-scheme: light;
 
   /* surfaces */
-  --page: #eef1f3;
+  --page: #f4f6f8;
   --surface: #ffffff;
-  --sunken: #f6f8f9; /* table heads, read-only cells */
-  --hover: #f1f5f6;
-  --selected: #e2eeee;
+  --sunken: #f0f4f7; /* table heads, read-only cells */
+  --hover: #edf4f6;
+  --selected: #e1f1ef;
 
   /* ink */
   --ink: #16212b;
-  --ink-2: #55636f;
-  --line: #d3dae0; /* hairlines between things */
-  --control: #7c8a96; /* borders of inputs, 3:1 on white */
+  --ink-2: #506174;
+
+  /* lines, from the faintest: between rows, around panels, between groups, around inputs (3:1 on white) */
+  --line-subtle: #e8edf1;
+  --line: #dce3e9;
+  --line-strong: #b8c5d0;
+  --control: #768696;
 
   /* the one action colour */
-  --action: #0b6e6e;
+  --action: #0b6868;
   --action-strong: #085656;
-  --action-soft: #e2eeee;
+  --action-soft: #e1f1ef;
 
   /* meaning; the *-ink steps are for text, the plain ones for lines and areas */
   --floor: #16212b;
   --gap: #b56a00; /* still on the table */
   --gap-ink: #8f5300;
-  --gap-soft: #f8eedd;
+  --gap-soft: #fff3dd;
   --problem: #b3261e;
-  --problem-soft: #fbeceb;
+  --problem-soft: #fdeeed;
 
-  /* type */
+  /* type: the condensed face is for coil numbers, large figures and labels in drawings only */
   --sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
   --cond: 'IBM Plex Sans Condensed', 'Arial Narrow', 'IBM Plex Sans', 'Segoe UI', sans-serif;
-  --t-small: 12px;
+  --t-label: 12px; /* tags and drawings */
+  --t-small: 13px;
   --t-table: 13px;
   --t-body: 14px;
   --t-head: 16px;
-  --t-title: 20px;
-  --t-figure: 24px;
+  --t-number: 18px; /* figures of second rank */
+  --t-title: 22px;
+  --t-figure: 28px;
 
   /* 4 px spacing scale */
   --s1: 4px;
@@ -47,16 +53,29 @@
   --s8: 32px;
   --s10: 40px;
 
-  --r: 3px;
-  --control-h: 32px;
-  --control-h-small: 26px;
-  --row-h: 32px;
+  /* shape */
+  --r-sm: 3px; /* things inside other things */
+  --r-tag: 4px;
+  --r: 5px; /* buttons, inputs */
+  --r-table: 6px;
+  --r-panel: 8px;
+  --shadow-panel: 0 1px 2px rgb(15 23 42 / 4%);
+  --shadow-popover: 0 4px 12px rgb(15 23 42 / 10%), 0 1px 3px rgb(15 23 42 / 6%);
+  --focus-ring: 0 0 0 3px rgb(11 104 104 / 18%);
+
+  --panel-pad: var(--s4) var(--s5);
+  --control-h: 34px;
+  --control-h-small: 30px;
+  --row-h: 34px; /* the same as ROW_HEIGHT in Table.tsx */
   --gutter: 24px; /* page margin left and right */
 }
 
 @media (max-width: 720px) {
   :root {
+    --panel-pad: var(--s3);
     --gutter: 12px;
+    --t-title: 19px;
+    --t-figure: 24px;
   }
 }
 

@@ -6,11 +6,12 @@ import { useFormat } from '../lib/useFormat'
 import { useWidth } from '../lib/useWidth'
 import css from './FloorGauge.module.css'
 
-const NAME_FONT = "400 12px 'IBM Plex Sans', sans-serif"
-const VALUE_FONT = "600 16px 'IBM Plex Sans Condensed', sans-serif"
-const ROW = 38 // name and value
-const TRACK = 16
-const TICKS = 18
+const NAME_FONT = "400 13px 'IBM Plex Sans', sans-serif"
+const VALUE_FONT = "600 17px 'IBM Plex Sans Condensed', sans-serif"
+const ROW = 42 // name and value
+const TRACK = 18
+const TICKS = 20
+const TICK_EVERY = 140 // pixels
 
 type Mark = { value: number; label?: string }
 
@@ -25,6 +26,8 @@ export type FloorGaugeProps = {
    * its own metal, so the two would not share one floor. Write the percentage behind the money instead.
    */
   format?: (value: number) => string
+  /** Where ResultFigures with the same marks stand above it: the texts they say already are left out, all or those of the plans. */
+  bare?: 'all' | 'plans'
 }
 
 const rowCount = (places: Placed[]) => Math.max(0, ...places.map((p) => p.row + 1))
@@ -38,7 +41,7 @@ type Text = Flag & { key: 'floor' | 'gap' | 'plan' | 'other'; name: string; valu
  * One scale from zero. Grey up to the floor: money nobody can avoid losing. Amber from there to the plan: what is still
  * on the table. Hatched on to the second plan.
  */
-export function FloorGauge({ plan, floor, other = null, format }: FloorGaugeProps) {
+export function FloorGauge({ plan, floor, other = null, format, bare }: FloorGaugeProps) {
   const { t } = useI18n()
   const f = useFormat()
   const box = useRef<HTMLDivElement>(null)
@@ -48,7 +51,7 @@ export function FloorGauge({ plan, floor, other = null, format }: FloorGaugeProp
   const write = format ?? f.money
 
   const most = Math.max(plan.value, floor ?? 0, other?.value ?? 0)
-  const { end, ticks } = scaleFor(most, Math.max(2, Math.floor(total / 110)))
+  const { end, ticks } = scaleFor(most, Math.max(2, Math.floor(total / TICK_EVERY)))
   const x = (value: number) => (value / end) * total
 
   const gap = floor === null ? null : plan.value - floor
@@ -77,9 +80,9 @@ export function FloorGauge({ plan, floor, other = null, format }: FloorGaugeProp
 
   const upper = placeFlags(above, total)
   const lower = placeFlags(below, total)
-  const top = rowCount(upper) * ROW + 4
+  const top = bare ? 6 : rowCount(upper) * ROW + 4
   const foot = top + TRACK + TICKS
-  const height = foot + (floor === null ? 20 : rowCount(lower) * ROW)
+  const height = foot + (bare === 'all' ? 0 : floor === null ? 22 : rowCount(lower) * ROW)
 
   const spoken = [
     ...below.filter((b) => b.key === 'floor'),
@@ -98,30 +101,30 @@ export function FloorGauge({ plan, floor, other = null, format }: FloorGaugeProp
       >
         <defs>
           <pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="6" height="6" fill="#fff" />
-            <rect width="1.5" height="6" fill="#a9b5be" />
+            <rect width="6" height="6" className={css.ground} />
+            <rect width="1.5" height="6" className={css.hatch} />
           </pattern>
         </defs>
 
-        <rect x={0} y={top} width={total} height={TRACK} fill="#fff" stroke="#d3dae0" />
+        <rect x={0} y={top} width={total} height={TRACK} className={css.track} />
         {other && other.value > plan.value && (
           <rect x={x(plan.value)} y={top} width={x(other.value - plan.value)} height={TRACK} fill={`url(#${hatch})`} />
         )}
-        {floor !== null && <rect x={0} y={top} width={x(Math.min(floor, plan.value))} height={TRACK} fill="#b9c4cc" />}
-        {floor === null && <rect x={0} y={top} width={x(plan.value)} height={TRACK} fill="#b9c4cc" />}
-        {open && floor !== null && <rect x={x(floor)} y={top} width={x(gap)} height={TRACK} fill="#b56a00" />}
+        {floor !== null && <rect x={0} y={top} width={x(Math.min(floor, plan.value))} height={TRACK} className={css.floor} />}
+        {floor === null && <rect x={0} y={top} width={x(plan.value)} height={TRACK} className={css.floor} />}
+        {open && floor !== null && <rect x={x(floor)} y={top} width={x(gap)} height={TRACK} className={css.gap} />}
 
         {ticks.map((tick, i) => {
           // the lines of the lower texts pass here
-          const free = below.every((b) => Math.abs(b.x - x(tick)) > textWidth(f.number(tick)) / 2 + 5)
+          const free = bare === 'all' || below.every((b) => Math.abs(b.x - x(tick)) > textWidth(f.number(tick)) / 2 + 6)
           return (
             <g key={tick}>
-              <line x1={x(tick)} x2={x(tick)} y1={top + TRACK} y2={top + TRACK + 4} stroke="#7c8a96" />
+              <line x1={x(tick)} x2={x(tick)} y1={top + TRACK} y2={top + TRACK + 4} className={css.tickLine} />
               {free && (
                 <text
                   className={css.tick}
                   x={x(tick)}
-                  y={top + TRACK + 14}
+                  y={top + TRACK + 16}
                   style={{ textAnchor: i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle' }}
                 >
                   {f.number(tick)}
@@ -135,12 +138,11 @@ export function FloorGauge({ plan, floor, other = null, format }: FloorGaugeProp
           const place = upper[i]
           if (!place) return null
           const y = top - (place.row + 1) * ROW
-          const from = through(item, place) ? y + 32 : y + 2
+          const from = bare ? 0 : through(item, place) ? y + 36 : y + 3
           return (
             <g key={item.key}>
-              <line x1={item.x} x2={item.x} y1={from} y2={top + TRACK} stroke={item.key === 'plan' ? '#0b6e6e' : '#55636f'}
-                strokeWidth={2} strokeDasharray={item.key === 'plan' ? undefined : '3 2'} />
-              <TextBlock text={item} left={place.left} y={y} />
+              <line x1={item.x} x2={item.x} y1={from} y2={top + TRACK + (bare ? 4 : 0)} className={item.key === 'plan' ? css.planLine : css.otherLine} />
+              {!bare && <TextBlock text={item} left={place.left} y={y} />}
             </g>
           )
         })}
@@ -149,17 +151,17 @@ export function FloorGauge({ plan, floor, other = null, format }: FloorGaugeProp
           if (!place) return null
           const y = foot + place.row * ROW
           const floorLine = item.key === 'floor'
-          const until = through(item, place) ? y : y + ROW - 8
+          const until = bare === 'all' ? top + TRACK + 4 : through(item, place) ? y : y + ROW - 8
+          if (bare === 'all' && !floorLine) return null
           return (
             <g key={item.key}>
-              <line x1={item.x} x2={item.x} y1={floorLine ? top - 3 : top + TRACK} y2={until}
-                stroke={floorLine ? '#16212b' : '#b56a00'} strokeWidth={floorLine ? 2 : 1} />
-              <TextBlock text={item} left={place.left} y={y} />
+              <line x1={item.x} x2={item.x} y1={floorLine ? top - 3 : top + TRACK} y2={until} className={floorLine ? css.floorLine : css.gapLine} />
+              {bare !== 'all' && <TextBlock text={item} left={place.left} y={y} />}
             </g>
           )
         })}
-        {floor === null && (
-          <text className={css.name} x={0} y={foot + 14}>
+        {floor === null && bare !== 'all' && (
+          <text className={css.name} x={0} y={foot + 15}>
             {t('gauge.noFloor')}
           </text>
         )}
@@ -172,10 +174,10 @@ function TextBlock({ text, left, y }: { text: Text; left: number; y: number }) {
   const tone = text.key === 'gap' ? css.gapText : ''
   return (
     <>
-      <text className={`${css.name} ${tone}`} x={left} y={y + 12}>
+      <text className={`${css.name} ${tone}`} x={left} y={y + 14}>
         {text.name}
       </text>
-      <text className={`${css.value} ${tone}`} x={left} y={y + 29}>
+      <text className={`${css.value} ${tone}`} x={left} y={y + 33}>
         {text.value}
       </text>
     </>

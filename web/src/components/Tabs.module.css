@@ -10,22 +10,29 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 38px;
   margin-bottom: -1px;
-  padding: 7px var(--s3) 6px;
+  padding: 3px var(--s3) 0;
   border: 0;
   border-bottom: 3px solid transparent;
   background: transparent;
   color: var(--ink-2);
-  font-family: var(--cond);
-  font-size: 15px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
 
+/* one level further down: smaller, with a thinner line */
+.inner .tab {
+  min-height: 34px;
+  padding-top: 2px;
+  border-bottom-width: 2px;
+  font-size: var(--t-small);
+}
+
 .tab:hover {
-  border-bottom-color: var(--control);
+  border-bottom-color: var(--line-strong);
   color: var(--ink);
 }
 
@@ -42,10 +49,22 @@
 .count {
   min-width: 18px;
   padding: 0 5px;
-  border-radius: 2px;
-  background: var(--line);
+  border-radius: var(--r-tag);
+  background: var(--line-subtle);
   color: var(--ink);
-  font-size: var(--t-small);
-  font-weight: 500;
+  font-size: var(--t-label);
+  font-weight: 400;
   text-align: center;
+}
+
+@media (max-width: 440px) {
+  .tabs:not(.inner) {
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .tab {
+    font-size: var(--t-small);
+    padding-inline: 5px;
+  }
 }

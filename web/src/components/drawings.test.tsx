@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { ViewRun } from '../api/types'
@@ -54,6 +54,52 @@ describe('CoilBar', () => {
     await userEvent.setup().hover(screen.getAllByRole('button')[0] as Element)
     expect(plain(document.body.textContent)).toMatch(/From [\d.]+ mm to [\d,.]+ mm/)
     expect(plain(document.body.textContent)).toMatch(/kg per strip coil/)
+  })
+
+  it('dismisses the strip details when a scroll container moves', async () => {
+    const { container } = show(<CoilBar run={several} colors={colors} onSelect={() => {}} />)
+    await userEvent.setup().hover(screen.getAllByRole('button')[0] as Element)
+    expect(document.body.textContent).toContain('kg per strip coil')
+    fireEvent.scroll(container)
+    expect(document.body.textContent).not.toContain('kg per strip coil')
+  })
+
+  it('keeps the details when the keyboard has moved the page to the strip', async () => {
+    const { container } = show(<CoilBar run={several} colors={colors} onSelect={() => {}} />)
+    await userEvent.setup().tab()
+    expect(plain(document.body.textContent)).toMatch(/From 0 mm to/)
+    fireEvent.scroll(container)
+    expect(plain(document.body.textContent)).toMatch(/From 0 mm to/)
+  })
+
+  it('keeps strips that are wider than their coil inside the drawing, each as wide as the others of its size', () => {
+    let at = 0
+    const pieces = several.pieces.map((p) => {
+      const width_mm = p.kind === 'edge' ? -150 : p.width_mm // the way the server says it: less than nothing is left for the edges
+      const from_mm = at
+      at += width_mm
+      return { ...p, width_mm, from_mm, to_mm: at }
+    })
+    const { container } = show(<CoilBar run={{ ...several, pieces }} colors={colors} />)
+    const total = Number(container.querySelector('svg')?.getAttribute('width'))
+    const drawn = [...container.querySelectorAll('[data-group] rect[fill^="#"]')].map((r) => ({ x: Number(r.getAttribute('x')), width: Number(r.getAttribute('width')) }))
+    for (const [i, { x, width }] of drawn.entries()) {
+      expect(x).toBeGreaterThanOrEqual(0)
+      expect(x + width).toBeLessThanOrEqual(total)
+      const gap = (drawn[i + 1]?.x ?? x + width + 1) - (x + width)
+      expect(gap).toBeGreaterThan(0) // the knife line, and no more than that
+      expect(gap).toBeLessThan(1.5)
+    }
+  })
+
+  it('writes out on paper which orders the strips without a name belong to', () => {
+    const narrow = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(160)
+    const orders = several.strips.map((s) => s.order)
+    const { container, rerender } = show(<CoilBar run={several} colors={colors} />)
+    expect(orders.every((order) => container.textContent?.includes(order))).toBe(false)
+    rerender(<CoilBar run={several} colors={colors} spelled />)
+    narrow.mockRestore()
+    for (const order of orders) expect(container.textContent).toContain(order)
   })
 
   it('draws every coil of both real plans', () => {

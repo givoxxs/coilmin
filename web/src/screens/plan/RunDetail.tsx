@@ -56,8 +56,8 @@ export function RunDetail({ row, run, coil, batch, orders, colors, edit, onForbi
               <th scope="col">{t('plan.orders.order')}</th>
               <th scope="col" className={css.right}>{t('plan.orders.width')}</th>
               <th scope="col" className={css.center}>{t('plan.run.strips')}</th>
-              <th scope="col" className={css.right}>{t('plan.run.each')}</th>
-              <th scope="col" className={css.right}>{t('plan.run.gives')}</th>
+              <th scope="col" className={`${css.right} ${css.extra}`}>{t('plan.run.each')}</th>
+              <th scope="col" className={`${css.right} ${css.extra}`}>{t('plan.run.gives')}</th>
               <th scope="col">{t('plan.run.orderNow')}</th>
               <th scope="col" aria-label={t('plan.run.more')} />
             </tr>
@@ -73,7 +73,7 @@ export function RunDetail({ row, run, coil, batch, orders, colors, edit, onForbi
                     <OrderMark order={s.order} colors={colors} />
                     {known?.customer && <div className="muted small">{known.customer}</div>}
                   </td>
-                  <td className={css.right}>{known && f.width(known.width_mm)}</td>
+                  <td className={`${css.right} ${css.width}`}>{known && f.width(known.width_mm)}</td>
                   <td className={css.center}>
                     <span className={css.stepper}>
                       <IconButton
@@ -101,9 +101,9 @@ export function RunDetail({ row, run, coil, batch, orders, colors, edit, onForbi
                       />
                     </span>
                   </td>
-                  <td className={css.right}>{pieces[0]?.coil_kg !== undefined && f.weight(pieces[0].coil_kg)}</td>
-                  <td className={css.right}>{pieces.length > 0 && f.weight(pieces.reduce((sum, p) => sum + p.kg, 0))}</td>
-                  <td>
+                  <td className={`${css.right} ${css.extra}`}>{pieces[0]?.coil_kg !== undefined && f.weight(pieces[0].coil_kg)}</td>
+                  <td className={`${css.right} ${css.extra}`}>{pieces.length > 0 && f.weight(pieces.reduce((sum, p) => sum + p.kg, 0))}</td>
+                  <td className={css.now}>
                     {order && (
                       <span className={order.state === 'short' || order.state === 'none' || order.state === 'over' ? css.bad : undefined}>
                         {t('plan.run.ofOrder', { now: f.weight(order.delivered_kg), target: f.weight(order.target_kg), state: t(`orderState.${order.state}`) })}

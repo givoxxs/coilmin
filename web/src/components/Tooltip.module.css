@@ -3,7 +3,7 @@
   inset: auto;
   margin: 0;
   max-width: 320px;
-  padding: var(--s1) var(--s2);
+  padding: 6px 10px;
   border: 0;
   border-radius: var(--r);
   background: var(--ink);

@@ -1,4 +1,6 @@
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  createContext, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState,
+} from 'react'
 import { Button } from './Button'
 import { Notice, type Tone } from './Notice'
 import css from './Toast.module.css'
@@ -23,8 +25,33 @@ export function useToast(): ShowToast {
   return useContext(ToastContext)
 }
 
+const LiftContext = createContext<(barHeight: number) => void>(() => {})
+
+/** For a bar at the lower edge of the window: messages stand above it, and it does not hide what the keyboard has moved to. */
+export function useBottomBar(bar: RefObject<HTMLElement | null>) {
+  const lift = useContext(LiftContext)
+  useLayoutEffect(() => {
+    const element = bar.current
+    if (!element) return undefined
+    const page = document.documentElement.style
+    const read = () => {
+      lift(element.offsetHeight)
+      page.scrollPaddingBottom = `${element.offsetHeight + 8}px`
+    }
+    read()
+    const observer = new ResizeObserver(read)
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+      lift(0)
+      page.scrollPaddingBottom = ''
+    }
+  }, [bar, lift])
+}
+
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState<Shown[]>([])
+  const [barHeight, setBarHeight] = useState(0)
   const nextId = useRef(1)
   const show = useCallback<ShowToast>((message) => {
     const id = nextId.current++
@@ -34,17 +61,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const drop = useCallback((id: number) => setShown((old) => old.filter((m) => m.id !== id)), [])
   const area = useMemo(
     () => (
-      <div className={css.area}>
+      <div className={css.area} style={barHeight > 0 ? { bottom: barHeight + 16 } : undefined}>
         {shown.map((m) => (
           <ToastItem key={m.id} message={m} drop={drop} />
         ))}
       </div>
     ),
-    [shown, drop],
+    [shown, drop, barHeight],
   )
   return (
     <ToastContext value={show}>
-      {children}
+      <LiftContext value={setBarHeight}>{children}</LiftContext>
       {area}
     </ToastContext>
   )

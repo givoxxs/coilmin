@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--s3);
-  padding: var(--s4);
+  padding: var(--panel-pad);
 }
 
 .head {
@@ -11,6 +11,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s2);
+}
+
+/* a long word for "stop" takes two lines on a phone */
+.head > button {
+  max-width: 100%;
+  white-space: normal;
 }
 
 .body {
@@ -34,7 +40,7 @@
 
 .figures dd {
   margin: 0;
-  font: 600 var(--t-figure) / 1.2 var(--cond);
+  font: 600 var(--t-figure) / 1.15 var(--cond);
 }
 
 .open {

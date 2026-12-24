@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: var(--s1) var(--s5);
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 var(--gutter);
   border-bottom: 1px solid var(--line);
   background: var(--surface);
@@ -11,8 +11,9 @@
 .name {
   color: var(--ink);
   font-family: var(--cond);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
+  line-height: 24px;
   text-decoration: none;
 }
 
@@ -22,29 +23,33 @@
 
 .links {
   display: flex;
-  align-self: stretch;
   gap: var(--s1);
 }
 
+/* filled, not underlined: the tabs of a batch below have the line */
 .links a {
-  display: flex;
-  align-items: center;
-  padding: 3px var(--s2) 0;
-  border-bottom: 3px solid transparent;
+  padding: 6px var(--s3);
+  border-radius: var(--r);
   color: var(--ink-2);
+  line-height: 20px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .links a:hover {
+  background: var(--hover);
   color: var(--ink);
-  border-bottom-color: var(--control);
+}
+
+/* on a phone this row scrolls and would cut off a ring around the link */
+.links a:focus-visible {
+  outline-offset: -2px;
 }
 
 .links a[aria-current='page'] {
-  border-bottom-color: var(--action);
-  color: var(--ink);
+  background: var(--action-soft);
+  color: var(--action-strong);
 }
 
 .end {
@@ -77,7 +82,7 @@
 }
 
 .page {
-  padding: var(--s5) var(--gutter) var(--s10);
+  padding: var(--s4) var(--gutter) var(--s10);
 }
 
 .page:focus {
@@ -97,17 +102,37 @@
 
 @media (max-width: 720px) {
   .bar {
+    gap: var(--s2);
+  }
+
+  .links {
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .links a {
+    padding-inline: var(--s2);
+  }
+
+  .language {
+    width: 104px;
+  }
+
+  .page {
+    padding-top: var(--s4);
+  }
+}
+
+@media (max-width: 440px) {
+  .bar {
     flex-wrap: wrap;
-    padding-top: var(--s1);
+    padding-block: var(--s1);
+    row-gap: 0;
   }
 
   .links {
     order: 3;
     width: 100%;
-    min-height: 40px;
-  }
-
-  .links a:first-child {
-    padding-left: 0;
   }
 }

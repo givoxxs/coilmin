@@ -60,13 +60,13 @@ export function WidthPanel({ advice }: { advice: Advice }) {
       </div>
       {verdict && (
         <>
-          <p>{verdict}</p>
+          <p className={css.verdict}>{verdict}</p>
           <WidthChart widths={widths} label={`${grade} ${f.thickness(thickness_mm)}. ${verdict}`} />
           <dl className={css.facts}>
             <div>
               <dt>{t('buying.best')}</dt>
-              {ranges.slice(0, RANGES_LISTED).map((range) => (
-                <dd key={range.from_mm}>
+              {ranges.slice(0, RANGES_LISTED).map((range, i) => (
+                <dd key={range.from_mm} className={i === 0 ? css.best : undefined}>
                   {written(range)} <span className="muted">{f.percent(range.loss_pct)}</span>
                 </dd>
               ))}

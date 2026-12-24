@@ -42,8 +42,10 @@
   color: #fff;
 }
 
+/* beside other work it must not shout; in a dialog that asks about it (Dialog.module.css) it gets its border */
 .danger {
-  border-color: var(--problem);
+  border-color: transparent;
+  background: transparent;
   color: var(--problem);
 }
 

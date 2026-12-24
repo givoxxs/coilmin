@@ -13,7 +13,7 @@ export function Downloads({ plan }: { plan: PlanSummary }) {
   const papers = units.width === 'in' ? (['letter', 'a4'] as const) : (['a4', 'letter'] as const)
   return (
     <section className={`panel ${css.files}`} aria-labelledby="plan-files">
-      <h2 id="plan-files">{t('plan.files.title')}</h2>
+      <h2 id="plan-files" tabIndex={-1}>{t('plan.files.title')}</h2>
       {refused ? (
         <p className={css.warning}>{t('plan.files.refused')}</p>
       ) : (

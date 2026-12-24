@@ -130,6 +130,10 @@ describe('CompareTab', () => {
     await open([plan], { hand: { ...demo.hand, runs: [{ ...first, pieces }, ...others] } })
     await screen.findByText('What was run contains 1 run that cannot be cut')
     screen.getByText(new RegExp(`Coil ${first.coil}: the strips are wider than the coil`))
+    expect(document.body.textContent).not.toContain(money(lost)) // neither at the top nor in the table
+    screen.getByRole('heading', { name: 'The loss of what was run cannot be calculated' })
+    const costs = screen.getByRole('table')
+    expect(within(costs).getByRole('row', { name: /^Metal loss/ }).textContent).toMatch(/^Metal loss–€[\d,]+–$/)
     expect(screen.queryByRole('textbox', { name: /working days per year/ })).toBeNull()
   })
 
@@ -205,6 +209,7 @@ describe('CompareTab', () => {
     await open([])
     await screen.findByRole('heading', { name: /What was run lost/ })
     screen.getByText(/of it is not lost metal but the charge for/)
+    screen.getByRole('heading', { name: 'Costs of what was run' }) // there is no difference to speak of
     screen.getByRole('link', { name: 'Find a plan' })
     expect(screen.queryByText(/was avoidable/)).toBeNull()
   })
@@ -218,7 +223,7 @@ describe('CompareTab', () => {
     const { totals: a } = demo.hand
     const { totals: b } = demo.plan
     const metal = Math.round(a.metal_cost) - Math.round(b.metal_cost) - (a.breakdown.shortage - b.breakdown.shortage)
-    screen.getByText(money(Math.round(metal * 100) * 2))
+    screen.getByText(money(Math.round(metal) * 200)) // the amount as it is written on the page, times the days
   })
 
   it('keeps corrections of what was run', async () => {

@@ -2,9 +2,12 @@
   position: sticky;
   z-index: 5;
   bottom: 0;
+  max-height: 45dvh;
+  overflow: auto;
   margin: 0 calc(-1 * var(--gutter)) calc(-1 * var(--s10));
   padding: var(--s2) var(--gutter);
   border-top: 2px solid var(--gap);
+  box-shadow: var(--shadow-popover);
   background: var(--surface);
 }
 
@@ -29,7 +32,7 @@
 }
 
 .figures[aria-busy='true'] {
-  opacity: 0.6;
+  color: var(--ink-2);
 }
 
 .figures dt {
@@ -76,4 +79,39 @@
   overflow: auto;
   color: var(--problem);
   font-size: var(--t-table);
+}
+
+@media (max-width: 540px) {
+  .line,
+  .figures {
+    gap: var(--s1) var(--s2);
+  }
+
+  .what {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--s2);
+  }
+
+  .figures {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr 1fr 0.75fr;
+  }
+
+  .figures dd span {
+    display: block;
+  }
+
+  .buttons {
+    width: 100%;
+    gap: var(--s1);
+  }
+
+  .buttons button {
+    flex: auto;
+    padding-inline: 5px;
+    font-size: var(--t-small);
+  }
 }

@@ -5,9 +5,11 @@ import { Button, LinkButton } from '../../components/Button'
 import { Select } from '../../components/Field'
 import { FloorGauge } from '../../components/FloorGauge'
 import { Notice } from '../../components/Notice'
+import { type ResultFigure, ResultFigures } from '../../components/ResultFigures'
 import { useI18n } from '../../i18n'
 import { errorText, whereText } from '../../i18n/describe'
 import { to } from '../../lib/router'
+import { NO_VALUE } from '../../lib/format'
 import { useFormat } from '../../lib/useFormat'
 import { useRemote } from '../../lib/useRemote'
 import { lossOf, percentOf } from '../plan/figures'
@@ -74,13 +76,48 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
   const own = lossOf(totals, currency)
   const counted = own.pct !== null // otherwise none of the metal that was run is known
   const difference = best && counted ? compareTotals(totals, best.totals, currency) : null
-  const share = (value: number) => `${f.money(value)} (${f.percent(percentOf(value, totals.metal_value))})`
+  const percent = (value: number) => f.percent(percentOf(value, totals.metal_value))
+  const share = (value: number) => `${f.money(value)} (${percent(value)})`
   const headTail = { ran: totals.breakdown.head_tail ?? 0, best: best?.totals.breakdown.head_tail ?? 0 }
   const problems = ran.view.problems
   const listed = printing ? RULES_LISTED.paper : RULES_LISTED.screen
   const impossible = ran.view.runs.filter(tooWide)
+  const sound = impossible.length === 0 // otherwise the loss of what was run is a number without a meaning
   const left = leftOut(ran.view.orders)
-  const projection = difference && impossible.length === 0 && <Projection batch={batch.id} perDay={difference.metalPerDay} headTail={difference.headTail} />
+  const figures: ResultFigure[] = difference
+    ? [
+        { label: t('compare.ran'), value: sound ? f.money(own.loss) : NO_VALUE, detail: sound ? percent(own.loss) : undefined, mark: 'other' },
+        { label: t('compare.best'), value: f.money(difference.best.loss), detail: percent(difference.best.loss), mark: 'plan' },
+        {
+          label: t('compare.costs.difference'),
+          value: sound ? f.money(Math.abs(difference.avoidable)) : NO_VALUE,
+          detail: sound
+            ? [
+                t(difference.avoidable < 0 ? 'compare.figure.more' : 'compare.figure.less', {
+                  percent: f.percent(Math.abs(difference.avoidableShare), 0),
+                }),
+                // the charge for short orders is no metal anybody saves
+                difference.avoidable > 0 && difference.shortage >= 0.005 && t('compare.figure.metal', { metal: f.money(difference.metal) }),
+              ]
+                .filter(Boolean)
+                .join(', ')
+            : undefined,
+          gain: sound && difference.avoidable > 0,
+        },
+      ]
+    : []
+  const projection = difference && sound && <Projection batch={batch.id} perDay={difference.metalPerDay} headTail={difference.headTail} />
+
+  const limits = (
+    <section className={printing ? css.limits : `panel ${css.limits}`}>
+      <h2>{t('compare.limits.title')}</h2>
+      <ul>
+        <li>{t('compare.limits.rules')}</li>
+        <li>{t('compare.limits.data')}</li>
+        <li>{t('compare.limits.setups')}</li>
+      </ul>
+    </section>
+  )
 
   return (
     <article className={`${css.report} ${printing ? css.paper : ''}`}>
@@ -142,7 +179,7 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
           </ul>
         </Notice>
       )}
-      {counted && left.count > 0 && (
+      {counted && sound && left.count > 0 && (
         <Notice
           tone="warning"
           title={t('compare.leftOut.title', { count: left.count })}
@@ -168,10 +205,15 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
       )}
 
       <section className={`panel ${css.headline}`}>
-        <h2 className={css.loss}>
-          {counted ? t('compare.lost', { money: f.money(own.loss), percent: f.percent(own.pct) }) : t('compare.noMetal')}
+        {/* with a plan beside it the figures say the same */}
+        <h2 className={difference ? 'sr-only' : undefined}>
+          {!sound
+            ? t('compare.notCalculated')
+            : counted
+              ? t('compare.lost', { money: f.money(own.loss), percent: f.percent(own.pct) })
+              : t('compare.noMetal')}
         </h2>
-        {counted && !difference && totals.breakdown.shortage >= 0.005 && (
+        {counted && sound && !difference && totals.breakdown.shortage >= 0.005 && (
           <p>
             {t('plan.shortInside', {
               money: f.money(totals.breakdown.shortage),
@@ -180,44 +222,52 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
             })}
           </p>
         )}
-        {counted && !difference && headTail.ran >= 0.005 && (
+        {counted && sound && !difference && headTail.ran >= 0.005 && (
           <p className="muted">{t('plan.headTail', { money: f.money(headTail.ran), weight: f.weight(totals.head_tail_kg ?? 0) })}</p>
         )}
         {difference ? (
           <>
-            <p className={css.verdict}>
-              {difference.avoidable > 0
-                ? t('compare.avoidable', {
-                    best: f.money(difference.best.loss),
-                    money: f.money(difference.avoidable),
-                    percent: f.percent(difference.avoidableShare, 0),
-                  })
-                : t('compare.nothingAvoidable', { best: f.money(difference.best.loss) })}{' '}
-              {difference.atMost !== null &&
-                own.floor !== null &&
-                t('compare.atMost', { floor: f.money(own.floor), money: f.money(difference.atMost) })}
-            </p>
-            {difference.avoidable > 0 && difference.shortage >= 0.005 && (
-              <p>
-                {difference.shortage > difference.avoidable
-                  ? t('compare.shortageOnly', {
-                      money: f.money(difference.shortage),
-                      metal: f.money(difference.shortage - difference.avoidable),
-                    })
-                  : t('compare.shortagePart', { money: f.money(difference.shortage), metal: f.money(difference.metal) })}
-              </p>
+            <ResultFigures figures={figures} />
+            {sound && (
+              <FloorGauge
+                key={String(printing)}
+                plan={{ value: difference.best.loss, label: t('compare.best') }}
+                floor={own.floor}
+                other={{ value: own.loss, label: t('compare.ran') }}
+                format={share}
+                bare="plans"
+              />
             )}
-            {Math.max(headTail.ran, headTail.best) >= 0.005 && (
-              <p className="muted">{t('compare.headTail', { ran: f.money(headTail.ran), best: f.money(headTail.best) })}</p>
+            {sound && (
+              <div className={css.text}>
+                <p>
+                  {difference.avoidable > 0
+                    ? t('compare.avoidable', {
+                        best: f.money(difference.best.loss),
+                        money: f.money(difference.avoidable),
+                        percent: f.percent(difference.avoidableShare, 0),
+                      })
+                    : t('compare.nothingAvoidable', { best: f.money(difference.best.loss) })}{' '}
+                  {difference.atMost !== null &&
+                    own.floor !== null &&
+                    t('compare.atMost', { floor: f.money(own.floor), money: f.money(difference.atMost) })}
+                </p>
+                {difference.avoidable > 0 && difference.shortage >= 0.005 && (
+                  <p>
+                    {difference.shortage > difference.avoidable
+                      ? t('compare.shortageOnly', {
+                          money: f.money(difference.shortage),
+                          metal: f.money(difference.shortage - difference.avoidable),
+                        })
+                      : t('compare.shortagePart', { money: f.money(difference.shortage), metal: f.money(difference.metal) })}
+                  </p>
+                )}
+                {Math.max(headTail.ran, headTail.best) >= 0.005 && (
+                  <p>{t('compare.headTail', { ran: f.money(headTail.ran), best: f.money(headTail.best) })}</p>
+                )}
+                <p>{t('compare.sameBase')}</p>
+              </div>
             )}
-            <FloorGauge
-              key={String(printing)}
-              plan={{ value: difference.best.loss, label: t('compare.best') }}
-              floor={own.floor}
-              other={{ value: own.loss, label: t('compare.ran') }}
-              format={share}
-            />
-            <p className="muted small">{t('compare.sameBase')}</p>
           </>
         ) : best ? null : (
           <div className="row">
@@ -229,24 +279,22 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
         )}
       </section>
 
-      <div className={css.columns}>
-        {counted && <DifferenceTable actual={totals} best={best?.totals ?? null} />}
-        {!printing && projection}
+      <div className={counted ? css.columns : undefined}>
+        {counted && <DifferenceTable actual={totals} best={best?.totals ?? null} sound={sound} />}
+        {!printing && (
+          <div className="stack">
+            {projection}
+            {limits}
+          </div>
+        )}
       </div>
       {worst.length > 0 && (
         <div className={css.second}>
-          <CostlyRuns key={String(printing)} worst={worst} actual={ran.view} best={best} settings={batch.settings} />
+          <CostlyRuns key={String(printing)} worst={worst} actual={ran.view} best={best} settings={batch.settings} printing={printing} />
         </div>
       )}
       {printing && projection}
-      <section className={css.limits}>
-        <h3>{t('compare.limits.title')}</h3>
-        <ul>
-          <li>{t('compare.limits.rules')}</li>
-          <li>{t('compare.limits.data')}</li>
-          <li>{t('compare.limits.setups')}</li>
-        </ul>
-      </section>
+      {printing && limits}
     </article>
   )
 }

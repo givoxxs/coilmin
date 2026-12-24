@@ -18,9 +18,9 @@ export function DifferencesTable({ now, then }: { now: Settings; then: Settings 
       rowKey={(r) => String(r.n)}
       height={rows.length > 9 ? 320 : undefined}
       columns={[
-        { key: 'label', header: t('rules.rule'), cell: (r) => r.label },
-        { key: 'before', header: t('rules.now'), cell: (r) => <span className="muted">{r.before}</span> },
-        { key: 'after', header: t('rules.then'), cell: (r) => r.after },
+        { key: 'label', header: t('rules.rule'), width: 110, cell: (r) => r.label },
+        { key: 'before', header: t('rules.now'), width: 90, cell: (r) => <span className="muted">{r.before}</span> },
+        { key: 'after', header: t('rules.then'), width: 90, cell: (r) => r.after },
       ]}
     />
   )

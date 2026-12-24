@@ -46,14 +46,44 @@ export function byNeed(a: Advice, b: Advice): number {
   return gainB - gainA
 }
 
+const FLAT = 2.5 // so much higher the scale may get before the part that matters is too flat to read
+
 /**
- * Upper end of the loss scale. Some widths waste ten times more than the good ones, and a scale that shows them flattens
- * the part that matters, so those lines leave the chart at the top. Widths in stock always stay inside.
+ * Upper end of the loss scale. It shows the whole line if it can. Often some widths waste ten times more than the good
+ * ones and would flatten the part that matters; then the line leaves the scale at the top. Widths in stock stay inside.
  */
 export function topLoss(widths: readonly AdviceWidth[]): number {
   const losses = widths.map((w) => w.loss_pct)
   const stock = widths.filter((w) => w.in_stock).map((w) => w.loss_pct * 1.1)
-  return Math.min(Math.max(...losses), Math.max(3, Math.min(...losses) * 3, ...stock))
+  const [most, near] = [Math.max(...losses), Math.max(3, Math.min(...losses) * 3, ...stock)]
+  return most <= near * FLAT ? most : near
+}
+
+type Point = readonly [x: number, y: number]
+
+/** Cuts a line where it leaves the scale at the top: the parts inside, and from where to where it is above. */
+export function splitAtTop(points: readonly Point[], top: number): { inside: Point[][]; above: { from: number; to: number }[] } {
+  const inside: Point[][] = []
+  const above: { from: number; to: number }[] = []
+  let part: Point[] = []
+  let left = points[0]?.[0] ?? 0 // where it went out
+  points.forEach(([x, y], i) => {
+    const before = points[i - 1]
+    if (before && before[1] > top !== y > top) {
+      const crossing = before[0] + ((top - before[1]) / (y - before[1])) * (x - before[0])
+      part.push([crossing, top])
+      if (y > top) {
+        inside.push(part)
+        part = []
+        left = crossing
+      } else above.push({ from: left, to: crossing })
+    }
+    if (y <= top) part.push([x, y])
+  })
+  const last = points.at(-1)
+  if (part.length > 0) inside.push(part)
+  else if (last) above.push({ from: left, to: last[0] })
+  return { inside, above }
 }
 
 /** Round numbers of the user's unit inside the range, given back in millimetres. */

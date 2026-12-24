@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   currencyDigits, formatDate, formatDateTime, formatDuration, formatMoney, formatNumber, formatPercent, formatPrice,
-  formatThickness, formatWeight, formatWidth, sameCurrency,
+  formatThickness, formatWeight, formatWidth, sameCurrency, weightAsWritten,
 } from './format'
 import type { Units } from './units'
 
@@ -32,6 +32,12 @@ describe('formatting', () => {
     expect(plain(formatWeight(18500, metric, 'vi'))).toBe('18.500 kg')
     expect(plain(formatWeight(18500, vnd, 'vi'))).toBe('18,50 t')
     expect(plain(formatWeight(1000, inch, 'en'))).toBe('2,205 lb')
+  })
+
+  it('rounds a weight the way it is written, so that differences of two of them add up', () => {
+    expect([18499.5, 99.96, 12.34].map((kg) => weightAsWritten(kg, 'kg'))).toEqual([18500, 100, 12.3])
+    expect(weightAsWritten(18500.4, 't')).toBe(18500)
+    expect(plain(formatWeight(weightAsWritten(1000, 'lb'), inch, 'en'))).toBe('2,205 lb')
   })
 
   it('writes money with the digits people expect', () => {

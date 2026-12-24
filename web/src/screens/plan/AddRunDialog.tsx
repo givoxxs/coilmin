@@ -31,10 +31,11 @@ export function AddRunDialog({ batch, runs, onChoose, onClose }: {
 
   const columns = useMemo(
     (): Column<CoilRow>[] => [
-      { key: 'id', header: t('plan.add.coil'), sort: (c) => c.id, cell: (c) => <strong>{c.id}</strong> },
+      // what decides comes first, a phone shows no more than that at once
+      { key: 'id', header: t('plan.add.coil'), width: 84, sort: (c) => c.id, cell: (c) => <strong>{c.id}</strong> },
+      { key: 'thickness', header: t('plan.add.thickness'), unit: f.units.width, width: 94, align: 'right', sort: (c) => c.thickness_mm, cell: (c) => f.thickness(c.thickness_mm, { unit: false }) },
+      { key: 'width', header: t('plan.orders.width'), unit: f.units.width, width: 84, align: 'right', sort: (c) => c.width_mm, cell: (c) => f.width(c.width_mm, { unit: false }) },
       { key: 'grade', header: t('plan.add.grade'), width: 130, sort: (c) => c.grade, cell: (c) => c.grade },
-      { key: 'thickness', header: t('plan.add.thickness'), unit: f.units.width, width: 110, align: 'right', sort: (c) => c.thickness_mm, cell: (c) => f.thickness(c.thickness_mm, { unit: false }) },
-      { key: 'width', header: t('plan.orders.width'), unit: f.units.width, width: 90, align: 'right', sort: (c) => c.width_mm, cell: (c) => f.width(c.width_mm, { unit: false }) },
       { key: 'weight', header: t('plan.add.weight'), unit: f.units.weight, width: 100, align: 'right', sort: (c) => c.weight_kg, cell: (c) => f.weight(c.weight_kg, { unit: false }) },
       { key: 'location', header: t('plan.add.location'), width: 90, sort: (c) => c.location, cell: (c) => c.location },
     ],

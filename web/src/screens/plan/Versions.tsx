@@ -17,6 +17,9 @@ import css from './Versions.module.css'
 
 const ROOM_FOR_SHORT = 420 // on a phone the column stands under the name, so that the menu stays in view
 
+/** The costs of a plan that breaks rules are nothing to compare with. */
+const broken = (plan: PlanSummary) => (plan.feasible ? '' : 'muted')
+
 /** All plans of the batch, newest first. */
 export function Versions({ plans, shown, onOpen, onChanged }: {
   plans: readonly PlanSummary[]
@@ -47,6 +50,11 @@ export function Versions({ plans, shown, onOpen, onChanged }: {
               {f.dateTime(p.created_at)}
               {p.kind === 'edited' && `, ${t('plan.versions.edited')}`}
             </span>
+            {!wide && (
+              <span className="muted small">
+                {t('plan.versions.total')}: <span className="nowrap">{f.money(p.totals.total_cost)}</span>
+              </span>
+            )}
             {!wide && p.totals.orders_short > 0 && (
               <span className="small">
                 {t('plan.versions.short')}: {f.number(p.totals.orders_short)}
@@ -63,21 +71,19 @@ export function Versions({ plans, shown, onOpen, onChanged }: {
         align: 'right',
         cell: (p) => (
           <>
-            <div className="nowrap">{f.money(p.totals.metal_cost)}</div>
+            <div className={`nowrap ${broken(p)}`}>{f.money(p.totals.metal_cost)}</div>
             <div className="muted small">{f.percent(p.totals.metal_pct)}</div>
           </>
         ),
       },
-      {
-        key: 'total',
-        header: t('plan.versions.total'),
-        hint: t('plan.versions.totalHint'),
-        width: moneyWidth,
-        align: 'right',
-        cell: (p) => f.money(p.totals.total_cost),
-      },
       ...(wide
-        ? [{ key: 'short', header: t('plan.versions.short'), width: 58, align: 'right' as const, cell: (p: PlanSummary) => f.number(p.totals.orders_short) }]
+        ? [
+            {
+              key: 'total', header: t('plan.versions.total'), hint: t('plan.versions.totalHint'), width: moneyWidth, align: 'right' as const,
+              cell: (p: PlanSummary) => <span className={broken(p)}>{f.money(p.totals.total_cost)}</span>,
+            },
+            { key: 'short', header: t('plan.versions.short'), width: 58, align: 'right' as const, cell: (p: PlanSummary) => f.number(p.totals.orders_short) },
+          ]
         : []),
       {
         key: 'menu',
@@ -101,8 +107,8 @@ export function Versions({ plans, shown, onOpen, onChanged }: {
   )
 
   return (
-    <section ref={box} className={`panel ${css.versions}`} aria-label={t('plan.versions.title')}>
-      <h2>{t('plan.versions.title')}</h2>
+    <section ref={box} className={`panel ${css.versions}`} aria-labelledby="plan-versions">
+      <h2 id="plan-versions" tabIndex={-1}>{t('plan.versions.title')}</h2>
       <Table
         label={t('plan.versions.title')}
         columns={columns}

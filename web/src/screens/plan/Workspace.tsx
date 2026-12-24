@@ -2,7 +2,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { Batch, Issue } from '../../api/types'
 import { Button } from '../../components/Button'
 import { useI18n } from '../../i18n'
-import type { StripColors } from '../../lib/stripColors'
+import { assignStripColors } from '../../lib/stripColors'
 import { useFormat } from '../../lib/useFormat'
 import { AddRunDialog } from './AddRunDialog'
 import { DraftBar } from './DraftBar'
@@ -20,11 +20,11 @@ export type Locks = { coils: ReadonlySet<string>; toggle: (coil: string, locked:
  * The runs as coils drawn to scale beside the orders they serve. Choosing an order shows its strips, opening a run shows
  * its orders and lets it be changed; every change is priced by the server.
  */
-export function Workspace({ batch, saved, draft, colors, left = [], locks, onForbid, saveLabel, onSave, saveUnknown = false, tools }: {
+export function Workspace({ batch, saved, draft, children, left = [], locks, onForbid, saveLabel, onSave, saveUnknown = false, tools }: {
   batch: Batch
   saved: Priced // the runs without changes
   draft: Draft
-  colors: StripColors
+  children?: ReactNode
   left?: readonly Issue[]
   locks?: Locks
   onForbid?: (coil: string, order: string) => void
@@ -44,6 +44,12 @@ export function Workspace({ batch, saved, draft, colors, left = [], locks, onFor
   const priced = useMemo(
     () => (draft.priced ? { ...draft.priced, runs: reuse(saved.runs, draft.priced.runs) } : saved),
     [draft.priced, saved],
+  )
+  // from the unchanged plan: an order keeps its colour while the plan is being changed. Orders without a strip get one
+  // too, for the moment somebody adds them by hand
+  const colors = useMemo(
+    () => assignStripColors([...saved.runs.values(), ...batch.orders.map(({ id }) => ({ strips: [{ order: id, count: 1 }] }))]),
+    [saved.runs, batch.orders],
   )
   const coils = useMemo(() => new Map(batch.coils.map((c) => [c.id, c])), [batch.coils])
   const orders = useMemo(() => new Map(priced.orders.map((o) => [o.id, o])), [priced.orders])
@@ -109,7 +115,7 @@ export function Workspace({ batch, saved, draft, colors, left = [], locks, onFor
             </div>
           </div>
           {items.length === 0 && <p className={`panel muted ${css.none}`}>{t('plan.runs.none')}</p>}
-          <div className={picked ? css.picking : undefined}>
+          <div>
             {groups.map((group) => (
               <section key={group.key} className={css.group}>
                 <h3>
@@ -125,7 +131,7 @@ export function Workspace({ batch, saved, draft, colors, left = [], locks, onFor
                       .join(', ')}
                   </span>
                 </h3>
-                <div className="panel">
+                <div className={`panel ${css.setups}`}>
                   {group.setups.map((setup) => (
                     <div key={setup[0]?.row.key} className={css.setup}>
                       <div className={css.setupName}>
@@ -174,6 +180,7 @@ export function Workspace({ batch, saved, draft, colors, left = [], locks, onFor
           left={left}
         />
       </div>
+      {children}
       {draft.active && <DraftBar {...{ draft, saveLabel, onSave, saveUnknown }} settings={batch.settings} />}
       {adding && (
         <AddRunDialog

@@ -9,12 +9,12 @@
 
 .name {
   fill: var(--ink-2);
-  font: 400 12px var(--sans);
+  font: 400 13px var(--sans);
 }
 
 .value {
   fill: var(--ink);
-  font: 600 16px var(--cond);
+  font: 600 17px var(--cond);
 }
 
 .gapText {
@@ -23,6 +23,51 @@
 
 .tick {
   fill: var(--ink-2);
-  font: 500 11px var(--cond);
+  font: 500 12px var(--cond);
   text-anchor: middle;
+}
+
+.ground {
+  fill: var(--surface);
+}
+
+.hatch {
+  fill: var(--line-strong);
+}
+
+.track {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.floor {
+  fill: var(--line-strong);
+}
+
+.gap {
+  fill: var(--gap);
+}
+
+.planLine,
+.otherLine,
+.floorLine {
+  stroke: var(--action);
+  stroke-width: 2;
+}
+
+.otherLine {
+  stroke: var(--ink-2);
+  stroke-dasharray: 3 2;
+}
+
+.floorLine {
+  stroke: var(--floor);
+}
+
+.gapLine {
+  stroke: var(--gap);
+}
+
+.tickLine {
+  stroke: var(--control);
 }

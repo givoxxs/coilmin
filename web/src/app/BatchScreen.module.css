@@ -1,7 +1,13 @@
 .head {
-  margin: calc(-1 * var(--s5)) calc(-1 * var(--gutter)) var(--s5);
+  margin: calc(-1 * var(--s4)) calc(-1 * var(--gutter)) var(--s5);
   padding: var(--s3) var(--gutter) 0;
+  border-bottom: 1px solid var(--line);
   background: var(--surface);
+}
+
+/* its line runs to both edges of the page, so the tabs need none */
+.head > nav {
+  border-bottom: 0;
 }
 
 .top {
@@ -25,17 +31,8 @@
 
 .name input {
   width: min(440px, 80vw);
-  font-family: var(--cond);
   font-size: var(--t-title);
   font-weight: 600;
-}
-
-.tag {
-  padding: 1px 6px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  color: var(--ink-2);
-  font-size: var(--t-small);
 }
 
 .state {

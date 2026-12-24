@@ -6,12 +6,9 @@
   gap: var(--s3) var(--s6);
 }
 
-.head h2 {
-  font-size: var(--t-title);
-}
-
 .head p {
-  max-width: 90ch;
+  max-width: 100ch;
+  margin-top: var(--s1);
 }
 
 .step {
@@ -19,16 +16,23 @@
 }
 
 .working {
-  padding: var(--s4) var(--s5);
+  display: grid;
+  gap: var(--s2);
+  padding: var(--panel-pad);
 }
 
 .panels {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(540px, 100%), 1fr));
   gap: var(--s4);
+}
+
+/* an open table makes one panel much longer than the other */
+.panels:has(details[open]) {
   align-items: start;
 }
 
+/* the old figures stay readable while new ones are worked out; the panel above says so */
 .panels[aria-busy='true'] {
-  opacity: 0.5;
+  cursor: progress;
 }

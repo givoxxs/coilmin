@@ -119,7 +119,7 @@ export function ConfirmDialog({ open, title, confirm, danger, disabled, width, o
           <Button onClick={close} data-autofocus={danger}>
             {t('do.cancel')}
           </Button>
-          <Button look={danger ? 'danger' : 'primary'} busy={busy} disabled={disabled} onClick={run} data-autofocus={!danger}>
+          <Button look={danger ? 'danger' : 'primary'} className={danger ? css.delete : undefined} busy={busy} disabled={disabled} onClick={run} data-autofocus={!danger}>
             {confirm}
           </Button>
         </>

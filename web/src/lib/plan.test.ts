@@ -27,6 +27,18 @@ describe('assignStripColors', () => {
     expect(new Set(many.values()).size).toBe(STRIP_COLORS.length)
   })
 
+  it('separates physical neighbours even when the counts are sorted by order id', () => {
+    const strips = Array.from({ length: 20 }, (_, i) => ({ order: String(i).padStart(2, '0'), count: 1 }))
+    const pieces = [0, 12, 1, 13, 2, 14, 3, 15, 4, 16, 5, 17, 6, 18, 7, 19, 8, 9, 10, 11].map(
+      (i) => ({ kind: 'strip' as const, order: String(i).padStart(2, '0') }),
+    )
+    const assigned = assignStripColors([{ strips, pieces }])
+    for (const [i, piece] of pieces.entries()) {
+      const next = pieces[i + 1]
+      if (next) expect(assigned.get(piece.order)).not.toBe(assigned.get(next.order))
+    }
+  })
+
   it('gives an order without strips a grey', () => {
     expect(STRIP_COLORS.map((c) => c.fill)).not.toContain(stripColor(colors, 'nobody').fill)
   })

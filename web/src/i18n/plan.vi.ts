@@ -13,7 +13,7 @@ export const planVi: Translation<typeof planEn> = {
   'plan.startRest': 'Lập lại phần còn lại',
   'plan.again': 'Lập lại kế hoạch',
   'plan.failed': 'Lần tìm này không cho ra kế hoạch',
-  'plan.scope.title': 'Những gì sẽ được lập kế hoạch',
+  'plan.scope.title': 'Phạm vi lập kế hoạch',
   'plan.scope.coils': '{coils}, tổng {weight}',
   'plan.scope.orders': '{orders}, tổng {weight}',
   'plan.scope.stock': { other: '{count} loại dải trữ kho có thể dùng để lấp chỗ trống trên khổ cuộn' },
@@ -27,7 +27,7 @@ export const planVi: Translation<typeof planEn> = {
   'plan.exclusions.title': 'Đơn và cuộn không ghép với nhau',
   'plan.exclusions.item': 'Đơn {order} từ cuộn {coil}',
   'plan.exclusions.remove': 'Cho phép lại đơn {order} trên cuộn {coil}',
-  'plan.time.title': 'Tìm trong bao lâu',
+  'plan.time.title': 'Thời gian tìm',
   'plan.time.short': 'Xem nhanh',
   'plan.time.normal': 'Đủ cho hầu hết các ngày',
   'plan.time.long': 'Cho đợt lớn hoặc giá trị cao',
@@ -58,8 +58,7 @@ export const planVi: Translation<typeof planEn> = {
 
   // --- the result ---
   'plan.loses': 'Kế hoạch này hao hụt {money}, bằng {percent} giá trị kim loại',
-  'plan.aboveFloor':
-    'Theo các quy tắc này, không kế hoạch nào hao hụt ít hơn {floor} ({percent}), nên nhiều nhất chỉ còn {open} có thể tiết kiệm thêm.',
+  'plan.figure.floor': '{percent}, theo các quy tắc này không kế hoạch nào hao hụt ít hơn',
   'plan.atFloor': 'Theo các quy tắc này, không kế hoạch nào hao hụt ít hơn, nên về kim loại không còn gì để tiết kiệm thêm.',
   'plan.belowFloor': 'Kế hoạch tuân thủ mọi quy tắc hao hụt ít nhất {floor}. Kế hoạch này thấp hơn chỉ vì vi phạm quy tắc.',
   'plan.noFloor':
@@ -81,6 +80,7 @@ export const planVi: Translation<typeof planEn> = {
     'Chi phí, mức sàn hoặc quy tắc đã nêu không đúng khi tính lại lần thứ hai. Đây là lỗi của Coilmin, không phải của dữ liệu. Hãy lập lại kế hoạch và gửi tệp chứng nhận cho người phụ trách Coilmin.',
   'plan.refused.loses': 'Con số chưa được xác nhận: hao hụt {money}, bằng {percent} giá trị kim loại',
   'plan.broken': { other: 'Kế hoạch này vi phạm {count} quy tắc' },
+  'plan.senseless': 'Không tính được hao hụt của kế hoạch này vì có dải rộng hơn cuộn',
   'plan.brokenText': 'Kế hoạch đã được sửa tay và lưu nguyên như vậy. Các lần xả liên quan được đánh dấu bên dưới.',
   'plan.early.title': 'Phần lớn không phải kim loại hao hụt mà là đơn hàng chưa được cắt',
   'plan.early.text':
@@ -92,13 +92,14 @@ export const planVi: Translation<typeof planEn> = {
   'plan.excluded.again': 'Lập lại kế hoạch',
 
   // --- where the money goes ---
-  'plan.money.title': 'Tiền mất vào đâu',
+  'plan.below': 'Các phần ở dưới',
+  'plan.money.title': 'Phân tích chi phí',
   'plan.money.metal': 'Hao hụt kim loại',
   'plan.money.total': 'Tổng chi phí',
   'plan.money.floor': 'mức sàn đã chứng minh {floor}',
   'plan.money.note':
     'Khi đã tìm đủ lâu, mức sàn cho kim loại khá sát: kế hoạch thực tế có thể đến gần. Mức sàn cho tổng chi phí thì lỏng, vì khó chứng minh cần ít nhất bao nhiêu lần gá dao. Khoảng cách ở đó không có nghĩa là có kế hoạch rẻ hơn.',
-  'plan.limits.title': 'Những gì mức sàn không bao gồm',
+  'plan.limits.title': 'Giới hạn của mức sàn',
   'plan.limits.rules':
     'Những quy tắc bạn chưa ghi vào. Nếu một cuộn đã được giữ chỗ hay hai đơn không được chung cuộn, Coilmin chỉ biết qua thẻ Quy tắc và Dữ liệu.',
   'plan.limits.data': 'Dữ liệu sai. Cuộn hẹp hơn hoặc nhẹ hơn danh sách sẽ làm thay đổi cả kế hoạch lẫn mức sàn.',
@@ -106,7 +107,7 @@ export const planVi: Translation<typeof planEn> = {
   'plan.limits.total': 'Cuộn khác. Mức sàn đúng cho các cuộn của đợt này. Khổ khác có thể hao hụt ít hơn, xem thẻ Mua cuộn.',
 
   // --- versions and files ---
-  'plan.versions.title': 'Các bản kế hoạch',
+  'plan.versions.title': 'Phiên bản kế hoạch',
   'plan.versions.name': 'Tên',
   'plan.versions.loss': 'Hao hụt kim loại',
   'plan.versions.total': 'Tổng chi phí',
@@ -130,7 +131,7 @@ export const planVi: Translation<typeof planEn> = {
     'Chứa kế hoạch, dữ liệu và chứng minh mức sàn. Bất kỳ ai, ví dụ khách hàng hay kiểm toán viên, có thể mở trang này và tính lại tất cả mà không cần máy chủ này.',
   'plan.files.certificateBad': 'Không hợp lệ cho kế hoạch này. Trang cho thấy điểm nào không đúng.',
   'plan.files.refused': 'Kế hoạch này không có phiếu và bảng, vì chương trình kiểm tra độc lập bác bỏ nó.',
-  'plan.files.broken': 'Có thể có lần xả vi phạm quy tắc. Hãy xem các chỗ được đánh dấu bên dưới trước khi cắt theo phiếu.',
+  'plan.files.broken': 'Có thể có lần xả vi phạm quy tắc. Hãy xem các chỗ được đánh dấu trong danh sách lần xả trước khi cắt theo phiếu.',
   'plan.files.look': 'Mở',
   'plan.files.page': 'Trang',
 
@@ -277,7 +278,7 @@ export const planVi: Translation<typeof planEn> = {
   'compare.broken.more': { other: 'và {count} vi phạm nữa' },
   'compare.impossible.title': { other: 'Kế hoạch đã chạy có {count} lần xả không thể cắt được' },
   'compare.impossible.text':
-    'Cuộn {coils}: các dải rộng hơn cuộn. Không tính được hao hụt của chúng nên các con số bên dưới là sai. Hãy sửa kế hoạch đã chạy, hoặc khổ cuộn ở thẻ Dữ liệu.',
+    'Cuộn {coils}: các dải rộng hơn cuộn. Không tính được hao hụt của chúng nên không có con số hao hụt cho kế hoạch đã chạy. Hãy sửa kế hoạch đã chạy, hoặc khổ cuộn ở thẻ Dữ liệu.',
   'compare.leftOut.title': { other: 'Kế hoạch đã chạy bỏ trống {count} đơn hàng' },
   'compare.leftOut.text':
     'Phần này được tính là giao thiếu, làm hao hụt bên dưới tăng thêm {money}. Đơn không thuộc ngày này sẽ làm so sánh thiếu công bằng: hãy bỏ chúng ở thẻ Dữ liệu rồi lập lại kế hoạch.',
@@ -285,6 +286,7 @@ export const planVi: Translation<typeof planEn> = {
   'compare.stale.title': 'Dữ liệu đã thay đổi kể từ khi lập “{name}”',
   'compare.stale.text':
     'Các lần xả của nó đã được tính lại theo dữ liệu hiện tại. Kế hoạch mới có thể tốt hơn, nên phần tránh được có thể lớn hơn con số ở đây.',
+  'compare.notCalculated': 'Không tính được hao hụt của kế hoạch đã chạy',
   'compare.lost': 'Kế hoạch đã chạy hao hụt {money}, bằng {percent} giá trị kim loại',
   'compare.avoidable':
     'Với cùng đơn hàng và cuộn, kế hoạch Coilmin hao hụt {best}. Vậy theo các quy tắc đã nhập, tránh được {money}, bằng {percent} phần hao hụt.',
@@ -294,6 +296,9 @@ export const planVi: Translation<typeof planEn> = {
   'compare.shortagePart': 'Trong phần tránh được, {money} là khoản tính cho các đơn giao thiếu, {metal} là kim loại.',
   'compare.shortageOnly':
     'Toàn bộ là khoản tính cho các đơn giao thiếu: nhiều hơn kế hoạch Coilmin {money}. Riêng kim loại, kế hoạch đã chạy hao hụt ít hơn {metal}.',
+  'compare.figure.less': 'ít hơn {percent}',
+  'compare.figure.more': 'nhiều hơn {percent}',
+  'compare.figure.metal': 'trong đó {metal} là kim loại',
   'compare.ran': 'Đã chạy',
   'compare.headTail':
     'Các con số này chưa gồm phế đầu và đuôi cuộn: {ran} ở kế hoạch đã chạy, {best} ở kế hoạch Coilmin.',
@@ -307,7 +312,8 @@ export const planVi: Translation<typeof planEn> = {
   'compare.outdated':
     '“{name}” không còn khớp với cuộn, đơn hàng và quy tắc hiện tại nên không so sánh được. Hãy tìm kế hoạch mới.',
   'compare.findPlan': 'Tìm kế hoạch',
-  'compare.costs.title': 'Chênh lệch từ đâu ra',
+  'compare.costs.title': 'Chi tiết chênh lệch',
+  'compare.costs.ran': 'Chi phí của kế hoạch đã chạy',
   'compare.costs.difference': 'Chênh lệch',
   'compare.amount.coils': 'Số cuộn dùng',
   'compare.amount.setups': 'Số lần gá dao',
@@ -316,7 +322,7 @@ export const planVi: Translation<typeof planEn> = {
   'compare.amount.delivered': 'Giao cho đơn hàng',
   'compare.amount.short': 'Đơn thiếu',
   'compare.amount.missing': 'Khối lượng thiếu',
-  'compare.year.title': 'Một năm có thể là bao nhiêu?',
+  'compare.year.title': 'Ước tính theo năm',
   'compare.year.text': 'Ngày này có thể tiết kiệm được {money} kim loại. Không tính khoản cho đơn thiếu, thao tác cuộn và gá dao.',
   'compare.year.headTailLess': 'Trong đó {money} là do bớt phế đầu và đuôi cuộn.',
   'compare.year.headTailMore': 'Đã trừ {money} vì kế hoạch Coilmin có nhiều phế đầu và đuôi cuộn hơn.',
@@ -332,14 +338,14 @@ export const planVi: Translation<typeof planEn> = {
   'compare.why.stock': '{money}: {weight} cắt thành dải chưa ai đặt',
   'compare.same.unused': 'Kế hoạch Coilmin không dùng cuộn này.',
   'compare.same.loses': 'Trong kế hoạch Coilmin, cuộn này hao hụt {money}.',
-  'compare.limits.title': 'Những gì phép so sánh này không biết được',
+  'compare.limits.title': 'Giới hạn của phép so sánh',
   'compare.limits.rules': 'Những lý do không được ghi thành quy tắc, như cuộn giữ cho khách, dao hỏng hay đơn gấp.',
   'compare.limits.data': 'Cuộn và đơn hàng nhập ở đây có đúng của ngày đó không. Cả hai bên đều tính từ cùng danh sách.',
   'compare.limits.setups':
     'Thực tế tránh được bao nhiêu lần gá dao. Mức sàn ở trên nói về kim loại, không phải thời gian dây chuyền.',
 
   // --- widths to buy ---
-  'buying.title': 'Khổ cuộn nào hao hụt ít nhất',
+  'buying.title': 'Phân tích khổ cuộn',
   'buying.intro':
     'Với các đơn đang mở của từng mác và độ dày: hao hụt kim loại có thể thấp đến đâu nếu cắt tất cả từ cuộn cùng một khổ. Vật liệu chưa có khổ phù hợp trong kho đứng trước, sau đó đến vật liệu có lợi nhiều nhất.',
   'buying.assumes.title': 'Đây là so sánh khổ rộng, không phải kế hoạch',
@@ -370,6 +376,6 @@ export const planVi: Translation<typeof planEn> = {
   'buying.stock': 'Khổ có trong kho',
   'buying.noStock': 'không có',
   'buying.tooNarrow': 'quá hẹp cho đơn rộng nhất',
-  'buying.clipped': 'Chỗ nào hao hụt trên {top}, đường vẽ ra khỏi biểu đồ. Bảng có đủ mọi giá trị.',
+  'buying.clipped': 'trên {top}: ngoài thang đo, xem số trong bảng',
   'buying.asTable': 'Tất cả khổ rộng dạng bảng',
 }

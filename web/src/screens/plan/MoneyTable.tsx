@@ -1,5 +1,6 @@
 import type { CostPart, PlanSummary } from '../../api/types'
 import { useI18n } from '../../i18n'
+import { NO_VALUE } from '../../lib/format'
 import { useFormat } from '../../lib/useFormat'
 import { figures, lossOf } from './figures'
 import css from './MoneyTable.module.css'
@@ -9,12 +10,15 @@ export const METAL_PARTS: CostPart[] = ['trim', 'remnant', 'stock_strips', 'retu
 export const OTHER_PARTS: CostPart[] = ['head_tail', 'handling', 'setup']
 
 /** Where the money goes: every kind of cost with its bar, the metal loss apart from the rest because only it has a tight floor. */
-export function MoneyTable({ plan: { totals, verified } }: { plan: PlanSummary }) {
+export function MoneyTable({ plan: { totals, verified }, senseless = false }: {
+  plan: PlanSummary
+  senseless?: boolean // strips wider than their coil: what the metal costs is then not known
+}) {
   const { t } = useI18n()
   const f = useFormat()
   const metal = lossOf(totals, f.units.currency)
   const total = figures(totals.total_cost, totals.total_floor, totals.metal_value, f.units.currency)
-  const refused = verified === false
+  const doubtful = verified === false || senseless
   const most = Math.max(...Object.values(totals.breakdown), 1e-9)
 
   const amounts: Record<CostPart, string> = {
@@ -30,14 +34,15 @@ export function MoneyTable({ plan: { totals, verified } }: { plan: PlanSummary }
   const row = (part: CostPart) => {
     const value = totals.breakdown[part]
     if (value === undefined) return null // an old plan, which counts it as handling
+    const unknown = senseless && METAL_PARTS.includes(part)
     return (
-      <tr key={part} className={value < 0.005 ? css.none : undefined}>
+      <tr key={part} className={unknown || value < 0.005 ? css.none : undefined}>
         <th scope="row">{t(`cost.${part}`)}</th>
-        <td className={css.amount}>{amounts[part]}</td>
+        <td className={css.amount}>{unknown ? NO_VALUE : amounts[part]}</td>
         <td className={css.bar} aria-hidden="true">
-          <span style={{ width: `${(value / most) * 100}%` }} />
+          <span style={{ width: `${unknown ? 0 : (value / most) * 100}%` }} />
         </td>
-        <td>{f.money(value)}</td>
+        <td>{unknown ? NO_VALUE : f.money(value)}</td>
       </tr>
     )
   }
@@ -45,17 +50,17 @@ export function MoneyTable({ plan: { totals, verified } }: { plan: PlanSummary }
     <tr className={css.sum}>
       <th scope="row" colSpan={3}>
         {label}
-        {!refused && (
+        {!doubtful && (
           <span className={css.sumFloor}>{floor === null ? t('gauge.noFloor') : t('plan.money.floor', { floor: f.money(floor) })}</span>
         )}
       </th>
-      <td>{f.money(value)}</td>
+      <td>{senseless ? NO_VALUE : f.money(value)}</td>
     </tr>
   )
 
   return (
     <section className={`panel ${css.money}`} aria-labelledby="plan-money">
-      <h2 id="plan-money">{t('plan.money.title')}</h2>
+      <h2 id="plan-money" tabIndex={-1}>{t('plan.money.title')}</h2>
       <table>
         <tbody>
           {METAL_PARTS.map(row)}
@@ -64,7 +69,7 @@ export function MoneyTable({ plan: { totals, verified } }: { plan: PlanSummary }
           {sum(t('plan.money.total'), total.loss, total.floor)}
         </tbody>
       </table>
-      {!refused && (
+      {!doubtful && (
         <>
           <p className="muted small">{t('plan.money.note')}</p>
           <details>

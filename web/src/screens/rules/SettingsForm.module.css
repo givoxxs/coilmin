@@ -7,23 +7,23 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--s4);
+  gap: var(--s3);
 }
 
 .section > h2 + p {
-  margin-top: calc(-1 * var(--s3));
+  margin-top: calc(-1 * var(--s2));
 }
 
 .section + .section {
-  padding-top: var(--s5);
+  padding-top: var(--s6);
   border-top: 1px solid var(--line);
 }
 
 /* one rule per line: name, value, what it does */
 .section .rule {
   display: grid;
-  grid-template-columns: 220px 190px minmax(0, 1fr);
-  gap: var(--s1) var(--s4);
+  grid-template-columns: 220px 176px minmax(0, 560px);
+  gap: var(--s1) var(--s5);
   align-items: start;
 }
 
@@ -35,6 +35,8 @@
 
 .section .rule > label {
   padding-top: 7px;
+  font-size: var(--t-body);
+  line-height: 20px;
 }
 
 .section .rule > [role='alert'] {
@@ -45,9 +47,9 @@
 .section .rule > [id$='-hint'] {
   grid-row: 1;
   grid-column: 3;
-  max-width: 72ch;
-  padding-top: 7px;
-  font-size: var(--t-table);
+  max-width: none;
+  padding-top: 8px;
+  line-height: 19px;
 }
 
 .example {
@@ -68,6 +70,10 @@
   margin-top: 2px;
 }
 
+.block :global(.small) {
+  max-width: none;
+}
+
 .odd {
   color: var(--gap-ink);
 }
@@ -76,13 +82,19 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--s2);
-  margin: calc(-1 * var(--s2)) 0 0 236px;
+  margin: calc(-1 * var(--s1)) 0 0 240px;
 }
 
 .block {
   display: flex;
   flex-direction: column;
   gap: var(--s2);
+  width: 100%;
+  max-width: 840px;
+}
+
+.block > h3 + p {
+  margin-top: calc(-1 * var(--s1));
 }
 
 .add {
@@ -90,10 +102,6 @@
   flex-wrap: wrap;
   align-items: end;
   gap: var(--s3);
-}
-
-.short {
-  width: 240px;
 }
 
 .short input {
@@ -134,4 +142,15 @@
   .presets {
     margin-left: 0;
   }
+}
+
+.section > h2 {
+  padding-left: var(--s2);
+  border-left: 3px solid var(--action);
+}
+
+.rule:focus-within {
+  background: var(--hover);
+  box-shadow: 0 0 0 var(--s1) var(--hover);
+  border-radius: var(--r-sm);
 }

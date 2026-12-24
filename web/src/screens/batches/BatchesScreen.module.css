@@ -3,12 +3,17 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s3);
-  margin-bottom: var(--s4);
+  margin-bottom: var(--s5);
 }
 
 .name {
+  margin-right: var(--s2);
   color: var(--ink);
+  font-size: var(--t-body);
   font-weight: 600;
+  overflow-wrap: anywhere;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
 }
 
 .running {
@@ -19,4 +24,9 @@
 .short {
   color: var(--problem);
   font-weight: 600;
+}
+
+.name:hover {
+  color: var(--action-strong);
+  text-decoration-color: currentColor;
 }

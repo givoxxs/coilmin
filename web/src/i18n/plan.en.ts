@@ -13,7 +13,7 @@ export const planEn = {
   'plan.startRest': 'Re-plan the rest',
   'plan.again': 'Plan again',
   'plan.failed': 'The search did not give a plan',
-  'plan.scope.title': 'What will be planned',
+  'plan.scope.title': 'Scope',
   'plan.scope.coils': '{coils} with {weight}',
   'plan.scope.orders': '{orders} for {weight}',
   'plan.scope.stock': { one: '{count} stock strip that may fill up free width', other: '{count} stock strips that may fill up free width' },
@@ -28,7 +28,7 @@ export const planEn = {
   'plan.exclusions.title': 'Order and coil kept apart',
   'plan.exclusions.item': 'Order {order} from coil {coil}',
   'plan.exclusions.remove': 'Allow order {order} on coil {coil} again',
-  'plan.time.title': 'How long to search',
+  'plan.time.title': 'Search time',
   'plan.time.short': 'A first look',
   'plan.time.normal': 'Good for most days',
   'plan.time.long': 'For large or valuable batches',
@@ -59,7 +59,7 @@ export const planEn = {
 
   // --- the result ---
   'plan.loses': 'This plan loses {money}, {percent} of the metal value',
-  'plan.aboveFloor': 'No plan under these rules can lose less than {floor} ({percent}), so at most {open} is still on the table.',
+  'plan.figure.floor': '{percent}, no plan under these rules can lose less',
   'plan.atFloor': 'No plan under these rules can lose less, so nothing is left on the table in metal.',
   'plan.belowFloor': 'A plan that keeps all rules loses at least {floor}. This one gets below only because it breaks some.',
   'plan.noFloor':
@@ -81,6 +81,7 @@ export const planEn = {
     'The stated cost, floor or rules do not hold when they are calculated a second time. This is an error in Coilmin, not in your data. Plan again, and send the certificate file to whoever looks after this Coilmin.',
   'plan.refused.loses': 'Stated, but not confirmed: a loss of {money}, {percent} of the metal value',
   'plan.broken': { one: 'This plan breaks {count} rule', other: 'This plan breaks {count} rules' },
+  'plan.senseless': 'The loss of this plan cannot be calculated: strips are wider than their coil',
   'plan.brokenText': 'It was changed by hand and saved as it is. The runs concerned are marked below.',
   'plan.early.title': 'Most of this is not lost metal but orders that got none',
   'plan.early.text':
@@ -92,13 +93,14 @@ export const planEn = {
   'plan.excluded.again': 'Plan again',
 
   // --- where the money goes ---
-  'plan.money.title': 'Where the money goes',
+  'plan.below': 'Further down',
+  'plan.money.title': 'Cost breakdown',
   'plan.money.metal': 'Metal loss',
   'plan.money.total': 'All costs',
   'plan.money.floor': 'proven floor {floor}',
   'plan.money.note':
     'After a search of normal length the floor for metal is tight: a real plan can come close to it. The floor for all costs is loose, because nobody can prove well how few setups are enough. A gap there does not mean that a cheaper plan exists.',
-  'plan.limits.title': 'What the floor does not cover',
+  'plan.limits.title': 'Limits of the floor',
   'plan.limits.rules':
     'Rules you did not write down. If a coil is reserved or two orders may not share a coil, Coilmin only knows it from the Rules and Data tabs.',
   'plan.limits.data': 'Wrong data. A coil that is narrower or lighter than the list says changes the plan and the floor.',
@@ -131,7 +133,7 @@ export const planEn = {
     'Contains the plan, the data and the proof of the floor. Anybody can open the page and recalculate everything without this server, for example a customer or an auditor.',
   'plan.files.certificateBad': 'Not valid for this plan. The page shows what does not hold.',
   'plan.files.refused': 'There are no tickets and tables for this plan, because the independent checker rejects it.',
-  'plan.files.broken': 'Some runs may break rules. Look at the marks below before anybody cuts from these tickets.',
+  'plan.files.broken': 'Some runs may break rules. Look at the marks in the list of runs before anybody cuts from these tickets.',
   'plan.files.look': 'Open',
   'plan.files.page': 'Page',
 
@@ -278,7 +280,7 @@ export const planEn = {
   'compare.broken.more': { one: 'and {count} more', other: 'and {count} more' },
   'compare.impossible.title': { one: 'What was run contains {count} run that cannot be cut', other: 'What was run contains {count} runs that cannot be cut' },
   'compare.impossible.text':
-    'Coil {coils}: the strips are wider than the coil. Their loss cannot be calculated, so the figures below are wrong. Correct what was run, or the width of the coil on the Data tab.',
+    'Coil {coils}: the strips are wider than the coil. Their loss cannot be calculated, so none is shown for what was run. Correct what was run, or the width of the coil on the Data tab.',
   'compare.leftOut.title': { one: '{count} order got nothing from what was run', other: '{count} orders got nothing from what was run' },
   'compare.leftOut.text':
     'That counts as short and adds {money} to the loss below. Orders that were not meant for this day make the comparison unfair: take them out on the Data tab, then plan again.',
@@ -286,6 +288,7 @@ export const planEn = {
   'compare.stale.title': 'The data has changed since “{name}” was made',
   'compare.stale.text':
     'Its runs were calculated again with the data of today. A new plan would probably be better, so the avoidable part may be larger than shown.',
+  'compare.notCalculated': 'The loss of what was run cannot be calculated',
   'compare.lost': 'What was run lost {money}, {percent} of the metal value',
   'compare.avoidable':
     'The Coilmin plan loses {best} for the same orders and coils. So {money} was avoidable under the rules as they are entered, {percent} of the loss.',
@@ -295,6 +298,9 @@ export const planEn = {
   'compare.shortagePart': '{money} of the avoidable part is the charge for orders that came out short, {metal} is metal.',
   'compare.shortageOnly':
     'All of it is the charge for orders that came out short: {money} more than in the Coilmin plan. In metal alone, what was run lost {metal} less.',
+  'compare.figure.less': '{percent} less',
+  'compare.figure.more': '{percent} more',
+  'compare.figure.metal': '{metal} of it metal',
   'compare.ran': 'What was run',
   'compare.headTail':
     'Head and tail scrap is not part of these figures: {ran} in what was run, {best} in the Coilmin plan.',
@@ -307,7 +313,8 @@ export const planEn = {
   'compare.noPlan': 'There is no usable plan to compare with yet. Find one first, it takes a minute.',
   'compare.outdated': '“{name}” no longer fits the coils, orders and rules of today, so it cannot be compared. Find a new plan.',
   'compare.findPlan': 'Find a plan',
-  'compare.costs.title': 'Where the difference comes from',
+  'compare.costs.title': 'Difference in detail',
+  'compare.costs.ran': 'Costs of what was run',
   'compare.costs.difference': 'Difference',
   'compare.amount.coils': 'Coils used',
   'compare.amount.setups': 'Setups',
@@ -316,7 +323,7 @@ export const planEn = {
   'compare.amount.delivered': 'Delivered to orders',
   'compare.amount.short': 'Orders short',
   'compare.amount.missing': 'Missing weight',
-  'compare.year.title': 'What could this be in a year?',
+  'compare.year.title': 'Annual estimate',
   'compare.year.text': 'This day could have saved {money} of metal. Charges for short orders, coil handling and setups are not counted here.',
   'compare.year.headTailLess': 'It includes {money} for less head and tail scrap.',
   'compare.year.headTailMore': 'The {money} for more head and tail scrap in the Coilmin plan are already taken off.',
@@ -333,7 +340,7 @@ export const planEn = {
   'compare.why.stock': '{money}: {weight} was cut into strips nobody has ordered',
   'compare.same.unused': 'The Coilmin plan does not use this coil.',
   'compare.same.loses': 'In the Coilmin plan this coil loses {money}.',
-  'compare.limits.title': 'What this comparison cannot know',
+  'compare.limits.title': 'Comparison limitations',
   'compare.limits.rules':
     'Reasons that are not written down as rules, such as a coil kept for a customer, a broken knife or a rush order.',
   'compare.limits.data':
@@ -341,7 +348,7 @@ export const planEn = {
   'compare.limits.setups': 'How well setups could really be avoided. The proven floor above is about metal, not about line time.',
 
   // --- widths to buy ---
-  'buying.title': 'Which coil widths would lose least',
+  'buying.title': 'Coil width analysis',
   'buying.intro':
     'For the open orders of each grade and thickness: how low the metal loss could get if all of it were cut from coils of one width. Materials without a fitting width in stock come first, then those with the most to gain.',
   'buying.assumes.title': 'This compares widths, it is not a plan',
@@ -374,6 +381,6 @@ export const planEn = {
   'buying.stock': 'Widths in stock',
   'buying.noStock': 'none',
   'buying.tooNarrow': 'too narrow for the widest order',
-  'buying.clipped': 'Where more than {top} is lost, the line leaves the chart. The table has all values.',
+  'buying.clipped': 'above {top}: off the scale, see the table',
   'buying.asTable': 'All widths as a table',
 } as const satisfies Record<string, Entry>

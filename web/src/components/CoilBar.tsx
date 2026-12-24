@@ -1,8 +1,8 @@
-import { type KeyboardEvent, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ViewOrder, ViewRun } from '../api/types'
 import { useI18n } from '../i18n'
 import { type CoilGroup, groupPieces, usedShare } from '../lib/coilGroups'
-import { textWidth, useFontsReady } from '../lib/measure'
+import { STRIP_FONT, textWidth, useFontsReady } from '../lib/measure'
 import { stripColor, type StripColors } from '../lib/stripColors'
 import { type Format, useFormat } from '../lib/useFormat'
 import { useWidth } from '../lib/useWidth'
@@ -21,11 +21,13 @@ export type CoilBarProps = {
   scaleMm?: number
   /** Adds the customer to the details. */
   orders?: ReadonlyMap<string, Pick<ViewOrder, 'customer'>>
-  /** The strips of this order stand out, everything else steps back. */
+  /** The strips of this order get a frame. */
   selected?: string | null
   onSelect?: (order: string) => void
   /** Lower and without the line of order names, for long lists. */
   dense?: boolean
+  /** On paper nobody can point at a strip: the orders whose name did not fit are written below. */
+  spelled?: boolean
 }
 
 /**
@@ -33,7 +35,7 @@ export type CoilBarProps = {
  * their order with their width, a kept leftover dotted. The narrow bar at the right is the length of the coil: filled as
  * far as this run uses it, one block for each length the run is cut into, dotted where the rest goes back to stock.
  */
-export function CoilBar({ run, colors, scaleMm, orders, selected = null, onSelect, dense }: CoilBarProps) {
+export function CoilBar({ run, colors, scaleMm, orders, selected = null, onSelect, dense, spelled }: CoilBarProps) {
   const { t } = useI18n()
   const f = useFormat()
   const box = useRef<HTMLDivElement>(null)
@@ -43,10 +45,27 @@ export function CoilBar({ run, colors, scaleMm, orders, selected = null, onSelec
   const [focused, setFocused] = useState(0)
   const [shown, setShown] = useState<{ group: number; anchor: SVGGElement } | null>(null)
 
+  useEffect(() => {
+    if (!shown) return undefined
+    // moving to a strip with the keyboard can scroll the page itself; then the details go along
+    const hide = () => !shown.anchor.matches(':focus-visible') && setShown(null)
+    window.addEventListener('scroll', hide, true)
+    window.addEventListener('resize', hide)
+    return () => {
+      window.removeEventListener('scroll', hide, true)
+      window.removeEventListener('resize', hide)
+    }
+  }, [shown])
+
   const groups = useMemo(() => groupPieces(run.pieces), [run.pieces])
   const height = dense ? 24 : 34
-  const scale = Math.max(0, total - GAUGE - GAUGE_GAP) / (scaleMm ?? run.width_mm)
-  const at = (mm: number) => mm * scale
+  // strips that together are wider than their coil begin before it and end behind it; they too stay inside the drawing
+  const ends = run.pieces.flatMap((p) => [p.from_mm, p.to_mm])
+  const start = Math.min(0, ...ends)
+  const reach = Math.max(run.width_mm, ...ends) - start
+  const scale = Math.max(0, total - GAUGE - GAUGE_GAP) / Math.max(scaleMm ?? run.width_mm, reach)
+  const at = (mm: number) => (mm - start) * scale
+  const unnamed = spelled ? groups.filter((g) => g.order !== null && !captionOf(g, at(g.to_mm) - at(g.from_mm), t, f)?.includes(g.order)) : []
 
   const summary = t('coil.summary', {
     coil: run.coil,
@@ -73,12 +92,12 @@ export function CoilBar({ run, colors, scaleMm, orders, selected = null, onSelec
       <svg width={total} height={height + (dense ? 0 : CAPTION)}>
         <defs>
           <pattern id={`${patterns}h`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="5" height="5" fill="#fff" />
-            <rect width="2" height="5" fill="#55636f" />
+            <rect width="5" height="5" className={css.trimGround} />
+            <rect width="1.6" height="5" className={css.trimLine} />
           </pattern>
           <pattern id={`${patterns}d`} width="5" height="5" patternUnits="userSpaceOnUse">
-            <rect width="5" height="5" fill="#f1f5f6" />
-            <circle cx="2.5" cy="2.5" r="0.9" fill="#7c8a96" />
+            <rect width="5" height="5" className={css.keptGround} />
+            <circle cx="2.5" cy="2.5" r="0.9" className={css.keptDot} />
           </pattern>
         </defs>
         {groups.map((g, i) => {
@@ -92,16 +111,17 @@ export function CoilBar({ run, colors, scaleMm, orders, selected = null, onSelec
               tabIndex={i === Math.min(focused, groups.length - 1) ? 0 : -1}
               aria-label={title(g, t, f)}
               aria-pressed={pickable ? chosen : undefined}
-              className={[css.group, pickable && css.pick, chosen && css.chosen, selected !== null && !chosen && css.dimmed]
-                .filter(Boolean)
-                .join(' ')}
+              className={[css.group, pickable && css.pick, chosen && css.chosen].filter(Boolean).join(' ')}
               onClick={(e) => {
                 if (!pickable || !g.order) return
                 e.stopPropagation()
                 onSelect(g.order)
               }}
               onKeyDown={(e) => keys(e, i)}
-              onPointerEnter={(e) => e.pointerType !== 'touch' && setShown({ group: i, anchor: e.currentTarget })}
+              onPointerMove={(e) => {
+                // Scrolling can bring another strip under a stationary pointer.
+                if (e.pointerType !== 'touch' && shown?.anchor !== e.currentTarget) setShown({ group: i, anchor: e.currentTarget })
+              }}
               onPointerLeave={() => setShown(null)}
               onFocus={(e) => {
                 setFocused(i)
@@ -116,6 +136,11 @@ export function CoilBar({ run, colors, scaleMm, orders, selected = null, onSelec
         })}
         <Length run={run} x={total - GAUGE} height={height} patterns={patterns} label={lengthText(run, t, f)} />
       </svg>
+      {unnamed.length > 0 && (
+        <div className={css.spelled}>
+          {unnamed.map((g) => `${g.count} × ${f.width(g.width_mm, { unit: false })} ${g.order}`).join(', ')}
+        </div>
+      )}
       {shown && groups[shown.group] && (
         <Details group={groups[shown.group] as CoilGroup} run={run} anchor={shown.anchor} colors={colors} orders={orders} />
       )}
@@ -153,7 +178,7 @@ function GroupShape({ group, at, height, colors, patterns, f }: {
         <rect x={x0} y={0} width={Math.max(1, x1 - x0)} height={height} fill={fill} />
         {/* the scrap strip and the leftover are cut off too, so they get an outline; the edge falls away */}
         {group.kind !== 'edge' && (
-          <rect x={x0 + 0.5} y={0.5} width={Math.max(0, x1 - x0 - 1)} height={height - 1} fill="none" stroke="#7c8a96" />
+          <rect x={x0 + 0.5} y={0.5} width={Math.max(0, x1 - x0 - 1)} height={height - 1} className={css.outline} />
         )}
         {ring}
       </>
@@ -161,11 +186,11 @@ function GroupShape({ group, at, height, colors, patterns, f }: {
   }
   const { fill, ink } = stripColor(colors, group.order ?? '')
   const label = f.width(group.width_mm, { unit: false })
-  const long = textWidth(label)
+  const long = textWidth(label, STRIP_FONT)
   return (
     <>
       {group.pieces.map((p) => {
-        const [x, w] = [at(p.from_mm), at(p.width_mm)]
+        const [x, w] = [at(p.from_mm), at(p.to_mm) - at(p.from_mm)]
         const cut = w > 4 ? 1 : 0.3 // the knife line between two strips
         const middle = x + w / 2
         const upright = long + PAD <= w ? false : w >= 14 && long + PAD <= height ? true : null
@@ -193,15 +218,18 @@ function GroupShape({ group, at, height, colors, patterns, f }: {
 }
 
 /** The longest of the possible texts that fits under a group: "5 × SO-7781", "SO-7781", "× 5". */
-function Caption({ group, x0, x1, top, t, f }: { group: CoilGroup; x0: number; x1: number; top: number; t: T; f: Format }) {
-  const room = x1 - x0 - 2
+function captionOf(group: CoilGroup, width: number, t: T, f: Format): string | undefined {
   const texts =
     group.kind === 'strip'
       ? [group.count > 1 ? `${group.count} × ${group.order}` : `${group.order}`, `${group.order}`, `×${group.count}`]
       : group.kind === 'edge'
         ? []
         : [title(group, t, f), f.width(group.width_mm, { unit: false })]
-  const text = texts.find((candidate) => textWidth(candidate) <= room)
+  return texts.find((candidate) => textWidth(candidate) <= width - 2)
+}
+
+function Caption({ group, x0, x1, top, t, f }: { group: CoilGroup; x0: number; x1: number; top: number; t: T; f: Format }) {
+  const text = captionOf(group, x1 - x0, t, f)
   if (group.kind === 'edge') return null
   return (
     <>
@@ -229,9 +257,9 @@ function Length({ run, x, height, patterns, label }: {
       <title>{label}</title>
       {!run.whole && <rect x={x} y={0} width={GAUGE} height={height} fill={`url(#${patterns}d)`} />}
       {Array.from({ length: blocks }, (_, i) => (
-        <rect key={i} x={x} y={(i * used) / blocks} width={GAUGE} height={used / blocks - (i < blocks - 1 ? 1 : 0)} fill="#55636f" />
+        <rect key={i} x={x} y={(i * used) / blocks} width={GAUGE} height={used / blocks - (i < blocks - 1 ? 1 : 0)} className={css.used} />
       ))}
-      <rect x={x + 0.5} y={0.5} width={GAUGE - 1} height={height - 1} fill="none" stroke="#55636f" />
+      <rect x={x + 0.5} y={0.5} width={GAUGE - 1} height={height - 1} className={css.outline} />
     </g>
   )
 }
@@ -247,9 +275,21 @@ function Details({ group, run, anchor, colors, orders }: {
   const f = useFormat()
   const tip = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    if (!tip.current) return
-    tip.current.showPopover()
-    placeNear(tip.current, anchor.getBoundingClientRect(), { side: 'below', align: 'center', distance: 6 })
+    if (!tip.current) return undefined
+    const popup = tip.current
+    const place = () => {
+      const box = anchor.getBoundingClientRect()
+      popup.style.visibility = box.bottom < 0 || box.top > innerHeight ? 'hidden' : ''
+      placeNear(popup, box, { side: 'below', align: 'center', distance: 6 })
+    }
+    popup.showPopover()
+    place()
+    window.addEventListener('scroll', place, true)
+    window.addEventListener('resize', place)
+    return () => {
+      window.removeEventListener('scroll', place, true)
+      window.removeEventListener('resize', place)
+    }
   }, [anchor])
   const customer = group.order === null ? '' : (orders?.get(group.order)?.customer ?? '')
   const weight = group.coil_kg === null ? null : f.weight(group.coil_kg)

@@ -57,7 +57,7 @@ export function BandsTable({ settings, problem, onChange }: {
   const right = { align: 'right', control: true, width: 122 } as const
   const columns: Column<Row>[] = [
     {
-      key: 'top', header: t('rules.upTo'), unit: f.units.width, ...right, width: 140,
+      key: 'top', header: t('rules.upTo'), unit: f.units.width, ...right, width: 130,
       cell: (r) =>
         cell(r, 'max_thickness_mm', t('rules.upTo'), {
           ...THICKNESS, required: r.n < bands.length - 1, placeholder: t('rules.anyThicker'),
@@ -73,11 +73,11 @@ export function BandsTable({ settings, problem, onChange }: {
     },
     { key: 'strips', header: t('rules.maxStrips'), align: 'right', width: 105, cell: (r) => f.number(mostStrips(r.band)) },
     {
-      key: 'strip', header: labels.min_strip_mm, unit: f.units.width, hint: t('rules.hint.strip'), ...right, width: 135,
+      key: 'strip', header: labels.min_strip_mm, unit: f.units.width, hint: t('rules.hint.strip'), ...right, width: 130,
       cell: (r) => cell(r, 'min_strip_mm', labels.min_strip_mm, { kind: 'width', min: 0, max: 2000, required: true }),
     },
     {
-      key: 'delete', header: '', width: 44,
+      key: 'delete', header: '', width: 48,
       cell: (r) => (
         <IconButton
           small
@@ -89,6 +89,7 @@ export function BandsTable({ settings, problem, onChange }: {
       ),
     },
     {
+      // always there, so that no column moves while somebody types
       key: 'notes', header: '',
       cell: (r) => {
         const names = unusual(r)
@@ -96,6 +97,7 @@ export function BandsTable({ settings, problem, onChange }: {
       },
     },
   ]
+  const rows = bands.map((band, n) => ({ n, band }))
   return (
     <div className={css.block}>
       <h3>{t('rules.bands')}</h3>
@@ -103,7 +105,7 @@ export function BandsTable({ settings, problem, onChange }: {
       <Table
         label={t('rules.bands')}
         columns={columns}
-        rows={bands.map((band, n) => ({ n, band }))}
+        rows={rows}
         rowKey={(r) => String(r.n)}
         tone={(r) => (unusual(r).length > 0 ? 'warning' : undefined)}
       />

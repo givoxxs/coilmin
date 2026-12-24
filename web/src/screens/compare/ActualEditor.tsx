@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { api } from '../../api/client'
 import type { Batch } from '../../api/types'
 import type { Save } from '../../app/batchStore'
@@ -7,7 +7,6 @@ import { ConfirmDialog } from '../../components/Dialog'
 import { Notice } from '../../components/Notice'
 import { useI18n } from '../../i18n'
 import { errorText } from '../../i18n/describe'
-import { assignStripColors } from '../../lib/stripColors'
 import { useRemote } from '../../lib/useRemote'
 import { startDraft, toRows } from '../plan/edits'
 import { type Draft, sortCheck } from '../plan/useDraft'
@@ -33,10 +32,6 @@ export function ActualEditor({ batch, save, draft, floorFrom, onDone }: {
     [id, rev, actual, floorFrom],
   )
   const { data, error, reload } = useRemote(load)
-  const colors = useMemo(
-    () => assignStripColors([...actual, ...batch.orders.map((o) => ({ strips: [{ order: o.id, count: 1 }] }))]),
-    [actual, batch.orders],
-  )
 
   const store = async () => {
     const runs = toRows(draft.runs).rows
@@ -84,7 +79,7 @@ export function ActualEditor({ batch, save, draft, floorFrom, onDone }: {
         // changes made while the ones before are on their way would be lost when those have arrived
         <div className="stack" inert={storing || draft.settled}>
           <Workspace
-            {...{ batch, draft, colors }}
+            {...{ batch, draft }}
             saved={data.saved}
             saveLabel={t('compare.edit.save')}
             onSave={() => (draft.outdated ? setAsking(true) : void store())}
