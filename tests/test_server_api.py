@@ -352,6 +352,18 @@ def test_the_demo_data_comes_with_the_plan_that_was_run(client: TestClient, kind
     assert not check["run_problems"] and check["feasible"]
 
 
+def test_the_demo_names_its_customers_in_the_language_of_the_reader(client: TestClient) -> None:
+    english, vietnamese = (ok(client.post("/api/batches", json={"sample": "metric", "lang": lang}), 201) for lang in ("en", "vi"))
+    for rows, field in (("coils", "finish"), ("orders", "finish"), ("orders", "customer")):
+        for mine, theirs in zip(english[rows], vietnamese[rows], strict=True):
+            assert bool(mine[field]) == bool(theirs[field])
+            assert not mine[field] or mine[field] != theirs[field]  # every word is translated
+            assert {k: v for k, v in mine.items() if k not in ("customer", "finish")} == {
+                k: v for k, v in theirs.items() if k not in ("customer", "finish")
+            }
+    assert english["actual"] == vietnamese["actual"]
+
+
 def test_the_demo_has_a_name_of_its_own(client: TestClient) -> None:
     assert "Demo" in ok(client.post("/api/batches", json={"sample": "inch"}), 201)["name"]
 

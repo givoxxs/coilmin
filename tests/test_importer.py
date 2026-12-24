@@ -1348,7 +1348,11 @@ def test_a_plan_that_is_too_long_gets_advice_that_fits():
 @pytest.mark.parametrize(
     ("kinds", "priorities"),
     [(["Customer order", "Stock strip"], ["Must ship", "Normal", "Can wait"]),
-     (["Đơn của khách", "Dải trữ kho"], ["Phải giao", "Bình thường", "Có thể chờ"])],
+     (["Đơn của khách", "Cắt sẵn để kho"], ["Phải giao", "Bình thường", "Giao sau"]),
+     (["Đơn hàng", "Cắt sẵn"], ["phải giao", "bình thường", "giao sau"]),
+     # the words of version 1.0.0, in files that are already out there
+     (["Đơn của khách", "Dải trữ kho"], ["Phải giao", "Bình thường", "Có thể chờ"]),
+     (["đơn hàng", "tồn kho"], ["bắt buộc", "bình thường", "thấp"])],
 )  # fmt: skip
 def test_words_from_our_own_screens_are_understood(kinds, priorities):
     head = "Order,Grade,Thickness (mm),Width (mm),Weight (kg),Kind,Priority"
@@ -1491,7 +1495,7 @@ def test_template_helps_while_typing():
     assert main.freeze_panes == "A2"
     lists = {str(v.sqref).split("2:")[0]: v.formula1 for v in main.data_validations.dataValidation}
     header = {c.value: c.column_letter for c in main[1]}
-    assert lists == {header["Loại"]: '"đơn hàng,tồn kho"', header["Ưu tiên"]: '"bắt buộc,bình thường,thấp"'}
+    assert lists == {header["Loại"]: '"đơn hàng,cắt sẵn"', header["Ưu tiên"]: '"phải giao,bình thường,giao sau"'}
     assert main.column_dimensions["A"].number_format == "@"
     explained = [r[0] for r in notes.iter_rows(min_row=4, values_only=True)]
     assert explained == list(header)

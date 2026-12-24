@@ -132,7 +132,7 @@ describe('the list of batches', () => {
     await user.click(screen.getByLabelText(/inches and pounds/))
     await user.click(screen.getByRole('button', { name: 'Create batch' }))
     expect(await screen.findByRole('heading', { name: 'Demo', level: 1 })).toBeInstanceOf(HTMLElement)
-    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ name: 'Demo', sample: 'inch' })
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ name: 'Demo', sample: 'inch', lang: 'en' })
     expect(location.hash).toBe('#/batches/new/data')
   })
 

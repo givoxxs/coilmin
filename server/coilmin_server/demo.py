@@ -20,10 +20,24 @@ SETTINGS = {
     "metric": Settings(name="Demo slitting line", currency="EUR"),
     "inch": Settings.in_inches(name="Demo slitting line"),
 }
+# The words in the sample files that a person reads, for those who chose Vietnamese. Grades and American finishes stay.
+VIETNAMESE = {
+    "Auto Parts Ltd": "Linh kiện ô tô",
+    "Cable Tray Inc": "Máng cáp điện",
+    "Drywall Systems": "Khung thạch cao",
+    "Furniture Plant": "Xưởng nội thất",
+    "Profile Mill": "Xưởng cán xà gồ",
+    "Shelving Co": "Xưởng kệ sắt",
+    "Tube works A": "Ống thép A",
+    "Tube works B": "Ống thép B",
+    "pickled": "tẩy gỉ",
+    "oiled": "phủ dầu",
+    "galvanised": "mạ kẽm",
+}
 NAMES = {"metric": "Demo data (metric)", "inch": "Demo data (inch)"}
 
 
-def demo_columns(samples: Path, kind: str) -> dict[str, Any]:
+def demo_columns(samples: Path, kind: str, lang: str = "en") -> dict[str, Any]:
     """The demo plan was made under the default rules, so the demo brings its own line settings."""
     rows = {}
     for what, name in FILES.items():
@@ -38,6 +52,9 @@ def demo_columns(samples: Path, kind: str) -> dict[str, Any]:
         if result["errors"]:
             log.error("demo file %s has %d unreadable rows", path, len(result["errors"]))
         rows[what] = result["rows"]
+    if lang == "vi":
+        for row in [*rows["coils"], *rows["orders"]]:
+            row |= {field: VIETNAMESE.get(row[field], row[field]) for field in ("customer", "finish") if field in row}
     data = Data(
         SETTINGS[kind],
         [CoilRow.model_validate(r) for r in rows["coils"]],

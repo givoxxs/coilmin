@@ -96,6 +96,7 @@ export const planEn = {
   'plan.below': 'Further down',
   'plan.money.title': 'Cost breakdown',
   'plan.money.metal': 'Metal loss',
+  'plan.money.metalSum': 'Metal loss',
   'plan.money.total': 'All costs',
   'plan.money.floor': 'proven floor {floor}',
   'plan.money.note':
@@ -298,6 +299,8 @@ export const planEn = {
   'compare.shortagePart': '{money} of the avoidable part is the charge for orders that came out short, {metal} is metal.',
   'compare.shortageOnly':
     'All of it is the charge for orders that came out short: {money} more than in the Coilmin plan. In metal alone, what was run lost {metal} less.',
+  'compare.figure.ran': 'What was run',
+  'compare.figure.best': 'Coilmin plan',
   'compare.figure.less': '{percent} less',
   'compare.figure.more': '{percent} more',
   'compare.figure.metal': '{metal} of it metal',
@@ -316,6 +319,7 @@ export const planEn = {
   'compare.costs.title': 'Difference in detail',
   'compare.costs.ran': 'Costs of what was run',
   'compare.costs.difference': 'Difference',
+  'compare.costs.column': 'Difference',
   'compare.amount.coils': 'Coils used',
   'compare.amount.setups': 'Setups',
   'compare.amount.used': 'Metal used',

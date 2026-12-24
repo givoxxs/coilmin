@@ -36,6 +36,7 @@ class NewBatch(Body):
     name: Name | None = None  # only the demo has a name of its own
     line_id: str | None = None
     sample: Literal["metric", "inch"] | None = None
+    lang: Annotated[str, Field(max_length=20)] = "en"  # of the names in the demo data
 
 
 class BatchPatch(Body):

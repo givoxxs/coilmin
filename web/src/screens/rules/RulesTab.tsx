@@ -5,6 +5,7 @@ import type { TabProps } from '../../app/BatchScreen'
 import { Button } from '../../components/Button'
 import { useToast } from '../../components/Toast'
 import { useI18n } from '../../i18n'
+import { lineName } from '../../i18n/lineName'
 import { useRemote } from '../../lib/useRemote'
 import { useChanges } from '../data/history'
 import { onUndoKey } from '../data/shortcuts'
@@ -57,9 +58,9 @@ export function RulesTab({ batch, save }: TabProps) {
           <p className="muted">
             {origin
               ? count === 0
-                ? t('rules.asLine', { name: settings.name })
-                : t('rules.notAsLine', { name: settings.name, count })
-              : lines && t('rules.noLine', { name: settings.name })}
+                ? t('rules.asLine', { name: lineName(settings.name, t) })
+                : t('rules.notAsLine', { name: lineName(settings.name, t), count })
+              : lines && t('rules.noLine', { name: lineName(settings.name, t) })}
           </p>
         </div>
         <div className="row">
@@ -94,7 +95,7 @@ export function RulesTab({ batch, save }: TabProps) {
           onClose={() => setDialog(null)}
           onStored={(line) => {
             setDialog(null)
-            toast({ tone: 'done', text: t('rules.stored', { name: line.settings.name }) })
+            toast({ tone: 'done', text: t('rules.stored', { name: lineName(line.settings.name, t) }) })
             reload()
           }}
         />

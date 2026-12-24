@@ -85,7 +85,7 @@ export const api = {
   deleteLine: (line: string) => call<unknown>('DELETE', `/lines/${id(line)}`),
 
   batches: (signal?: AbortSignal) => call<BatchSummary[]>('GET', '/batches', { signal }),
-  createBatch: (batch: { name: string; line_id?: string; sample?: 'metric' | 'inch' }) =>
+  createBatch: (batch: { name: string; line_id?: string; sample?: 'metric' | 'inch'; lang?: Lang }) =>
     call<Batch>('POST', '/batches', { body: batch }),
   batch: (batch: string, signal?: AbortSignal) => call<Batch>('GET', `/batches/${id(batch)}`, { signal }),
   patchBatch: (batch: string, rev: number, patch: BatchPatch) =>

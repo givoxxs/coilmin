@@ -1348,7 +1348,7 @@ def test_page_says_that_nothing_is_checked_until_its_scripts_run():
         assert "Chưa kiểm tra gì cả." in report["before"]
         assert "Nothing has been checked yet." not in report["text"]
         assert report["during"] == [
-            {"en": "Checking the plan on this computer …", "vi": "Đang kiểm tra kế hoạch ngay trên máy này …"}[lang],
+            {"en": "Checking the plan on this computer …", "vi": "Đang kiểm tra kế hoạch ngay trên máy này"}[lang],
             1,
         ]
 
@@ -1440,9 +1440,9 @@ def test_page_shows_what_people_decided():
     ):
         assert reason in unused
 
-    translated = vietnamese["section"]["Các dòng phần mềm không dùng được"]
-    assert "Mọi cuộn phù hợp với đơn hàng này đều đã được bỏ ra khỏi kế hoạch bằng tay." in translated
-    assert "Rộng hơn khổ tối đa của dây chuyền." in translated
+    translated = vietnamese["section"]["Các dòng dữ liệu Coilmin không dùng được"]
+    assert "Tất cả các cuộn phù hợp với đơn này đều đã bị loại ra khỏi kế hoạch." in translated
+    assert "Rộng quá khổ lớn nhất mà dây chuyền nhận." in translated
     assert (
         "a reason from a later version" in translated and "a reason without a code" in translated
     )  # better English than nothing
@@ -1490,7 +1490,7 @@ def test_page_shows_the_plan():
 
     assert vietnamese["lang"] == "vi"
     assert vietnamese["rows"][0][:2] == ["600,00 USD", "600,00 USD"]
-    assert "Cuộn mẹ" in vietnamese["text"]
+    assert "Số cuộn trong danh sách" in vietnamese["text"]
 
 
 def test_page_never_rounds_a_floor_up():

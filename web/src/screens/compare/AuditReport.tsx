@@ -7,6 +7,7 @@ import { FloorGauge } from '../../components/FloorGauge'
 import { Notice } from '../../components/Notice'
 import { type ResultFigure, ResultFigures } from '../../components/ResultFigures'
 import { useI18n } from '../../i18n'
+import { lineName } from '../../i18n/lineName'
 import { errorText, whereText } from '../../i18n/describe'
 import { to } from '../../lib/router'
 import { NO_VALUE } from '../../lib/format'
@@ -86,8 +87,8 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
   const left = leftOut(ran.view.orders)
   const figures: ResultFigure[] = difference
     ? [
-        { label: t('compare.ran'), value: sound ? f.money(own.loss) : NO_VALUE, detail: sound ? percent(own.loss) : undefined, mark: 'other' },
-        { label: t('compare.best'), value: f.money(difference.best.loss), detail: percent(difference.best.loss), mark: 'plan' },
+        { label: t('compare.figure.ran'), value: sound ? f.money(own.loss) : NO_VALUE, detail: sound ? percent(own.loss) : undefined, mark: 'other' },
+        { label: t('compare.figure.best'), value: f.money(difference.best.loss), detail: percent(difference.best.loss), mark: 'plan' },
         {
           label: t('compare.costs.difference'),
           value: sound ? f.money(Math.abs(difference.avoidable)) : NO_VALUE,
@@ -127,7 +128,7 @@ export function AuditReport({ batch, plan, plans, onPlan, tools }: {
           <p className="muted">
             {[
               batch.name,
-              batch.settings.name,
+              lineName(batch.settings.name, t),
               plan && t('compare.againstPlan', { name: plan.name }),
               t('compare.asOf', { date: f.dateTime(data.at) }),
             ]

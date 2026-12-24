@@ -106,7 +106,9 @@ export function RunDetail({ row, run, coil, batch, orders, colors, edit, onForbi
                   <td className={css.now}>
                     {order && (
                       <span className={order.state === 'short' || order.state === 'none' || order.state === 'over' ? css.bad : undefined}>
-                        {t('plan.run.ofOrder', { now: f.weight(order.delivered_kg), target: f.weight(order.target_kg), state: t(`orderState.${order.state}`) })}
+                        {order.kind === 'stock'
+                          ? t('plan.orders.stockAmount', { now: f.weight(order.delivered_kg), most: f.weight(order.max_kg) })
+                          : t('plan.run.ofOrder', { now: f.weight(order.delivered_kg), target: f.weight(order.target_kg), state: t(`orderState.${order.state}`) })}
                       </span>
                     )}
                   </td>

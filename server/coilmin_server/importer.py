@@ -168,7 +168,7 @@ COIL_FIELDS = (
         label="the price",
     ),
     Field(
-        "edge_trim_mm", "trim", "Edge trim per side", "Phế biên mỗi bên",
+        "edge_trim_mm", "trim", "Edge trim per side", "Xén biên mỗi bên",
         "edge trim side|edge trim|trim side|trim|side trim|edge|edge scrap|phe bien moi ben|phe moi bien|"
         "xen bien moi ben|xen bien|cat bien|cat mep|xen mep|phe mep|phe ria|bien|besaumung|besaeumung|saumstreifen|randstreifen|"
         "randbeschnitt|saumung|saum|saumbreite|beschnitt|seitenbeschnitt|trim width side",
@@ -176,7 +176,7 @@ COIL_FIELDS = (
     ),
     Field("finish", "name", "Finish", "Bề mặt", FINISH, label="the finish"),
     Field(
-        "location", "name", "Location", "Vị trí",
+        "location", "name", "Location", "Vị trí kho",
         "location|warehouse location|bin|bay|storage|warehouse|rack|yard|vi tri|vi tri kho|kho|kho hang|ke|bai|"
         "lagerort|lagerplatz|stellplatz|platz|lager",
         label="the location",
@@ -195,7 +195,7 @@ ORDER_FIELDS = (
     ),
     Field("grade", "name", "Grade", "Mác thép", GRADE, True, "the grade"),
     Field("thickness_mm", "thickness", "Thickness", "Độ dày", THICKNESS, True, "the thickness"),
-    Field("width_mm", "width", "Strip width", "Khổ dải", WIDTH_STRIP, True, "the strip width"),
+    Field("width_mm", "width", "Strip width", "Khổ băng", WIDTH_STRIP, True, "the strip width"),
     Field(
         "weight_kg", "weight", "Weight", "Khối lượng",
         "order weight|ordered weight|weight|qty|quantity|order qty|order quantity|open qty|required weight|net weight|"
@@ -220,14 +220,14 @@ ORDER_FIELDS = (
         label="the over tolerance",
     ),
     Field(
-        "min_strip_kg", "strip_weight", "Min strip coil", "Cuộn dải nhẹ nhất",
+        "min_strip_kg", "strip_weight", "Min strip coil", "Cuộn băng nhẹ nhất",
         "min strip coil|min strip coil weight|min coil weight|min strip weight|min coil|minimum coil weight|minimum strip weight|"
         "cuon dai nhe nhat|cuon bang nhe nhat|khoi luong cuon toi thieu|cuon toi thieu|cuon nho nhat|"
         "min ringgewicht|ringgewicht min|minimales ringgewicht|mindestringgewicht",
         label="the lightest strip coil",
     ),
     Field(
-        "max_strip_kg", "strip_weight", "Max strip coil", "Cuộn dải nặng nhất",
+        "max_strip_kg", "strip_weight", "Max strip coil", "Cuộn băng nặng nhất",
         "max strip coil|max strip coil weight|max coil weight|max strip weight|max coil|maximum coil weight|maximum strip weight|"
         "cuon dai nang nhat|cuon bang nang nhat|khoi luong cuon toi da|cuon toi da|cuon lon nhat|"
         "max ringgewicht|ringgewicht max|maximales ringgewicht|hochstringgewicht",
@@ -235,7 +235,7 @@ ORDER_FIELDS = (
     ),
     Field("finish", "name", "Finish", "Bề mặt", FINISH, label="the finish"),
     Field(
-        "due", "day", "Due date", "Ngày giao",
+        "due", "day", "Due date", "Hạn giao",
         "due date|due|delivery date|delivery|ship date|required date|need by|promise date|date due|ngay giao|ngay giao hang|"
         "han giao|han giao hang|thoi han|han|ngay can hang|ngay can|"
         "ngay yeu cau|ngay gh|han gh|thoi gian giao|thoi gian giao hang|giao hang|"
@@ -265,7 +265,7 @@ ACTUAL_FIELDS = (
     Field("coil", "identity", "Coil ID", "Mã cuộn", COIL_ID, True, "the coil id"),
     Field("order", "identity", "Order", "Mã đơn hàng", ORDER_ID, True, "the order id"),
     Field(
-        "strips", "count", "Strips", "Số dải",
+        "strips", "count", "Strips", "Số băng",
         "strips|number of strips|no of strips|strip count|strip qty|cuts|slits|pcs|pieces|qty strips|qty|quantity|count|"
         "so bang|so luong bang|so dai|so luong dai|so soi|so tep|so duong|so luong|bang|dai|"
         "streifen|anzahl streifen|anzahl|ringe|stuck|stueck|so cuon con",
@@ -280,9 +280,9 @@ ACTUAL_FIELDS = (
         label="the weight used",
     ),
     Field(
-        "keep_remnant", "flag", "Leftover kept", "Giữ phần dư",
-        "leftover kept|keep leftover|remnant kept|keep remnant|remnant|leftover|giu phan du|giu phan thua|giu lai|"
-        "phan du nhap kho|nhap kho|rest behalten|restband|rest ins lager|rest",
+        "keep_remnant", "flag", "Leftover kept", "Giữ băng dư",
+        "leftover kept|keep leftover|remnant kept|keep remnant|remnant|leftover|giu bang du|giu phan du|giu phan thua|giu lai|"
+        "bang du nhap kho|phan du nhap kho|nhap kho|rest behalten|restband|rest ins lager|rest",
         label="leftover kept",
     ),
 )  # fmt: skip
@@ -292,7 +292,7 @@ FIELDS: dict[str, tuple[Field, ...]] = {"coils": COIL_FIELDS, "orders": ORDER_FI
 SHEET_WORDS = {
     "coils": {"coil", "coils", "stock", "inventory", "cuon", "ton", "ringe", "bestand", "lager"},
     "orders": {"order", "orders", "don", "hang", "auftrag", "auftrage", "auftraege", "bestellungen"},
-    "actual": {"plan", "run", "runs", "actual", "slitting", "luot", "cat", "schnittplan"},
+    "actual": {"plan", "run", "runs", "actual", "slitting", "luot", "cat", "xa", "schnittplan"},
 }
 
 UNIT_WORDS = {
@@ -409,13 +409,13 @@ KINDS = {
     "order": {"order", "orders", "customer", "customer order", "sales order", "don hang", "don", "khach hang", "auftrag",
               "kundenauftrag", "make to order", "mto", "don cua khach"},
     "stock": {"stock", "stock strip", "inventory", "filler", "make to stock", "mts", "ton kho", "hang ton", "nhap kho", "kho",
-              "lager", "lagerauftrag", "auf lager", "dai tru kho", "tru kho"},
+              "lager", "lagerauftrag", "auf lager", "cat san", "cat san de kho", "bang cat san", "dai tru kho", "tru kho"},
 }  # fmt: skip
 PRIORITIES = {
     "must": {"must", "must ship", "high", "urgent", "critical", "top", "rush", "bat buoc", "gap", "khan", "khan cap", "cao",
              "phai giao", "hoch", "dringend", "eilig", "muss"},
     "normal": {"normal", "medium", "standard", "regular", "binh thuong", "thuong", "trung binh", "mittel"},
-    "low": {"low", "later", "can wait", "co the cho", "thap", "khong gap", "niedrig", "gering"},
+    "low": {"low", "later", "can wait", "giao sau", "co the cho", "thap", "khong gap", "niedrig", "gering"},
 }  # fmt: skip
 MONTHS = {
     "jan": 1, "january": 1, "januar": 1, "feb": 2, "february": 2, "februar": 2, "mar": 3, "march": 3, "marz": 3, "maerz": 3,
@@ -2254,7 +2254,7 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "edge_trim_mm": {"mm": 6.5, "in": 0.25}, "finish": ("pickled", "tẩy gỉ"), "location": "A12",
     },
     "orders": {
-        "id": ("EXAMPLE-1", "VÍ DỤ-1"), "customer": ("Example customer", "Khách hàng ví dụ"), "grade": "S235JR",
+        "id": ("EXAMPLE-1", "VÍ DỤ-1"), "customer": ("Example customer", "Công ty Ví Dụ"), "grade": "S235JR",
         "thickness_mm": {"mm": 2, "in": 0.0787}, "width_mm": {"mm": 148.5, "in": 5.875},
         "weight_kg": {"kg": 5000, "t": 5, "lb": 11000},
         "under_pct": 10, "over_pct": 10, "min_strip_kg": {"kg": 500, "t": 0.5, "lb": 1100},
@@ -2267,56 +2267,65 @@ EXAMPLES: dict[str, dict[str, Any]] = {
     },
 }  # fmt: skip
 LISTS = {
-    "kind": (("order", "stock"), ("đơn hàng", "tồn kho")),
-    "priority": (("must", "normal", "low"), ("bắt buộc", "bình thường", "thấp")),
+    "kind": (("order", "stock"), ("đơn hàng", "cắt sẵn")),
+    "priority": (("must", "normal", "low"), ("phải giao", "bình thường", "giao sau")),
     "keep_remnant": (("yes", "no"), ("có", "không")),
 }
 NOTES: dict[str, tuple[str, str]] = {
     "coils.id": ("Your number for the coil. Every coil has its own; it is printed as a barcode on the slit ticket.",
-                 "Số của cuộn trong kho. Mỗi cuộn một số riêng; số này được in thành mã vạch trên phiếu xả băng."),
+                 "Mã cuộn trong kho. Mỗi cuộn phải có một mã riêng. Mã này được in thành mã vạch trên phiếu xả băng."),
     "grade": ("Orders are only cut from coils of the same grade, unless a substitution is allowed in the rules.",
-              "Đơn hàng chỉ được cắt từ cuộn cùng mác, trừ khi quy tắc cho phép thay mác."),
-    "thickness_mm": ("Nominal thickness, not a gauge number.", "Độ dày danh nghĩa."),
-    "coils.width_mm": ("Full width of the coil, before the edges are trimmed.", "Khổ nguyên của cuộn, trước khi cắt phế biên."),
-    "coils.weight_kg": ("Weight of the coil as it stands in the warehouse.", "Khối lượng của cuộn đang có trong kho."),
+              "Đơn hàng chỉ được cắt từ cuộn cùng mác thép, trừ khi thẻ Quy tắc trong Coilmin cho phép dùng mác khác."),
+    "thickness_mm": ("Nominal thickness, not a gauge number.", "Độ dày danh nghĩa. Không ghi số hiệu độ dày kiểu Mỹ (gauge)."),
+    "coils.width_mm": ("Full width of the coil, before the edges are trimmed.", "Khổ của cả cuộn, khi chưa xén biên."),
+    "coils.weight_kg": ("Weight of the coil as it stands in the warehouse.", "Khối lượng hiện tại của cuộn trong kho."),
     "price_per_kg": ("What the metal costs, in the currency of the line. Empty: the price from the line settings.",
-                     "Giá của thép, theo loại tiền của dây chuyền. Để trống: dùng giá trong phần cài đặt dây chuyền."),
+                     "Giá mua thép của cuộn này, theo loại tiền của đợt. Để trống thì lấy giá trong thẻ Quy tắc của đợt."),
     "edge_trim_mm": ("Scrap edge needed on each side of this coil. Empty: the value from the line rules.",
-                     "Phế biên phải cắt ở mỗi bên của cuộn này. Để trống: dùng giá trị trong quy tắc của dây chuyền."),
-    "finish": ("Pickled, oiled, galvanised and so on. Empty: any finish will do.",
-               "Tẩy gỉ, phủ dầu, mạ kẽm, v.v. Để trống: bề mặt nào cũng được."),
-    "location": ("Where the coil stands; printed on the slit ticket.", "Chỗ để cuộn; được in trên phiếu xả băng."),
+                     "Bề rộng phải xén bỏ ở mỗi bên của cuộn này. Để trống thì lấy theo thẻ Quy tắc của đợt."),
+    "coils.finish": ("Pickled, oiled, galvanised and so on. Empty: any finish will do.",
+                     "Ví dụ tẩy gỉ, phủ dầu, mạ kẽm. Để trống thì cuộn này được dùng cho mọi đơn, dù đơn đòi bề mặt nào."),
+    "orders.finish": ("Pickled, oiled, galvanised and so on. Empty: any finish will do.",
+                      "Ví dụ tẩy gỉ, phủ dầu, mạ kẽm. Để trống thì bề mặt nào cũng được."),
+    "location": ("Where the coil stands; printed on the slit ticket.", "Chỗ để cuộn trong kho, được in trên phiếu xả băng."),
     "orders.id": ("Your order number. Every row needs its own, so add the item number if an order has several widths.",
-                  "Số đơn hàng. Mỗi dòng cần một số riêng; nếu một đơn có nhiều khổ, hãy thêm số thứ tự."),
+                  "Mã đơn hàng. Mỗi dòng phải có một mã riêng. Nếu một đơn có nhiều khổ, hãy thêm số thứ tự vào sau mã."),
     "customer": ("Printed on the slit ticket.", "Được in trên phiếu xả băng."),
-    "orders.width_mm": ("Width of one finished strip.", "Khổ của một dải thành phẩm."),
-    "orders.weight_kg": ("Total weight ordered, all strip coils together.", "Tổng khối lượng đặt của tất cả các cuộn dải."),
+    "orders.width_mm": ("Width of one finished strip.", "Khổ của một băng sau khi cắt."),
+    "orders.weight_kg": (
+        "Total weight ordered, all strip coils together.",
+        "Tổng khối lượng khách đặt, gồm tất cả các cuộn băng.",
+    ),
     "under_pct": ("How much less the customer accepts, in percent. Empty: the value from the line rules.",
-                  "Khách chấp nhận thiếu bao nhiêu phần trăm. Để trống: dùng giá trị trong quy tắc của dây chuyền."),
+                  "Khách chấp nhận giao thiếu bao nhiêu phần trăm. Để trống thì lấy theo thẻ Quy tắc của đợt."),
     "over_pct": ("How much more the customer accepts, in percent. Empty: the value from the line rules.",
-                 "Khách chấp nhận thừa bao nhiêu phần trăm. Để trống: dùng giá trị trong quy tắc của dây chuyền."),
+                 "Khách chấp nhận giao thừa bao nhiêu phần trăm. Để trống thì lấy theo thẻ Quy tắc của đợt."),
     "min_strip_kg": ("Lightest strip coil the customer takes. Empty: no limit.",
-                     "Cuộn dải nhẹ nhất khách nhận. Để trống: không giới hạn."),
+                     "Khách không nhận cuộn băng nhẹ hơn mức này. Để trống thì không giới hạn."),
     "max_strip_kg": ("Heaviest strip coil the customer takes. Longer runs are cut across. Empty: no limit.",
-                     "Cuộn dải nặng nhất khách nhận. Lần xả dài hơn sẽ được cắt ngang. Để trống: không giới hạn."),
-    "due": ("Delivery date. Empty: no date.", "Ngày giao hàng. Để trống: chưa có ngày."),
+                     "Khách không nhận cuộn băng nặng hơn mức này. Nếu nặng hơn, băng sẽ được cắt ngang thành nhiều cuộn. "
+                     "Để trống thì không giới hạn."),
+    "due": ("Delivery date. Empty: no date.", "Ngày phải giao hàng. Để trống nếu chưa có ngày."),
     "kind": ("'order' for a customer order. 'stock' for a common width that may be cut to use up leftover width.",
-             "'đơn hàng' là đơn của khách. 'tồn kho' là khổ thông dụng có thể cắt thêm để tận dụng phần dư."),
+             "Ghi 'đơn hàng' cho đơn của khách. Ghi 'cắt sẵn' cho khổ hay dùng, có thể cắt thêm để tận dụng phần khổ còn thừa."),
     "priority": ("'must' orders come first when metal is short, 'low' ones last. Empty: normal.",
-                 "Khi thiếu thép, đơn 'bắt buộc' được ưu tiên trước, đơn 'thấp' sau cùng. Để trống: bình thường."),
+                 "Khi thiếu thép, đơn 'phải giao' được ưu tiên giao đủ, đơn 'giao sau' chịu thiếu trước. "
+                 "Để trống thì coi là bình thường."),
     "run": ("Number of the pass through the slitter. Without it, all lines of a coil count as one run.",
-            "Số thứ tự lần xả. Nếu không có, mọi dòng của một cuộn được tính là một lần xả."),
-    "coil": ("The coil that was slit, written as in the coil list.", "Cuộn đã xả, viết giống như trong danh sách cuộn."),
-    "order": ("The order the strips were for. One line per run and order.", "Đơn hàng nhận các dải này. Mỗi đơn một dòng."),
-    "strips": ("How many strips of this order lay side by side.", "Số dải của đơn này nằm cạnh nhau trên khổ cuộn."),
+            "Số thứ tự lần xả. Nếu để trống, mọi dòng của cùng một cuộn được tính là một lần xả."),
+    "coil": ("The coil that was slit, written as in the coil list.", "Mã cuộn đã xả, ghi giống như trong danh sách cuộn."),
+    "order": ("The order the strips were for. One line per run and order.",
+              "Mã đơn hàng của các băng này. Mỗi đơn trong mỗi lần xả ghi một dòng."),
+    "strips": ("How many strips of this order lay side by side.", "Số băng của đơn này nằm cạnh nhau theo bề ngang cuộn. "
+               "Nếu có cắt ngang thành nhiều cuộn băng thì mỗi băng vẫn chỉ đếm là một."),
     "consumed_kg": ("Weight run through the slitter in this run, without head and tail. The full weight of the coil, or an empty "
                     "cell, means the whole coil.",
-                    "Khối lượng đã chạy qua máy trong lần xả này, không tính phần đầu và đuôi cuộn. Ghi khối lượng nguyên cuộn "
-                    "hoặc để trống nghĩa là cả cuộn."),
+                    "Khối lượng đã dùng trong lần xả này, không kể đầu và đuôi cuộn. "
+                    "Nếu dùng cả cuộn thì ghi khối lượng của cả cuộn hoặc để trống."),
     "keep_remnant": ("'yes' if the leftover width went back to stock, 'no' if it was scrapped.",
-                     "'có' nếu phần dư được nhập lại kho, 'không' nếu bỏ phế liệu."),
+                     "Ghi 'có' nếu phần khổ còn thừa được nhập kho, 'không' nếu bỏ làm phế liệu."),
 }  # fmt: skip
-SHEET_NAMES = {"coils": ("Coils", "Cuộn"), "orders": ("Orders", "Đơn hàng"), "actual": ("Plan that was run", "Kế hoạch đã chạy")}
+SHEET_NAMES = {"coils": ("Coils", "Cuộn"), "orders": ("Orders", "Đơn hàng"), "actual": ("Plan that was run", "Thực tế đã cắt")}
 TEMPLATE_ROWS = 1000  # rows with drop-down lists
 
 
@@ -2331,17 +2340,18 @@ def template(kind: str, width_unit: str, weight_unit: str, lang: str) -> bytes:
     notes = book.create_sheet(("Notes", "Hướng dẫn")[vi])
     intro = (
         "Write one row for each {}. Delete the example row. Columns marked 'yes' must be filled in, the others may stay empty.",
-        "Mỗi dòng là một {}. Hãy xóa dòng ví dụ. Các cột ghi 'có' phải điền, các cột khác có thể để trống.",
+        "Mỗi {} ghi một dòng. Hãy xóa dòng ví dụ trước khi nhập. Trong bảng dưới đây, cột nào ghi 'có' ở mục Bắt buộc "
+        "thì phải điền, các cột khác có thể để trống.",
     )[vi].format(
         {
             "coils": ("coil", "cuộn"),
-            "orders": ("order item", "mục đơn hàng"),
+            "orders": ("order item", "đơn hàng"),
             "actual": ("run and order", "đơn hàng trong một lần xả"),
         }[kind][vi]
     )
     notes.append([intro])
     notes.append([])
-    notes.append([("Column", "Needed", "What to write"), ("Cột", "Bắt buộc", "Nội dung")][vi])
+    notes.append([("Column", "Needed", "What to write"), ("Cột", "Bắt buộc", "Cách ghi")][vi])
     head, soft = PatternFill("solid", start_color="0B6E6E"), PatternFill("solid", start_color="E2EEEE")
     for col, f in enumerate(FIELDS[kind], 1):
         name = _template_name(f, vi, width_unit, weight_unit)

@@ -110,9 +110,10 @@ export function formatDate(iso: string, lang: Lang): string {
   const dayOnly = iso.length === 10
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return iso
+  const [day, month] = lang === 'vi' ? (['2-digit', '2-digit'] as const) : (['numeric', 'short'] as const) // 24/12/2026
   return date.toLocaleDateString(LOCALE[lang], {
-    day: 'numeric',
-    month: 'short',
+    day,
+    month,
     year: 'numeric',
     timeZone: dayOnly ? 'UTC' : undefined,
   })
@@ -122,7 +123,7 @@ export function formatDateTime(iso: string, lang: Lang): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return iso
   const time = date.toLocaleTimeString(LOCALE[lang], { hour: '2-digit', minute: '2-digit' })
-  return `${formatDate(iso.length === 10 ? `${iso}T00:00` : iso, lang)}, ${time}`
+  return `${formatDate(iso.length === 10 ? `${iso}T00:00` : iso, lang)}${lang === 'vi' ? '' : ','} ${time}`
 }
 
 export function formatDuration(seconds: number, lang: Lang): string {

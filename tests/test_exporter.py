@@ -25,6 +25,7 @@ from coilmin_server.importer import inspect, read
 from make import by_hand
 from make import rows as demo_rows
 
+SHEETS = {"en": ["Summary", "Runs", "Strips", "Orders"], "vi": ["Tổng hợp", "Các lần xả", "Các băng", "Đơn hàng"]}
 UNITS = [("mm", "kg", "EUR"), ("mm", "t", "VND"), ("in", "lb", "USD")]
 
 
@@ -76,7 +77,11 @@ def joined(view):
 
 
 def sheets(view, settings, title="Week 51", lang="en"):
-    return load_workbook(io.BytesIO(plan_xlsx(view, settings, title, lang)))
+    book = load_workbook(io.BytesIO(plan_xlsx(view, settings, title, lang)))
+    assert book.sheetnames == SHEETS[lang]
+    for ws, name in zip(book, SHEETS["en"], strict=True):  # the tests below ask for the sheets by their English names
+        ws.title = name
+    return book
 
 
 def table(ws):
@@ -123,7 +128,7 @@ def test_summary_tells_cost_loss_floor_and_where_the_money_goes(plain):
 def test_head_and_tail_have_rows_and_a_column_of_their_own(plain, lang):
     settings, _, _, _, view = plain
     wb = sheets(split(view), settings, lang=lang)
-    head, handling = [("Head and tail scrap", "Coil handling"), ("Phế đầu và đuôi cuộn", "Thao tác cuộn")][lang == "vi"]
+    head, handling = [("Head and tail scrap", "Coil handling"), ("Cắt bỏ đầu, đuôi cuộn", "Lên xuống cuộn")][lang == "vi"]
     assert {head, f"{head} (kg)", handling} <= summary(wb["Summary"]).keys()
     rows, total = table(wb["Runs"])
     for name, key in ((head, "head_tail_cost"), (handling, "handling_cost")):
@@ -400,6 +405,16 @@ def test_csv_weights_cannot_be_taken_for_thousands(weight):
     assert result["rows"][0]["consumed_kg"] == pytest.approx(view["runs"][0]["consumed_kg"], abs=0.0005)
 
 
+@pytest.mark.parametrize("lang", ["en", "vi"])
+def test_the_count_of_strips_is_not_taken_for_the_most_allowed(plain, lang):
+    """The columns "strips" and "most strips" stand side by side, and the importer goes by their names."""
+    settings, *_, view = plain
+    guess = inspect(plan_xlsx(view, settings, "Week 51", lang), "plan.xlsx", "actual")
+    runs = load_workbook(io.BytesIO(plan_xlsx(view, settings, "Week 51", lang)))[guess["sheet"]]
+    names = [c.value for c in runs[1]]
+    assert names[guess["mapping"]["strips"]] == {"en": "Number of strips", "vi": "Tổng số băng"}[lang]
+
+
 @pytest.mark.parametrize("weight", ["kg", "lb", "t"])
 def test_a_plan_on_the_limit_keeps_all_rules_when_it_comes_back(weight):
     """The rest of the coil and the order are both exactly at the last gram that is allowed."""
@@ -428,3 +443,16 @@ def test_csv_text_is_harmless_in_excel_and_comes_back_unchanged():
     clean = {n.replace("\x07", "").replace("\x0b", "") for n in NASTY}
     assert {s["order"] for s in result["rows"][0]["strips"]} >= clean - {"'quoted"}
     assert result["rows"][0]["coil"] == "=C1"
+
+
+def test_the_name_of_a_shipped_line_is_written_in_the_language_of_the_reader():
+    settings, view = small(
+        [{"id": "C1"}], [{"id": "A", "width_mm": 700}], [{"coil": "C1", "strips": [{"order": "A", "count": 1}]}]
+    )
+    for name, lang, shown in (
+        ("Demo slitting line", "vi", "Dây chuyền: Dây chuyền mẫu"),
+        ("Demo slitting line", "en", "Line: Demo slitting line"),
+        ("run", "vi", "Dây chuyền: run"),  # a name of the user stays as it is
+    ):
+        named = settings.model_copy(update={"name": name})
+        assert sheets(view, named, lang=lang)["Summary"]["A2"].value.endswith(shown)

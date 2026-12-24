@@ -64,7 +64,7 @@ export function MoneyTable({ plan: { totals, verified }, senseless = false }: {
       <table>
         <tbody>
           {METAL_PARTS.map(row)}
-          {sum(t('plan.money.metal'), metal.loss, metal.floor)}
+          {sum(t('plan.money.metalSum'), metal.loss, metal.floor)}
           {OTHER_PARTS.map(row)}
           {sum(t('plan.money.total'), total.loss, total.floor)}
         </tbody>

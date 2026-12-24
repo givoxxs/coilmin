@@ -114,6 +114,10 @@ export const commonEn = {
   'lines.title': 'Slitting lines',
   'lines.intro':
     'A new batch starts with a copy of the rules of its line. Changing a line here does not change batches that already exist.',
+  // the lines Coilmin comes with; the server stores these names in English
+  'lines.shipped.metric': 'Slitting line (mm, kg)',
+  'lines.shipped.inch': 'Slitting line (inch, lb)',
+  'lines.shipped.demo': 'Demo slitting line',
   'lines.list': 'Saved lines',
   'lines.copy': 'Copy this line',
   'lines.copyName': '{name} (copy)',

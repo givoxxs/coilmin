@@ -145,7 +145,7 @@ def batches(ops: Ops) -> list[dict[str, Any]]:
 @router.post("/batches")
 def add_batch(body: schemas.NewBatch, ops: Ops) -> JSONResponse:
     if body.sample:
-        columns = demo_columns(ops.config.samples, body.sample)
+        columns = demo_columns(ops.config.samples, body.sample, body.lang)
         name = body.name or NAMES[body.sample]
     elif body.name:
         line = ops.store.line(body.line_id) if body.line_id else ops.store.lines()[0]

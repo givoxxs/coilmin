@@ -4,6 +4,7 @@ import type { Line, Settings } from '../../api/types'
 import { ConfirmDialog } from '../../components/Dialog'
 import { SelectField, TextField } from '../../components/Field'
 import { useI18n } from '../../i18n'
+import { lineName } from '../../i18n/lineName'
 import { sameRules } from './differences'
 import { DifferencesTable } from './DifferencesTable'
 
@@ -34,7 +35,7 @@ export function TakeRulesDialog({ settings, lines, onTake, onClose }: {
       <SelectField
         label={t('rules.fromLine')}
         value={id}
-        options={lines.map((l) => ({ value: l.id, label: l.settings.name }))}
+        options={lines.map((l) => ({ value: l.id, label: lineName(l.settings.name, t) }))}
         onChange={setId}
       />
       {line && <DifferencesTable now={settings} then={line.settings} />}
@@ -52,7 +53,10 @@ export function StoreRulesDialog({ settings, lines, onStored, onClose }: {
   const { t } = useI18n()
   const origin = lineNamed(lines, settings.name)
   const [id, setId] = useState(origin?.id ?? NEW)
-  const [name, setName] = useState(() => (origin ? t('lines.copyName', { name: settings.name }) : settings.name))
+  const [name, setName] = useState(() => {
+    const shown = lineName(settings.name, t)
+    return origin ? t('lines.copyName', { name: shown }) : shown
+  })
   const line = lines.find((l) => l.id === id)
   const store = async () => {
     onStored(
@@ -74,7 +78,7 @@ export function StoreRulesDialog({ settings, lines, onStored, onClose }: {
       <SelectField
         label={t('rules.toLine')}
         value={id}
-        options={[...lines.map((l) => ({ value: l.id, label: l.settings.name })), { value: NEW, label: t('rules.newLine') }]}
+        options={[...lines.map((l) => ({ value: l.id, label: lineName(l.settings.name, t) })), { value: NEW, label: t('rules.newLine') }]}
         onChange={setId}
       />
       {line ? (

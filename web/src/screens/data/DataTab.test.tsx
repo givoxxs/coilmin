@@ -255,7 +255,7 @@ describe('import', () => {
     const { user } = await open({}, { more: more(), lang: 'vi' })
     await user.click(screen.getByRole('button', { name: 'Nhập cuộn từ tệp' }))
     await user.upload(filePicker(), new File(['x'], 'list.csv'))
-    await screen.findByText('Không đọc được thành số.')
+    await screen.findByText('Ô này không phải là số.')
   })
 
   it('names the other row and the limits in the language of the user', async () => {
@@ -273,10 +273,10 @@ describe('import', () => {
     const { user } = await open({}, { more: more(result), lang: 'vi' })
     await user.click(screen.getByRole('button', { name: 'Nhập cuộn từ tệp' }))
     await user.upload(filePicker(), new File(['x'], 'list.csv'))
-    await screen.findByText('Mã này đã dùng ở dòng 1002. Mỗi dòng cần một mã riêng.')
-    expect(screen.getByText(/được đọc là 12\.100\.500 kg, nhưng tối đa chỉ có thể là 1\.000\.000 kg/)).toBeTruthy()
+    await screen.findByText('Mã này đã có ở dòng 1002. Mỗi dòng phải có một mã riêng.')
+    expect(screen.getByText(/đọc được là 12\.100\.500 kg, trong khi tối đa chỉ được 1\.000\.000 kg/)).toBeTruthy()
     expect(screen.getByText('Giá trị này phải lớn hơn 0.')).toBeTruthy()
-    expect(screen.getByText('Hãy ghi “bắt buộc”, “bình thường” hoặc “thấp”.')).toBeTruthy()
+    expect(screen.getByText('Hãy ghi “phải giao”, “bình thường” hoặc “giao sau”.')).toBeTruthy()
     expect(screen.getByText('In English.')).toBeTruthy()
   })
 

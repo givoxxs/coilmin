@@ -54,12 +54,12 @@ export function DifferenceTable({ actual, best, sound = true }: {
             <td />
             <th scope="col">{t('compare.ran')}</th>
             {best && <th scope="col">{t('compare.best')}</th>}
-            {best && <th scope="col">{t('compare.costs.difference')}</th>}
+            {best && <th scope="col">{t('compare.costs.column')}</th>}
           </tr>
         </thead>
         <tbody>
           {METAL_PARTS.map(cost)}
-          {money('metal', t('plan.money.metal'), (x) => x.metal_cost, { strong: true, unknown: !sound })}
+          {money('metal', t('plan.money.metalSum'), (x) => x.metal_cost, { strong: true, unknown: !sound })}
           {OTHER_PARTS.filter(known).map(cost)}
           {money('total', t('plan.money.total'), (x) => x.total_cost, { strong: true, unknown: !sound })}
         </tbody>

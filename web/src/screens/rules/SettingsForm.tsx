@@ -5,6 +5,7 @@ import { Checkbox, SelectField, TextField } from '../../components/Field'
 import { Icon } from '../../components/Icon'
 import { NumberField } from '../../components/NumberField'
 import { type PlainKey, useI18n } from '../../i18n'
+import { lineName } from '../../i18n/lineName'
 import { useFormat } from '../../lib/useFormat'
 import { widestTrim } from './bands'
 import { BandsTable } from './BandsTable'
@@ -141,7 +142,7 @@ export function SettingsForm({ settings, onChange, problems = {}, grades = [], n
             hint={t('rules.effect.name')}
             error={problems.name}
             maxLength={200}
-            value={settings.name}
+            value={lineName(settings.name, t)}
             onCommit={(name) => name && set({ name })}
           />
         )}

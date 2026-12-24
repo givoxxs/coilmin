@@ -170,6 +170,7 @@ export const dataEn = {
   'data.actual.compare': 'Compare it',
   'data.actual.delete': 'Delete this plan',
   'data.actual.deleteTitle': { one: 'Delete the plan with {count} run?', other: 'Delete the plan with {count} runs?' },
+  'data.actual.strips': 'Strips',
   'data.actual.stripsHint': 'Number of strips side by side and the order they are for',
   'data.actual.whole': 'whole coil',
   'data.actual.empty': 'No plan yet. Import one line per coil and order, with the number of strips.',

@@ -6,6 +6,7 @@ import { Dialog } from '../../components/Dialog'
 import { Field, Input, RadioGroup, SelectField } from '../../components/Field'
 import { Notice } from '../../components/Notice'
 import { useI18n } from '../../i18n'
+import { lineName } from '../../i18n/lineName'
 import { errorText } from '../../i18n/describe'
 import { useFormat } from '../../lib/useFormat'
 import { useRemote } from '../../lib/useRemote'
@@ -47,7 +48,7 @@ export function NewBatchDialog({ first, onClose, onCreated }: {
         await api.createBatch({
           name: name.trim(),
           ...(line && start === 'empty' && { line_id: line }),
-          ...(start !== 'empty' && { sample: start }),
+          ...(start !== 'empty' && { sample: start, lang }),
         }),
       )
     } catch (error) {
@@ -100,7 +101,7 @@ export function NewBatchDialog({ first, onClose, onCreated }: {
             label={t('newBatch.line')}
             hint={t('newBatch.lineHint')}
             value={line || (lines[0]?.id ?? '')}
-            options={lines.map((l) => ({ value: l.id, label: l.settings.name }))}
+            options={lines.map((l) => ({ value: l.id, label: lineName(l.settings.name, t) }))}
             onChange={setLine}
           />
         )}

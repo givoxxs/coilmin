@@ -84,9 +84,38 @@ No text in components. `const { t, lang } = useI18n()`, `t('batches.deleted', {n
 For a list of labels use the type `PlainKey`: keys whose text has no placeholders. A key missing in one language does not compile; a test compares the placeholders. Plural: `{one: '{count} coil', other: '{count}
 coils'}`, in Vietnamese only `{other}`. Numbers among the values are formatted; pass ids and years as strings.
 
-Tone: plain shop language, sentence case, no exclamation marks, no praise. Vietnamese words in use: đợt (batch), cuộn (coil),
-dải (strip), phế biên (edge trim), lần xả (run), lần gá dao (setup), phần dư (leftover), khóa (lock), mức sàn (floor),
-hao hụt (loss), dây chuyền xả băng (slitting line).
+Tone: plain shop language, sentence case, no exclamation marks, no praise. Write the Vietnamese from the meaning, as a planner in
+a slitting shop would say it, never sentence by sentence from the English. One word for one thing, in the app, the slit
+ticket, the certificate, the Excel files and the contract alike:
+
+| English | Vietnamese | Not |
+|---|---|---|
+| batch | đợt (đợt cắt in titles) | lô |
+| coil, master coil | cuộn | cuộn mẹ |
+| strip, strip width | băng, khổ băng | dải |
+| strip coil | cuộn băng | cuộn dải |
+| run | lần xả | lần chạy |
+| setup (the work), set of knives | canh dao, bộ dao | gá dao |
+| edge trim | biên xén, xén biên | phế biên |
+| scrap strip | băng phế | dải phế |
+| leftover, side remnant | băng dư | phần dư |
+| stock strip | băng cắt sẵn, cắt sẵn để kho | dải trữ kho |
+| rest of a coil, back to stock | phần cuộn còn lại, nhập lại kho | trả về kho, quấn lại |
+| floor | mức tối thiểu | mức sàn |
+| metal loss, all costs | hao hụt thép, tổng chi phí | hao hụt kim loại |
+| short, charge for a shortage | giao thiếu, tiền phạt giao thiếu | |
+| coil handling, head and tail | lên xuống cuộn, đầu và đuôi cuộn cắt bỏ | thao tác cuộn |
+| plan that was run | thực tế đã cắt | kế hoạch đã chạy |
+| find a plan, plan again | lập kế hoạch, lập lại kế hoạch | tìm kế hoạch |
+| must ship, normal, can wait | phải giao, bình thường, giao sau | bắt buộc, thấp |
+| independent checker | chương trình kiểm tra độc lập | bộ kiểm tra |
+| slitting line, rules, lock | dây chuyền xả băng, quy tắc, khóa | |
+| set aside | loại ra khỏi kế hoạch | bỏ ra (reads as "to spend") |
+| still possible (gap to the floor) | còn giảm được tối đa | nhiều nhất chỉ còn giảm được |
+| "X of Y" for amounts | cắt X, khách đặt Y | X trên Y (reads as "more than Y") |
+| loss "gets down to" X | hao hụt xuống còn X | xuống được X (reads as "falls by X") |
+| the checker rejected it | phát hiện sai sót, không qua kiểm tra | báo sai (reads as a false alarm) |
+| least and most an order may get | mức giao ít nhất, mức cho phép | mức tối thiểu (only for the floor) |
 
 ## Look
 

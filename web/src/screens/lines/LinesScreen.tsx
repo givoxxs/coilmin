@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../../components/Dialog'
 import { Notice } from '../../components/Notice'
 import { useToast } from '../../components/Toast'
 import { useI18n } from '../../i18n'
+import { lineName } from '../../i18n/lineName'
 import { errorText } from '../../i18n/describe'
 import { navigate, to } from '../../lib/router'
 import { UnitsProvider } from '../../lib/useFormat'
@@ -77,7 +78,7 @@ export function LinesScreen({ chosen }: { chosen: string | undefined }) {
         setChanged(null)
         const { fields } = asApiError(e)
         setRefused({ id, problems: refusedRules(fields, changedFields(before, settings)[0] ?? 'name') })
-        toast({ tone: 'problem', text: t('lines.notSaved', { name: before.name, reason: errorText(e, lang) }) })
+        toast({ tone: 'problem', text: t('lines.notSaved', { name: lineName(before.name, t), reason: errorText(e, lang) }) })
       }
       setWaiting((n) => n - 1)
       reload()
@@ -85,7 +86,7 @@ export function LinesScreen({ chosen }: { chosen: string | undefined }) {
   }
   const copy = async (original: Line) => {
     try {
-      const name = t('lines.copyName', { name: original.settings.name })
+      const name = t('lines.copyName', { name: lineName(original.settings.name, t) })
       const created = await api.createLine({ ...original.settings, name })
       reload()
       navigate(to.lines(created.id))
@@ -102,15 +103,15 @@ export function LinesScreen({ chosen }: { chosen: string | undefined }) {
         <nav className={`panel ${css.list}`} aria-label={t('lines.list')}>
           {lines.map((l) => (
             <a key={l.id} href={to.lines(l.id)} aria-current={l === stored ? 'true' : undefined}>
-              {l === stored ? line?.settings.name : l.settings.name}
+              {lineName((l === stored && line ? line : l).settings.name, t)}
             </a>
           ))}
         </nav>
         {line && (
           <UnitsProvider settings={line.settings}>
-            <section className={`panel stack ${css.line}`} aria-label={line.settings.name}>
+            <section className={`panel stack ${css.line}`} aria-label={lineName(line.settings.name, t)}>
               <div className={css.head}>
-                <h2>{line.settings.name}</h2>
+                <h2>{lineName(line.settings.name, t)}</h2>
                 <div className="row">
                   <span className="muted small" role="status">
                     {t(waiting > 0 ? 'state.saving' : 'state.saved')}
@@ -144,7 +145,7 @@ export function LinesScreen({ chosen }: { chosen: string | undefined }) {
             onClose={() => setDialog(null)}
             onCopied={(batch) => {
               setDialog(null)
-              toast({ tone: 'done', text: t('lines.copied', { batch: batch.name, name: about.settings.name }) })
+              toast({ tone: 'done', text: t('lines.copied', { batch: batch.name, name: lineName(about.settings.name, t) }) })
             }}
           />
         </UnitsProvider>
@@ -152,7 +153,7 @@ export function LinesScreen({ chosen }: { chosen: string | undefined }) {
       <ConfirmDialog
         open={dialog?.kind === 'delete'}
         danger
-        title={t('lines.deleteTitle', { name: about?.settings.name ?? '' })}
+        title={t('lines.deleteTitle', { name: lineName(about?.settings.name ?? '', t) })}
         confirm={t('do.delete')}
         onClose={() => setDialog(null)}
         onConfirm={async () => {

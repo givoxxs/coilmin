@@ -64,7 +64,7 @@ Screens translate by code (`error.<code>` in `web/src/i18n`) and fall back to `m
 | `GET /api/lines` | `[{"id", "settings": Settings}]`: saved slitting lines; there is always at least one, a new installation has one in mm and kg and one in inches and pounds |
 | `POST /api/lines {"settings"}`, `PUT /api/lines/{id} {"settings"}`, `DELETE /api/lines/{id}` | the last line cannot be deleted (409) |
 | `GET /api/batches` | `[BatchSummary]`, newest change first |
-| `POST /api/batches {"name", "line_id"?, "sample"?: "metric"\|"inch"}` | new batch; copies the line's settings; `sample` loads the demo data incl. the plan that was run |
+| `POST /api/batches {"name", "line_id"?, "sample"?: "metric"\|"inch", "lang"?}` | new batch; copies the line's settings; `sample` loads the demo data incl. the plan that was run, with customers and finishes named in `lang` |
 | `GET /api/batches/{id}` | `Batch` |
 | `PATCH /api/batches/{id} {"rev", name?, settings?, coils?, orders?, constraints?, actual?}` | replaces the given fields as a whole; 409 `stale_rev` if somebody else saved in between; returns `Batch` |
 | `POST /api/batches/{id}/duplicate`, `DELETE /api/batches/{id}` | |

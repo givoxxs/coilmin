@@ -25,7 +25,7 @@ export function ActualView({ batch, changes, onImport }: { batch: Batch; changes
     { key: 'n', header: t('data.col.run'), width: 60, align: 'right', cell: (r) => r.n },
     { key: 'coil', header: t('data.col.coil'), width: 130, sort: (r) => r.run.coil, cell: (r) => r.run.coil },
     {
-      key: 'strips', header: t('data.col.strips'), hint: t('data.actual.stripsHint'),
+      key: 'strips', header: t('data.actual.strips'), hint: t('data.actual.stripsHint'),
       cell: (r) => r.run.strips.map((s) => `${s.count} × ${s.order}`).join(' + '),
     },
     {

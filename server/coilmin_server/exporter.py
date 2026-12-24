@@ -38,124 +38,146 @@ TALLEST, LONGEST = 409, 32_767  # points of a row and characters in a cell, the 
 RED, GREY = "B3261E", "55636F"
 
 TEXT: dict[str, tuple[str, str]] = {
+    # sheets
+    "sheet.summary": ("Summary", "Tổng hợp"),
+    "sheet.runs": ("Runs", "Các lần xả"),
+    "sheet.strips": ("Strips", "Các băng"),
+    "sheet.orders": ("Orders", "Đơn hàng"),
     # summary
     "slitting_plan": ("Slitting plan", "Kế hoạch xả băng"),
     "line": ("Line", "Dây chuyền"),
     "this_plan": ("This plan", "Kế hoạch này"),
-    "floor": ("Proven floor", "Mức sàn đã chứng minh"),
-    "possible": ("Still possible to save, at most", "Còn có thể tiết kiệm, nhiều nhất"),
-    "plan_cost": ("Plan cost", "Chi phí kế hoạch"),
+    "floor": ("Proven floor", "Mức tối thiểu"),
+    "possible": ("Still possible to save, at most", "Còn giảm được tối đa"),
+    "plan_cost": ("Plan cost", "Tổng chi phí"),
     "metal_loss": ("of which metal loss", "trong đó hao hụt thép"),
-    "metal_pct": ("Metal loss, share of the metal used", "Hao hụt thép, tỷ lệ trên thép đã dùng"),
+    "metal_pct": ("Metal loss, share of the metal used", "Hao hụt thép so với giá trị thép cần dùng"),
     "floor_note": (
         "The floor is the least any plan can cost under the rules of this batch. The certificate of the plan proves it.",
-        "Mức sàn là chi phí thấp nhất có thể đạt được theo quy tắc của lô này. Chứng nhận của kế hoạch chứng minh điều đó.",
+        "Mức tối thiểu: nếu theo đúng quy tắc của đợt này thì không kế hoạch nào tốn ít hơn số này. Phần chứng minh nằm trong "
+        "chứng nhận. Riêng với tổng chi phí, số tiền giảm được thật thường ít hơn nhiều so với cột “Còn giảm được tối đa”, "
+        "vì khó biết chắc cần ít nhất bao nhiêu lần canh dao.",
     ),
     "metal_note": (
         "The metal loss and its floor do not contain the head and tail of the coils.",
-        "Hao hụt thép và mức sàn của nó không gồm phần đầu và đuôi cuộn.",
+        "Hao hụt thép là tổng các dòng từ “Biên xén và băng phế” đến “Tiền phạt giao thiếu” trong bảng bên dưới, "
+        "chưa gồm đầu và đuôi cuộn cắt bỏ. "
+        "Mức tối thiểu của hao hụt thép cũng tính như vậy.",
     ),
-    "no_floor": ("No floor has been proven for this plan yet.", "Chưa có mức sàn nào được chứng minh cho kế hoạch này."),
-    "cost_parts": ("Where the money goes", "Tiền đi vào đâu"),
+    "no_floor": ("No floor has been proven for this plan yet.", "Coilmin chưa tính được mức tối thiểu cho kế hoạch này."),
+    "cost_parts": ("Where the money goes", "Chi tiết chi phí"),
     "share": ("Share", "Tỷ lệ"),
-    "trim": ("Edge trim and scrap strips", "Phế biên và dải phế"),
-    "remnant": ("Value lost on leftover widths kept", "Giá trị giảm của phần dư giữ lại"),
-    "stock_strips": ("Strips cut for stock", "Dải trữ kho"),
-    "returned": ("Coil rests taken back to stock", "Phần cuộn còn lại nhập về kho"),
-    "shortage": ("Orders short or not delivered", "Đơn hàng giao thiếu hoặc chưa giao"),
-    "head_tail": ("Head and tail scrap", "Phế đầu và đuôi cuộn"),
-    "handling": ("Coil handling", "Thao tác cuộn"),
-    "handling_all": ("Coil handling, head and tail", "Thao tác cuộn, đầu và đuôi cuộn"),  # in plans of earlier versions
-    "setup": ("Setups", "Lần gá dao"),
+    "trim": ("Edge trim and scrap strips", "Biên xén và băng phế"),
+    "remnant": ("Value lost on leftover widths kept", "Giá trị bị giảm của băng dư nhập kho"),
+    "stock_strips": ("Strips cut for stock", "Chi phí của băng cắt sẵn"),
+    "returned": ("Coil rests taken back to stock", "Chi phí nhập lại kho"),
+    "shortage": ("Orders short or not delivered", "Tiền phạt giao thiếu"),
+    "head_tail": ("Head and tail scrap", "Cắt bỏ đầu, đuôi cuộn"),
+    "handling": ("Coil handling", "Lên xuống cuộn"),
+    "handling_all": ("Coil handling, head and tail", "Lên xuống cuộn và cắt bỏ đầu, đuôi cuộn"),  # in plans of earlier versions
+    "setup": ("Setups", "Canh dao"),
     "total": ("Total", "Tổng cộng"),
-    "quantities": ("Quantities", "Số lượng"),
-    "coils": ("Coils used", "Số cuộn dùng"),
+    "all_costs": ("Total", "Tổng chi phí"),
+    "quantities": ("Quantities", "Số lượng và khối lượng"),
+    "coils": ("Coils used", "Số cuộn cần dùng"),
     "runs": ("Runs", "Số lần xả"),
-    "setups": ("Different setups", "Số lần gá dao"),
-    "consumed": ("Metal used", "Thép đã dùng"),
+    "setups": ("Different setups", "Số lần canh dao"),
+    "consumed": ("Metal used", "Thép cần dùng, chưa kể đầu và đuôi cuộn"),
     "delivered": ("Cut for orders", "Cắt cho đơn hàng"),
-    "stock_kg": ("Cut for stock", "Cắt để trữ kho"),
-    "trim_kg": ("Scrap: edges and scrap strips", "Phế liệu: phế biên và dải phế"),
-    "remnant_kg": ("Leftover widths back to stock", "Phần dư nhập kho"),
-    "returned_kg": ("Coil rests back to stock", "Phần cuộn còn lại nhập kho"),
-    "orders_short": ("Orders short or not delivered", "Đơn giao thiếu hoặc chưa giao"),
-    "short_kg": ("Weight missing on them", "Khối lượng còn thiếu"),
+    "stock_kg": ("Cut for stock", "Cắt sẵn để kho"),
+    "trim_kg": ("Scrap: edges and scrap strips", "Phế liệu: biên xén và băng phế"),
+    "remnant_kg": ("Leftover widths back to stock", "Băng dư nhập kho"),
+    "returned_kg": ("Coil rests back to stock", "Phần cuộn còn lại, nhập lại kho"),
+    "orders_short": ("Orders short or not delivered", "Số đơn giao thiếu"),
+    "short_kg": ("Weight missing on them", "Khối lượng thiếu so với mức giao ít nhất"),
     "rules_broken": (
         "This plan breaks rules of the line. Correct it before cutting:",
         "Kế hoạch này vi phạm quy tắc của dây chuyền. Hãy sửa trước khi cắt:",
     ),
     # columns
     "run": ("Run", "Lần xả"),
-    "setup_no": ("Setup", "Gá dao"),
+    "setup_no": ("Setup", "Bộ dao"),
     "coil": ("Coil", "Cuộn"),
-    "location": ("Location", "Vị trí"),
+    "location": ("Location", "Vị trí kho"),
     "grade": ("Grade", "Mác thép"),
     "thickness": ("Thickness", "Độ dày"),
     "coil_width": ("Coil width", "Khổ cuộn"),
     "coil_weight": ("Coil weight", "Khối lượng cuộn"),
-    "weight_used": ("Weight used", "Khối lượng dùng"),
-    "rest": ("Coil rest to stock", "Phần cuộn nhập lại kho"),
-    "lengths": ("Cut across into", "Cắt ngang thành"),
-    "strips": ("Strips", "Các dải"),
-    "strip_count": ("Number of strips", "Số dải"),
-    "max_strips": ("Strips allowed", "Số dải cho phép"),
-    "scrap_width": ("Scrap width", "Khổ phế liệu"),
-    "kept_width": ("Leftover width kept", "Khổ phần dư giữ lại"),
-    "metal_cost": ("Metal loss", "Hao hụt thép"),
-    "position": ("Strip no.", "Dải số"),
-    "piece": ("Piece", "Phần"),
+    "weight_used": ("Weight used", "Khối lượng dùng, chưa kể đầu và đuôi cuộn"),
+    "rest": ("Coil rest to stock", "Phần cuộn còn lại, nhập lại kho"),
+    "lengths": ("Cut across into", "Số đoạn cắt ngang"),
+    "strips": ("Strips", "Các băng"),
+    "strip_count": ("Number of strips", "Tổng số băng"),
+    "max_strips": ("Strips allowed", "Số băng tối đa"),
+    "scrap_width": ("Scrap width", "Bề rộng phế liệu"),
+    "kept_width": ("Leftover width kept", "Khổ băng dư"),
+    "metal_cost": ("Metal loss", "Hao hụt thép, chưa kể nhập lại kho và giao thiếu"),
+    "position": ("Strip no.", "Thứ tự băng"),
+    "piece": ("Piece", "Loại"),
     "order": ("Order", "Đơn hàng"),
     "customer": ("Customer", "Khách hàng"),
     "width": ("Width", "Khổ"),
-    "from": ("From reference edge", "Từ mép chuẩn"),
-    "to": ("To", "Đến"),
+    "from": ("From reference edge", "Bắt đầu, đo từ mép chuẩn"),
+    "to": ("To", "Kết thúc, đo từ mép chuẩn"),
     "weight": ("Weight", "Khối lượng"),
-    "strip_coils": ("Strip coils", "Số cuộn dải"),
-    "strip_coil_weight": ("Weight per strip coil", "Khối lượng mỗi cuộn dải"),
-    "due": ("Due date", "Ngày giao"),
+    "strip_coils": ("Strip coils", "Số cuộn băng"),
+    "strip_coil_weight": ("Weight per strip coil", "Khối lượng mỗi cuộn băng"),
+    "due": ("Due date", "Hạn giao"),
     "kind": ("Type", "Loại"),
     "priority": ("Priority", "Ưu tiên"),
-    "ordered": ("Ordered", "Khối lượng đặt"),
-    "least": ("At least", "Ít nhất"),
-    "most": ("At most", "Nhiều nhất"),
+    "ordered": ("Ordered", "Khách đặt"),
+    "least": ("At least", "Giao ít nhất"),
+    "most": ("At most", "Giao nhiều nhất"),
     "planned": ("Planned", "Theo kế hoạch"),
-    "missing": ("Missing", "Còn thiếu"),
-    "in_runs": ("In runs", "Trong các lần xả"),
+    "missing": ("Missing", "Thiếu so với mức giao ít nhất"),
+    "in_runs": ("In runs", "Cắt ở lần xả"),
     "state": ("State", "Tình trạng"),
-    "shortage_cost": ("Cost of shortage", "Chi phí do thiếu"),
+    "shortage_cost": ("Cost of shortage", "Tiền phạt giao thiếu"),
     # values
-    "piece.edge": ("Edge trim", "Phế biên"),
-    "piece.strip": ("Strip", "Dải"),
-    "piece.remnant": ("Leftover to stock", "Phần dư nhập kho"),
-    "piece.scrap": ("Scrap strip", "Dải phế"),
-    "state.ok": ("In tolerance", "Đạt dung sai"),
-    "state.short": ("Short", "Giao thiếu"),
-    "state.none": ("Not planned", "Chưa xếp"),
-    "state.over": ("Too much", "Vượt mức"),
-    "state.stock": ("For stock", "Trữ kho"),
+    "piece.edge": ("Edge trim", "Biên xén"),
+    "piece.strip": ("Strip", "Băng"),
+    "piece.remnant": ("Leftover to stock", "Băng dư nhập kho"),
+    "piece.scrap": ("Scrap strip", "Băng phế"),
+    "state.ok": ("In tolerance", "Trong dung sai"),
+    "state.short": ("Short", "Thiếu"),
+    "state.none": ("Not planned", "Chưa có băng"),
+    "state.over": ("Too much", "Thừa"),
+    "state.stock": ("For stock", "Không bắt buộc"),
     "kind.order": ("Order", "Đơn hàng"),
-    "kind.stock": ("Stock", "Tồn kho"),
-    "priority.must": ("Must", "Bắt buộc"),
+    "kind.stock": ("Stock", "Cắt sẵn"),
+    "priority.must": ("Must", "Phải giao"),
     "priority.normal": ("Normal", "Bình thường"),
-    "priority.low": ("Low", "Thấp"),
+    "priority.low": ("Low", "Giao sau"),
     # rules of docs/CERTIFICATE.md, whose own messages speak of nanometres and grams
-    "R1": ("The run is empty.", "Lần xả này không có dải nào."),
-    "R2": ("An order does not fit this coil.", "Có đơn hàng không hợp với cuộn này."),
-    "R3": ("The strips are too wide for the coil.", "Tổng khổ các dải lớn hơn khổ cuộn cho phép."),
-    "R4": ("There are more strips than the line can cut.", "Số dải nhiều hơn mức dây chuyền cắt được."),
-    "R5": ("The leftover is too narrow or too light to keep.", "Phần dư quá hẹp hoặc quá nhẹ để giữ lại."),
+    "R1": ("The run is empty.", "Lần xả này không có băng nào."),
+    "R2": ("An order does not fit this coil.", "Có đơn hàng không được cắt từ cuộn này."),
+    "R3": ("The strips are too wide for the coil.", "Tổng khổ các băng và biên xén lớn hơn khổ cuộn."),
+    "R4": ("There are more strips than the line can cut.", "Có nhiều băng hơn mức dây chuyền cắt được."),
+    "R5": ("The leftover is too narrow or too light to keep.", "Băng dư quá hẹp hoặc quá nhẹ để nhập kho."),
     "R6": (
         "The coil is used too often, or for more metal than it holds.",
-        "Cuộn được dùng quá nhiều lần hoặc nhiều hơn khối lượng đang có.",
+        "Cuộn được dùng quá số lần cho phép hoặc quá khối lượng đang có.",
     ),
     "R7": (
         "Only a part of the coil is used, and the rules do not allow it this way.",
-        "Chỉ dùng một phần cuộn theo cách mà quy tắc không cho phép.",
+        "Cuộn chỉ dùng dở, và quy tắc không cho phép dùng dở theo cách này.",
     ),
-    "R8": ("The order gets more than it accepts.", "Đơn hàng nhận nhiều hơn mức chấp nhận."),
-    "R9": ("A strip coil is too heavy or too light.", "Có cuộn dải quá nặng hoặc quá nhẹ."),
+    "R8": ("The order gets more than it accepts.", "Đơn hàng được giao nhiều hơn mức cho phép."),
+    "R9": ("A strip coil is too heavy or too light.", "Có cuộn băng quá nặng hoặc quá nhẹ so với yêu cầu của đơn hàng."),
 }
 WHERE = {"run": "lần xả", "coil": "cuộn", "order": "đơn hàng"}
+
+
+# The lines Coilmin comes with: their names are stored in English, long before anybody has chosen a language.
+SHIPPED_LINES = {
+    "Slitting line (mm, kg)": "Dây chuyền xả băng (mm, kg)",
+    "Slitting line (inch, lb)": "Dây chuyền xả băng (inch, lb)",
+    "Demo slitting line": "Dây chuyền mẫu",
+}
+
+
+def line_name(name: str, lang: str) -> str:
+    return SHIPPED_LINES.get(name, name) if lang == "vi" else name
 
 
 def say(key: str, lang: str) -> str:
@@ -241,7 +263,7 @@ def plan_xlsx(view: dict[str, Any], settings: Settings, title: str, lang: str) -
     book = Workbook()
     book.properties.title, book.properties.creator = _legal(title), "Coilmin"
     _summary(book.active, view, settings, title, lang)
-    runs, strips, orders = (book.create_sheet(name) for name in ("Runs", "Strips", "Orders"))
+    runs, strips, orders = (book.create_sheet(say(f"sheet.{name}", lang)) for name in ("runs", "strips", "orders"))
     alarming = [order["state"] in ("short", "none", "over") for order in view["orders"]]
     return _save(
         book,
@@ -314,7 +336,7 @@ def _formats(view: dict[str, Any], units: Units) -> dict[str, str]:
 
 
 def _summary(ws: Worksheet, view: dict[str, Any], settings: Settings, title: str, lang: str) -> None:
-    ws.title = "Summary"
+    ws.title = say("sheet.summary", lang)
     ws.sheet_view.showGridLines = False
     units, totals = Units.of(settings), view["totals"]
     formats = _formats(view, units)
@@ -352,7 +374,9 @@ def _summary(ws: Worksheet, view: dict[str, Any], settings: Settings, title: str
 
     _put(ws.cell(row, 1), title or say("slitting_plan", lang)).font = _font(bold=True, size=18)
     row += 1
-    _put(ws.cell(row, 1), f"{say('slitting_plan', lang)} · {say('line', lang)}: {settings.name}").font = _font(color=GREY)
+    _put(ws.cell(row, 1), f"{say('slitting_plan', lang)} · {say('line', lang)}: {line_name(settings.name, lang)}").font = _font(
+        color=GREY
+    )
     row += 1
     if view["problems"]:
         row += 1
@@ -381,7 +405,7 @@ def _summary(ws: Worksheet, view: dict[str, Any], settings: Settings, title: str
         cost = parts[key]
         line(_handling(view, lang) if key == "handling" else say(key, lang), cost, cost / whole if whole else 0, form=money)
         ws.cell(row - 1, 3).number_format = "0.0%"
-    line(say("total", lang), whole, bold=True, form=money)
+    line(say("all_costs", lang), whole, bold=True, form=money)
 
     heading(say("quantities", lang), "")
     for key, value in (("coils", totals["coils"]), ("runs", len(view["runs"])), ("setups", totals["setups"])):
