@@ -1,7 +1,7 @@
 /**
  * Coilmin certificate checker, JavaScript edition.
- * Copyright (c) 2026 Phan Văn Toàn. All rights reserved.
- * You may run this checker unchanged to check certificates; see LICENSE, section 2.
+ * Copyright (c) 2026 Phan Văn Toàn. PolyForm Noncommercial License 1.0.0, see LICENSE.
+ * Anybody may run this checker unchanged to check certificates, also in a business; see COMMERCIAL.md.
  *
  * Written from docs/CERTIFICATE.md alone; section numbers in the comments refer to that page. It trusts nothing in the
  * file: the cost of the plan and the floor under every other plan are both recomputed with exact integers.

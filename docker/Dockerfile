@@ -8,13 +8,13 @@ RUN npm run build
 
 FROM python:3.13-slim-bookworm
 LABEL org.opencontainers.image.title="Coilmin" org.opencontainers.image.version="1.0.0" \
-      org.opencontainers.image.vendor="Phan Văn Toàn" org.opencontainers.image.licenses="LicenseRef-Proprietary"
+      org.opencontainers.image.vendor="Phan Văn Toàn" org.opencontainers.image.licenses="PolyForm-Noncommercial-1.0.0"
 COPY requirements.txt /tmp/
 RUN pip install -q --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt \
  && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin coilmin \
  && install -d -o coilmin -g coilmin /data /var/cache/coilmin
 WORKDIR /app
-COPY LICENSE THIRD_PARTY.md ./
+COPY LICENSE COMMERCIAL.md THIRD_PARTY.md ./
 COPY engine/ engine/
 COPY server/ server/
 COPY checker/ checker/

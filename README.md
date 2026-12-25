@@ -1,9 +1,11 @@
 # Coilmin
 
-[Tiếng Việt](README.vi.md)
+[Tiếng Việt](README.vi.md) · [Introduction with pictures](https://givoxxs.github.io/coilmin-demo/en.html) · [Business use](COMMERCIAL.md)
 
 Coilmin plans the slitting line of a steel or aluminium service centre. Give it the open orders and the master coils in stock. It decides which strips are
 cut from which coil so that the least money is lost, and it proves a **floor**: the amount that no plan under the same rules can go below.
+
+![A slitting plan in Coilmin, made from the demo data](docs/img/plan-en.webp)
 
 * **See what a plan really costs.** Edge trim, unsold strips, head and tail, setups, handling and short orders, in money.
 * **Compare with the plan you ran.** Enter last week's plan and see what it lost, what Coilmin would have lost, and the floor.
@@ -15,6 +17,8 @@ cut from which coil so that the least money is lost, and it proves a **floor**: 
   English or Vietnamese. Runs on your own computer; no data leaves it.
 
 ## Start
+
+Free for noncommercial use. A company may try it for 30 days and then needs a licence, see [COMMERCIAL.md](COMMERCIAL.md).
 
 You need [Docker](https://docs.docker.com/get-started/get-docker/) with Compose. In this folder:
 
@@ -128,10 +132,11 @@ Everything runs inside containers; nothing is installed on your computer.
 | `web/` | React screens, see [web/README.md](web/README.md) |
 | `checker/` | the independent checkers in Python and JavaScript |
 | `tests/`, `benchmarks/`, `samples/` | tests, comparison with published plans, demo data |
-| `docs/` | [API](docs/API.md), [certificate](docs/CERTIFICATE.md), [defaults](docs/DEFAULTS.md), [measurements](docs/BENCHMARKS.md), [business notes](docs/BUSINESS.md) |
+| `docs/` | [API](docs/API.md), [certificate](docs/CERTIFICATE.md), [defaults](docs/DEFAULTS.md), [measurements](docs/BENCHMARKS.md) |
 
 ## Licence
 
-Copyright (c) 2026 Phan Văn Toàn. All rights reserved. Coilmin is proprietary software: using, copying or passing it on needs a written
-agreement, see [LICENSE](LICENSE). Whoever receives a certificate may check it freely. Third-party software and its licences:
+Copyright (c) 2026 Phan Văn Toàn. The source is open to read, use, change and share for noncommercial purposes under the
+[PolyForm Noncommercial License 1.0.0](LICENSE). Business use needs a paid licence: [COMMERCIAL.md](COMMERCIAL.md) says what counts as business use and how to
+ask. Because of this limit Coilmin is "source-available", not open source in the strict sense. Third-party software keeps its own licences:
 [THIRD_PARTY.md](THIRD_PARTY.md).

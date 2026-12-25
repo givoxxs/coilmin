@@ -1,8 +1,12 @@
 # Coilmin
 
+[English](README.md) · [Trang giới thiệu có hình](https://givoxxs.github.io/coilmin-demo/) · [Dùng trong kinh doanh](COMMERCIAL.md#dùng-coilmin-trong-kinh-doanh)
+
 Coilmin lập kế hoạch xả băng cho xưởng gia công thép cuộn và nhôm cuộn. Bạn nhập danh sách đơn hàng và danh sách cuộn trong kho. Coilmin tính xem nên
 cắt cuộn nào thành những khổ băng nào để tốn càng ít tiền càng tốt, và chứng minh một **mức tối thiểu**: với cùng các cuộn, đơn hàng và quy tắc đó, không kế
 hoạch nào tốn ít hơn số tiền này.
+
+![Một kế hoạch xả băng trong Coilmin, làm từ dữ liệu mẫu](docs/img/plan-vi.webp)
 
 * **Biết kế hoạch thật sự tốn bao nhiêu.** Biên xén, băng dư, đầu và đuôi cuộn, canh dao, lên xuống cuộn, giao thiếu: tất cả đều tính ra tiền.
 * **So với thực tế đã cắt.** Nhập cách xưởng đã cắt tuần trước để xem hao hụt bao nhiêu, nếu theo Coilmin thì bao nhiêu, và mức tối thiểu là bao nhiêu.
@@ -14,6 +18,8 @@ hoạch nào tốn ít hơn số tiền này.
   trên máy của bạn, dữ liệu không gửi đi đâu cả.
 
 ## Cài và chạy
+
+Dùng phi thương mại thì miễn phí. Công ty được dùng thử 30 ngày, sau đó cần giấy phép, xem [COMMERCIAL.md](COMMERCIAL.md#dùng-coilmin-trong-kinh-doanh).
 
 Máy cần có [Docker](https://docs.docker.com/get-started/get-docker/) kèm Compose. Mở cửa sổ lệnh trong thư mục này rồi chạy:
 
@@ -60,11 +66,11 @@ cài thêm gì:
 python3 checker/python/coilmin_check.py plan.json
 ```
 
-Cách mở cho đồng nghiệp dùng chung, cách sao lưu và các giới hạn: xem [README.md](README.md). Phân tích kinh doanh: [docs/BUSINESS.md](docs/BUSINESS.md).
-Hai tài liệu này viết bằng tiếng Anh.
+Cách mở cho đồng nghiệp dùng chung, cách sao lưu và các giới hạn: xem [README.md](README.md), viết bằng tiếng Anh.
 
 ## Giấy phép
 
-Bản quyền (c) 2026 Phan Văn Toàn. Bảo lưu mọi quyền. Coilmin là phần mềm độc quyền: muốn sử dụng, sao chép hoặc chuyển giao thì phải có hợp đồng bằng văn
-bản, xem [LICENSE](LICENSE). Người nhận được một chứng nhận thì được tự do kiểm tra chứng nhận đó. Phần mềm của bên thứ ba: xem
-[THIRD_PARTY.md](THIRD_PARTY.md).
+Bản quyền (c) 2026 Phan Văn Toàn. Mã nguồn mở cho mọi người đọc, dùng, sửa và chia sẻ, miễn là không nhằm mục đích thương mại, theo
+[PolyForm Noncommercial License 1.0.0](LICENSE). Muốn dùng trong kinh doanh thì cần xin giấy phép có trả phí:
+[COMMERCIAL.md](COMMERCIAL.md#dùng-coilmin-trong-kinh-doanh) ghi rõ thế nào là dùng trong kinh doanh và hỏi ở đâu. Phần mềm của bên thứ ba vẫn theo giấy phép
+riêng: [THIRD_PARTY.md](THIRD_PARTY.md).

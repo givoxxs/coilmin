@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Phan Văn Toàn. All rights reserved.
-# You may run this checker unchanged to check certificates; see LICENSE, section 2.
+# Copyright (c) 2026 Phan Văn Toàn. PolyForm Noncommercial License 1.0.0, see LICENSE.
+# Anybody may run this checker unchanged to check certificates, also in a business; see COMMERCIAL.md.
 """Checks a Coilmin certificate: is the slitting plan feasible, what does it cost, and is the claimed floor proven?
 
 Written from docs/CERTIFICATE.md alone and independent of the planner. One file, standard library only, Python 3.10 or newer:

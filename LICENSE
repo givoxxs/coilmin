@@ -1,38 +1,75 @@
-Coilmin
-Copyright (c) 2026 Phan Văn Toàn (https://github.com/givoxxs). All rights reserved.
+Required Notice: Copyright (c) 2026 Phan Văn Toàn (https://github.com/givoxxs/coilmin)
 
-This is proprietary software. It is not open source.
+# PolyForm Noncommercial License 1.0.0
 
-1. No rights without an agreement. You may not use, run, copy, change, publish, pass on, rent, sell or sublicense this
-   software, its source code or its documentation, in whole or in part, unless you have a written licence agreement with
-   the copyright holder. Being able to read this repository, or having received a copy, gives you no such right. Where a
-   written agreement exists, it goes before this text.
+<https://polyformproject.org/licenses/noncommercial/1.0.0>
 
-2. Certificates. Coilmin writes certificates (JSON files and HTML pages) that others are meant to check. Whoever
-   receives a certificate may open, copy, store and pass on that certificate unchanged, and may run the checkers in the
-   folder "checker" unchanged, to check certificates. Nothing else in this software comes with this permission.
+## Acceptance
 
-3. Your data stays yours. The copyright holder claims no rights in the data you enter, or in the plans, tickets and
-   reports made from it.
+In order to get any license under these terms, you must agree to them as both strict obligations and conditions to all your licenses.
 
-4. Third-party software. The parts listed in THIRD_PARTY.md belong to their authors and stay under their own licences.
-   Nothing here limits the rights those licences give you.
+## Copyright License
 
-5. No warranty. Unless a written agreement says otherwise, and as far as the law allows, the software is provided "as
-   is", without warranty of any kind, and the copyright holder is not liable for any damage that comes from its use.
-   Check a plan before you cut metal by it.
+The licensor grants you a copyright license for the software to do everything you might do with the software that would otherwise infringe the licensor's copyright in it for any permitted purpose.  However, you may only distribute the software according to [Distribution License](#distribution-license) and make changes or new works based on the software according to [Changes and New Works License](#changes-and-new-works-license).
 
-To ask for a licence, contact the copyright holder through https://github.com/givoxxs.
+## Distribution License
 
---------------------------------------------------------------------------------------------------------------------------
+The licensor grants you an additional copyright license to distribute copies of the software.  Your license to distribute covers distributing the software with changes and new works permitted by [Changes and New Works License](#changes-and-new-works-license).
 
-Tóm tắt tiếng Việt (nếu có chỗ khác nhau thì lấy bản tiếng Anh ở trên làm chuẩn)
+## Notices
 
-Bản quyền (c) 2026 Phan Văn Toàn. Bảo lưu mọi quyền. Đây là phần mềm độc quyền, không phải phần mềm mã nguồn mở. Nếu
-chưa có hợp đồng cấp phép bằng văn bản với chủ sở hữu, không ai được sử dụng, chạy, sao chép, sửa đổi, công bố, chuyển
-giao, cho thuê hoặc bán phần mềm, mã nguồn hay tài liệu này. Người nhận được một chứng nhận do Coilmin tạo ra thì được
-mở, lưu và chuyển tiếp nguyên vẹn chứng nhận đó, và được chạy các chương trình kiểm tra trong thư mục "checker" để kiểm
-tra chứng nhận đó. Dữ liệu bạn nhập vào, cùng các kế hoạch và báo cáo tạo ra từ dữ liệu đó, là của bạn. Phần mềm của bên
-thứ ba vẫn theo giấy phép riêng của họ. Trừ khi hợp đồng bằng văn bản quy định khác, và trong phạm vi pháp luật cho phép,
-phần mềm được cung cấp nguyên trạng, không kèm bất kỳ bảo hành nào, và chủ sở hữu không chịu trách nhiệm về thiệt hại do
-việc sử dụng phần mềm. Hãy kiểm tra kế hoạch trước khi cắt thép theo kế hoạch đó.
+You must ensure that anyone who gets a copy of any part of the software from you also gets a copy of these terms or the URL for them above, as well as copies of any plain-text lines beginning with `Required Notice:` that the licensor provided with the software.  For example:
+
+> Required Notice: Copyright Yoyodyne, Inc. (http://example.com)
+
+## Changes and New Works License
+
+The licensor grants you an additional copyright license to make changes and new works based on the software for any permitted purpose.
+
+## Patent License
+
+The licensor grants you a patent license for the software that covers patent claims the licensor can license, or becomes able to license, that you would infringe by using the software.
+
+## Noncommercial Purposes
+
+Any noncommercial purpose is a permitted purpose.
+
+## Personal Uses
+
+Personal use for research, experiment, and testing for the benefit of public knowledge, personal study, private entertainment, hobby projects, amateur pursuits, or religious observance, without any anticipated commercial application, is use for a permitted purpose.
+
+## Noncommercial Organizations
+
+Use by any charitable organization, educational institution, public research organization, public safety or health organization, environmental protection organization, or government institution is use for a permitted purpose regardless of the source of funding or obligations resulting from the funding.
+
+## Fair Use
+
+You may have "fair use" rights for the software under the law. These terms do not limit them.
+
+## No Other Rights
+
+These terms do not allow you to sublicense or transfer any of your licenses to anyone else, or prevent the licensor from granting licenses to anyone else.  These terms do not imply any other licenses.
+
+## Patent Defense
+
+If you make any written claim that the software infringes or contributes to infringement of any patent, your patent license for the software granted under these terms ends immediately. If your company makes such a claim, your patent license ends immediately for work on behalf of your company.
+
+## Violations
+
+The first time you are notified in writing that you have violated any of these terms, or done anything with the software not covered by your licenses, your licenses can nonetheless continue if you come into full compliance with these terms, and take practical steps to correct past violations, within 32 days of receiving notice.  Otherwise, all your licenses end immediately.
+
+## No Liability
+
+***As far as the law allows, the software comes as is, without any warranty or condition, and the licensor will not be liable to you for any damages arising out of these terms or the use or nature of the software, under any kind of legal claim.***
+
+## Definitions
+
+The **licensor** is the individual or entity offering these terms, and the **software** is the software the licensor makes available under these terms.
+
+**You** refers to the individual or entity agreeing to these terms.
+
+**Your company** is any legal entity, sole proprietorship, or other kind of organization that you work for, plus all organizations that have control over, are under the control of, or are under common control with that organization.  **Control** means ownership of substantially all the assets of an entity, or the power to direct its management and policies by vote, contract, or otherwise.  Control can be direct or indirect.
+
+**Your licenses** are all the licenses granted to you for the software under these terms.
+
+**Use** means anything you do with the software requiring one of your licenses.
