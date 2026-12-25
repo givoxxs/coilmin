@@ -1,6 +1,6 @@
 # Coilmin
 
-[Tiếng Việt](README.vi.md) · [Introduction with pictures](https://givoxxs.github.io/coilmin-demo/en.html) · [Business use](COMMERCIAL.md)
+[Tiếng Việt](README.vi.md) · [Introduction with pictures](https://givoxxs.github.io/coilmin/en.html) · [Business use](COMMERCIAL.md)
 
 Coilmin plans the slitting line of a steel or aluminium service centre. Give it the open orders and the master coils in stock. It decides which strips are
 cut from which coil so that the least money is lost, and it proves a **floor**: the amount that no plan under the same rules can go below.

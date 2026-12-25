@@ -1,6 +1,6 @@
 # Coilmin
 
-[English](README.md) · [Trang giới thiệu có hình](https://givoxxs.github.io/coilmin-demo/) · [Dùng trong kinh doanh](COMMERCIAL.md#dùng-coilmin-trong-kinh-doanh)
+[English](README.md) · [Trang giới thiệu có hình](https://givoxxs.github.io/coilmin/) · [Dùng trong kinh doanh](COMMERCIAL.md#dùng-coilmin-trong-kinh-doanh)
 
 Coilmin lập kế hoạch xả băng cho xưởng gia công thép cuộn và nhôm cuộn. Bạn nhập danh sách đơn hàng và danh sách cuộn trong kho. Coilmin tính xem nên
 cắt cuộn nào thành những khổ băng nào để tốn càng ít tiền càng tốt, và chứng minh một **mức tối thiểu**: với cùng các cuộn, đơn hàng và quy tắc đó, không kế
