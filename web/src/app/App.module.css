@@ -81,6 +81,19 @@
   outline: none;
 }
 
+.foot {
+  display: flex;
+  align-items: center;
+  height: var(--foot);
+  margin-top: auto;
+  padding-inline: var(--gutter);
+  border-top: 1px solid var(--line);
+  font-size: var(--t-small);
+}
+
+.foot a { color: var(--ink-2); }
+.foot a:hover { color: var(--action-strong); }
+
 .center {
   display: grid;
   place-items: center;

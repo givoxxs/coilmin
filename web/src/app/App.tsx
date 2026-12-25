@@ -43,9 +43,12 @@ export function App() {
   }
   if (data.auth_required && !data.signed_in) {
     return (
-      <Centered>
-        <LoginScreen onSignedIn={reload} />
-      </Centered>
+      <>
+        <Centered>
+          <LoginScreen onSignedIn={reload} />
+        </Centered>
+        <Foot />
+      </>
     )
   }
   return (
@@ -126,7 +129,20 @@ function Shell({ session }: { session: Session }) {
           </Suspense>
         </ErrorBoundary>
       </main>
+      <Foot />
     </>
+  )
+}
+
+/** The terms of use, one click away on every screen; in a new window, so that nobody loses what they are typing. */
+function Foot() {
+  const { t } = useI18n()
+  return (
+    <footer className={`${css.foot} no-print`}>
+      <a href="/licences.txt" target="_blank" rel="noreferrer">
+        {t('nav.licence')}
+      </a>
+    </footer>
   )
 }
 

@@ -9,6 +9,7 @@ export const commonVi: Translation<typeof commonEn> = {
   'nav.signOut': 'Đăng xuất',
   'nav.language': 'Ngôn ngữ',
   'nav.skip': 'Đi thẳng đến nội dung',
+  'nav.licence': 'Giấy phép sử dụng',
   'tab.data': 'Dữ liệu đầu vào',
   'tab.plan': 'Kế hoạch cắt',
   'tab.compare': 'So sánh thực tế',

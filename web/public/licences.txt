@@ -1,6 +1,7 @@
 Required Notice: Copyright (c) 2026 Phan Văn Toàn (https://github.com/givoxxs/coilmin)
 Coilmin is free for noncommercial use under the PolyForm Noncommercial License 1.0.0,
 https://polyformproject.org/licenses/noncommercial/1.0.0. Business use needs a paid licence: phanvantoan.contact@gmail.com.
+Coilmin được dùng miễn phí cho mục đích phi thương mại. Dùng trong kinh doanh thì cần mua giấy phép: phanvantoan.contact@gmail.com.
 The parts below belong to others and stay under their own licences.
 
 Coilmin's web pages contain react, react-dom and scheduler under this licence. The fonts Be Vietnam Pro, IBM Plex Sans and

@@ -8,6 +8,7 @@ export const commonEn = {
   'nav.signOut': 'Sign out',
   'nav.language': 'Language',
   'nav.skip': 'Skip to the content',
+  'nav.licence': 'Licence',
   'tab.data': 'Data',
   'tab.plan': 'Plan',
   'tab.compare': 'Compare',

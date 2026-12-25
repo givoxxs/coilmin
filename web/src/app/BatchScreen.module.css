@@ -19,7 +19,7 @@
     margin: -16px calc(-1 * var(--gutter)) -40px;
     display: grid;
     grid-template-columns: var(--sidebar) minmax(0, 1fr);
-    min-height: calc(100dvh - 56px);
+    min-height: calc(100dvh - 56px - var(--foot));
     background: linear-gradient(to right, var(--rail) calc(var(--sidebar) - 1px), var(--line) 0 var(--sidebar), white 0);
   }
   .content { min-width: 0; padding: 22px var(--gutter) 40px; }

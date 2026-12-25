@@ -50,6 +50,15 @@ p {
   text-wrap: pretty; /* no single word on the last line */
 }
 
+/* a short page still has its last line at the bottom of the window */
+@media screen {
+  #root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+}
+
 a {
   color: var(--action);
   text-underline-offset: 2px;
@@ -182,7 +191,7 @@ h1 { font-weight: 700; }
 summary { cursor: pointer; }
 @media screen {
   .panel > h2:first-child { color: var(--ink); }
-  main { max-width: 1920px; margin-inline: auto; }
+  main { width: 100%; max-width: 1920px; margin-inline: auto; }
 }
 
 /* --longest: characters of the longest amount. All figures get smaller together before one would break; needs a container around it */

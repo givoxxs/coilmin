@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { I18nProvider } from '../i18n'
+import { commonEn } from '../i18n/common.en'
 import type { SettingsFormProps } from '../screens/rules/SettingsForm'
 import { type Call, fakeServer, refuse, session, someBatch, someSummary } from '../testing/server'
 import { App } from './App'
@@ -65,11 +66,14 @@ describe('signing in', () => {
     })
     const { user } = open('#/batches')
     const box = await screen.findByLabelText('Password')
+    const licence = () => screen.getByRole('link', { name: commonEn['nav.licence'] }).getAttribute('href')
+    expect(licence()).toBe('/licences.txt') // before and after signing in
     await user.type(box, 'wrong{Enter}')
     expect(await screen.findByText('This password is not right.')).toBeInstanceOf(HTMLElement)
     await user.type(box, 'right{Enter}')
     expect(await screen.findByText('No batches yet')).toBeInstanceOf(HTMLElement)
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInstanceOf(HTMLElement)
+    expect(licence()).toBe('/licences.txt')
   })
 
   it('asks again when the session runs out, without losing what is on the page', async () => {

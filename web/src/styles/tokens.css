@@ -74,6 +74,7 @@
   --control-h-small: 32px;
   --row-h: 34px; /* the same as ROW_HEIGHT in Table.tsx */
   --gutter: 24px; /* page margin left and right */
+  --foot: 36px; /* height of the line at the end of every page */
 }
 
 @media (max-width: 720px) {
