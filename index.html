@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coilmin: lập kế hoạch xả băng cho xưởng thép cuộn</title>
+  <meta name="description" content="Coilmin tính nên xả cuộn nào cho đơn nào để mất ít tiền thép nhất, và cho biết không kế hoạch nào xuống dưới được mức nào. Chạy trên máy của xưởng.">
+  <meta property="og:title" content="Coilmin: lập kế hoạch xả băng cho xưởng thép cuộn">
+  <meta property="og:description" content="Coilmin tính nên xả cuộn nào cho đơn nào để mất ít tiền thép nhất, và cho biết không kế hoạch nào xuống dưới được mức nào. Chạy trên máy của xưởng.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://givoxxs.github.io/coilmin/">
+  <meta property="og:image" content="https://givoxxs.github.io/coilmin/assets/img/share-vi.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://givoxxs.github.io/coilmin/">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="alternate" hreflang="en" href="en.html">
+  <script src="assets/page.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#cach-dung">Đi thẳng đến nội dung</a>
+  <div class="dark">
+    <header class="wrap bar">
+      <img src="assets/img/coilmin-white.svg" alt="Coilmin" width="195" height="48">
+      <nav>
+        <a href="#cach-dung">Cách dùng</a>
+        <a href="#so-sanh">So với tháng trước</a>
+        <a href="#kiem-tra">Tự kiểm tra</a>
+        <a href="#ky-thuat">Kỹ thuật</a>
+        <a href="en.html" lang="en" hreflang="en">English</a>
+      </nav>
+    </header>
+    <main class="wrap hero">
+      <h1>Xả băng mất ít tiền thép hơn</h1>
+      <p class="lead soft">Đưa vào danh sách cuộn trong kho và đơn hàng, Coilmin tính nên xả cuộn nào cho đơn nào để mất ít tiền nhất. Phần mềm chạy ngay trên máy của xưởng, số liệu không gửi đi đâu.</p>
+      <div class="actions">
+        <a class="button" href="#lien-he">Xin phân tích miễn phí</a>
+        <a class="plain" href="sample/chung-nhan.html">Mở chứng nhận mẫu</a>
+      </div>
+      <div class="coil">
+        <h2>Cùng cuộn C26101, thép S235JR dày 2 mm, khổ 1.250 mm</h2>
+        <div class="cut">
+          <div class="cut-head"><strong>Kế hoạch lập tay</strong><strong>mất 29,5 triệu đồng</strong></div>
+          <div class="strips" role="img" aria-label="Kế hoạch lập tay: 128, 80, 80, 949 mm">
+            <span class="edge" style="flex:6.5"></span>
+            <span style="flex:128;background:#7965ca;color:#fff">128</span>
+            <span class="slim" style="flex:80;background:#4c97c9;color:#16212b">80</span>
+            <span class="slim" style="flex:80;background:#4c97c9;color:#16212b">80</span>
+            <span class="rest" style="flex:949">băng dư 949 mm, nhập lại kho</span>
+            <span class="edge" style="flex:6.5"></span>
+          </div>
+        </div>
+        <div class="cut">
+          <div class="cut-head"><strong>Kế hoạch Coilmin</strong><strong>mất 1,7 triệu đồng</strong></div>
+          <div class="strips" role="img" aria-label="Kế hoạch Coilmin: 200, 200, 200, 200, 170, 136, 128 mm">
+            <span class="edge" style="flex:8"></span>
+            <span style="flex:200;background:#fd8298;color:#16212b">200</span>
+            <span style="flex:200;background:#fd8298;color:#16212b">200</span>
+            <span style="flex:200;background:#fd8298;color:#16212b">200</span>
+            <span style="flex:200;background:#fd8298;color:#16212b">200</span>
+            <span style="flex:170;background:#49489d;color:#fff">170</span>
+            <span style="flex:136;background:#a2bb40;color:#16212b">136</span>
+            <span style="flex:128;background:#7965ca;color:#fff">128</span>
+            <span class="edge" style="flex:8"></span>
+          </div>
+        </div>
+        <p class="note soft">Đây là dữ liệu mẫu tôi tự đặt ra, cả kế hoạch lập tay cũng vậy. Tôi chọn cuộn chênh nhau nhiều nhất để dễ thấy, nên đừng xem đây là mức trung bình. Phần lớn số tiền mất ở hình trên là do băng dư nhập lại kho chỉ còn được tính 75% giá thép.</p>
+      </div>
+    </main>
+  </div>
+
+  <section id="cach-dung">
+    <div class="wrap">
+      <h2>Từ hai tệp Excel đến phiếu cho thợ</h2>
+      <p>Không phải nhập lại từ đầu, cũng không cần đổi phần mềm kho đang dùng.</p>
+      <ol class="steps">
+        <li><h3>Nhập cuộn và đơn hàng</h3><p>Kéo tệp Excel hoặc CSV đang có vào. Coilmin đoán cột và đơn vị, bạn xem lại rồi mới nhập. Đơn nào không có cuộn phù hợp thì được báo kèm lý do.</p></li>
+        <li><h3>Lập kế hoạch</h3><p>Vài giây là có kế hoạch đầu tiên, để chạy lâu hơn thì thường tốt hơn. Bạn khóa được lần xả muốn giữ và sửa tay từng băng. Sửa tới đâu, tiền và lỗi hiện ra tới đó.</p></li>
+        <li><h3>In phiếu xả băng</h3><p>Mỗi lần xả một phiếu, ghi sẵn vị trí dao và chừa chỗ cho thợ ghi cân thực tế. Kế hoạch cũng xuất được ra Excel.</p></li>
+      </ol>
+      <div class="shots">
+        <figure><a href="assets/img/plan-vi.webp"><img src="assets/img/plan-vi.webp" width="1920" height="1290" loading="lazy" alt="Màn hình kế hoạch cắt: chi phí, tỷ lệ hao hụt, cận dưới, sơ đồ từng lần xả và danh sách đơn hàng"></a><figcaption>Màn hình kế hoạch với dữ liệu mẫu: 51 cuộn, 67 đơn hàng.</figcaption></figure>
+        <figure><a href="assets/img/ticket-vi.webp"><img src="assets/img/ticket-vi.webp" width="1414" height="1160" loading="lazy" alt="Phiếu xả băng có mã cuộn, mã vạch, sơ đồ và bảng vị trí dao"></a><figcaption>Phiếu xả băng của lần xả đầu tiên.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="so-sanh">
+    <div class="wrap">
+      <div class="two">
+        <div>
+          <h2>Tháng trước xưởng mất bao nhiêu tiền thép?</h2>
+          <p style="margin-top:16px">Nhập lại những gì xưởng đã cắt. Coilmin tính theo cùng một bảng giá rồi trả lời ba câu:</p>
+          <ol class="asks">
+          <li>Xưởng đã mất bao nhiêu tiền thép.</li>
+          <li>Nếu cắt theo kế hoạch Coilmin thì mất bao nhiêu.</li>
+          <li>Mức thấp nhất có thể, gọi là cận dưới. Theo cùng quy tắc và giao hàng đủ như nhau thì không kế hoạch nào mất ít hơn mức này.</li>
+          </ol>
+          <p style="margin-top:20px">Nhờ câu thứ ba, bạn biết khi nào nên dừng. Nếu xưởng đã cắt gần sát cận dưới thì có thêm phần mềm nào cũng không giúp được nhiều.</p>
+        </div>
+        <figure><a href="assets/img/compare-vi.webp"><img src="assets/img/compare-vi.webp" width="1600" height="380" loading="lazy" alt="Trang so sánh: hao hụt thực tế, hao hụt theo kế hoạch Coilmin và cận dưới"></a><figcaption>Số liệu mẫu tự đặt ra, không phải của xưởng thật. Kết quả của xưởng bạn sẽ khác.</figcaption></figure>
+      </div>
+      <div class="calc">
+        <h3>Một điểm phần trăm đáng bao nhiêu?</h3>
+        <form data-currency="VND">
+          <label>Thép xả mỗi tháng<span class="field"><input inputmode="decimal" autocomplete="off" value="500"><span class="unit">tấn</span></span></label>
+          <label>Giá thép<span class="field"><input inputmode="decimal" autocomplete="off" value="18.000"><span class="unit">đ/kg</span></span></label>
+          <label>Giá bán phế<span class="field"><input inputmode="decimal" autocomplete="off" value="8.000"><span class="unit">đ/kg</span></span></label>
+        </form>
+        <output>Giảm được 1 điểm phần trăm hao hụt thì mỗi năm giữ lại khoảng <strong></strong></output>
+        <p class="how">Ba con số điền sẵn chỉ là ví dụ, hãy thay bằng số của xưởng. Cách tính: khối lượng × 1% × (giá thép − giá phế) × 12 tháng. Coilmin có giảm được 1 điểm hay không thì phải xem số liệu thật của xưởng mới biết.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="kiem-tra">
+    <div class="wrap">
+      <h2>Đừng tin phần mềm, hãy tự kiểm tra</h2>
+      <p>Mỗi kế hoạch có một chứng nhận gửi kèm được cho kế toán hoặc khách hàng. Đó là một trang tự tính lại mọi thứ ngay trong trình duyệt, không cần mạng.</p>
+      <div class="facts">
+        <div><h3>Chứng nhận nói gì</h3><p>Kế hoạch theo đúng mọi quy tắc đã nhập và tốn đúng số tiền ghi trong đó. Không kế hoạch nào theo cùng quy tắc tốn ít hơn cận dưới, trong chứng nhận ghi là “mức tối thiểu”.</p></div>
+        <div><h3>Chứng nhận không nói gì</h3><p>Số liệu nhập vào có đúng không, và có quy tắc nào của xưởng mà chưa ai nhập không.</p></div>
+      </div>
+      <div class="actions" style="margin-top:32px"><a class="button" href="sample/chung-nhan.html">Mở chứng nhận mẫu</a></div>
+    </div>
+  </section>
+
+  <section id="ky-thuat">
+    <div class="wrap">
+      <h2>Dành cho người làm kỹ thuật</h2>
+      <p>Bài toán là chọn cuộn và ghép khổ băng, có tính dung sai khối lượng, chi phí canh dao, băng dư nhập kho và cuộn cắt dở. Coilmin giải bằng sinh cột (HiGHS), rồi tìm kiếm để cải thiện. Cận dưới lấy từ đối ngẫu Lagrange, nên giá đối ngẫu có tính chưa tốt thì cận chỉ thấp đi chứ không sai.</p>
+      <div class="facts">
+        <div><h3>Hai bộ kiểm tra độc lập</h3><p>Một bản Python, một bản JavaScript, không dùng chung dòng mã nào với phần lập kế hoạch và không cần cài thêm thư viện. Cả hai tính bằng số nguyên và phải cho ra cùng kết quả.</p></div>
+        <div><h3>Chạy tại chỗ</h3><p>Python, FastAPI, SQLite và React, đóng gói trong một container Docker. Cài xong thì không cần mạng.</p></div>
+      </div>
+      <h3 style="margin-top:48px;font-size:22px">So với các kế hoạch đã công bố</h3>
+      <div class="two" style="margin-top:12px">
+        <div>
+          <p style="margin-top:14px">Từ 90 đơn trở xuống, hai bên ngang nhau ở phần cùng quy tắc: Coilmin rẻ hơn 0,6%. Với 120 đơn, Coilmin rẻ hơn 22 đến 37% ở ba trong bốn bộ.</p>
+          <p style="margin-top:14px">Tính tất cả thì Coilmin đắt hơn ở 11 trong 20 bộ, nhiều nhất là 13%. Các kế hoạch đã công bố không tính băng dư là một băng ở bộ dao, còn Coilmin có tính, nên 85 trong 724 nhóm không so ngang được.</p>
+          <p style="margin-top:14px">Coilmin có 25 giây trên 7 nhân cho mỗi bộ, vài bộ lâu hơn vì phải lập lại một phần. Kế hoạch đã công bố đến từ mô hình của các tác giả (Gurobi, tối đa 12 phút) và thuật toán gần đúng của họ. Hai bên chạy trên máy khác nhau nên đừng so số giây.</p>
+          <p style="margin-top:14px"><a href="https://doi.org/10.5281/zenodo.14601246">Nguồn dữ liệu: Soto-Sánchez và cộng sự</a>, CC BY 4.0.</p>
+        </div>
+        <div>
+          <table class="bench">
+            <caption>20 bộ dữ liệu công khai, trích ngẫu nhiên từ đơn hàng và tồn kho thật của một công ty Tây Ban Nha. Chênh lệch chi phí của Coilmin so với kế hoạch rẻ nhất đã công bố; số âm là Coilmin rẻ hơn.</caption>
+            <thead><tr><th scope="col">Bộ</th><th scope="col">Số đơn</th><th scope="col" class="second">Phần cùng quy tắc</th><th scope="col">Tính tất cả</th><th scope="col" class="graph">Tính tất cả, vẽ theo tỷ lệ</th></tr></thead>
+            <tbody>
+            <tr><td>SI01</td><td>15</td><td class="second">−2,4%</td><td>−2,3%</td><td class="graph"><span class="track"><i class="less" style="left:61.56%;width:5.11%"></i></span></td></tr>
+            <tr><td>SI04</td><td>15</td><td class="second">+1,2%</td><td>+1,1%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:2.44%"></i></span></td></tr>
+            <tr><td>SI22</td><td>15</td><td class="second">−0,4%</td><td>−0,4%</td><td class="graph"><span class="track"><i class="less" style="left:65.78%;width:0.89%"></i></span></td></tr>
+            <tr><td>SI25</td><td>15</td><td class="second">−3,5%</td><td>−3,5%</td><td class="graph"><span class="track"><i class="less" style="left:58.89%;width:7.78%"></i></span></td></tr>
+            <tr><td>SI07</td><td>30</td><td class="second">−2,6%</td><td>−0,4%</td><td class="graph"><span class="track"><i class="less" style="left:65.78%;width:0.89%"></i></span></td></tr>
+            <tr><td>SI08</td><td>30</td><td class="second">−0,6%</td><td>−0,6%</td><td class="graph"><span class="track"><i class="less" style="left:65.33%;width:1.33%"></i></span></td></tr>
+            <tr><td>SI26</td><td>30</td><td class="second">+0,2%</td><td>+3,0%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:6.67%"></i></span></td></tr>
+            <tr><td>SI28</td><td>30</td><td class="second">−1,0%</td><td>−0,7%</td><td class="graph"><span class="track"><i class="less" style="left:65.11%;width:1.56%"></i></span></td></tr>
+            <tr><td>SI13</td><td>60</td><td class="second">−3,2%</td><td>+11,8%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:26.22%"></i></span></td></tr>
+            <tr><td>SI14</td><td>60</td><td class="second">−1,1%</td><td>+7,9%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:17.56%"></i></span></td></tr>
+            <tr><td>SI32</td><td>60</td><td class="second">+1,2%</td><td>+7,3%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:16.22%"></i></span></td></tr>
+            <tr><td>SI35</td><td>60</td><td class="second">+0,3%</td><td>+3,4%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:7.56%"></i></span></td></tr>
+            <tr><td>SI19</td><td>90</td><td class="second">+1,1%</td><td>+12,5%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:27.78%"></i></span></td></tr>
+            <tr><td>SI20</td><td>90</td><td class="second">−0,1%</td><td>+3,2%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:7.11%"></i></span></td></tr>
+            <tr><td>SI39</td><td>90</td><td class="second">−1,5%</td><td>+7,6%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:16.89%"></i></span></td></tr>
+            <tr><td>SI40</td><td>90</td><td class="second">−1,9%</td><td>+13,2%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:29.33%"></i></span></td></tr>
+            <tr><td>SI43</td><td>120</td><td class="second">−3,6%</td><td>+2,2%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:4.89%"></i></span></td></tr>
+            <tr><td>SI44</td><td>120</td><td class="second">−22,3%</td><td>−18,4%</td><td class="graph"><span class="track"><i class="less" style="left:25.78%;width:40.89%"></i></span></td></tr>
+            <tr><td>SI46</td><td>120</td><td class="second">−35,7%</td><td>−26,5%</td><td class="graph"><span class="track"><i class="less" style="left:7.78%;width:58.89%"></i></span></td></tr>
+            <tr><td>SI47</td><td>120</td><td class="second">−37,1%</td><td>−24,5%</td><td class="graph"><span class="track"><i class="less" style="left:12.22%;width:54.44%"></i></span></td></tr>
+            </tbody>
+          </table>
+          <p class="legend"><span><i class="less"></i>Coilmin rẻ hơn</span><span><i class="more"></i>Coilmin đắt hơn</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="chua-lam-duoc">
+    <div class="wrap">
+      <h2>Những gì Coilmin chưa làm được</h2>
+      <ul class="limits">
+          <li>Coilmin còn mới, chưa có xưởng nào dùng hằng ngày. Tôi đang tìm vài xưởng đầu tiên.</li>
+          <li>Kế hoạch được chứng minh là đúng quy tắc, nhưng không chắc là tốt nhất. Phần còn có thể giảm được ghi ngay cạnh kế hoạch.</li>
+          <li>Chưa sắp thứ tự chạy trong ngày, và mỗi kế hoạch chỉ dùng cho một dây chuyền.</li>
+          <li>Lô rất lớn, chẳng hạn hơn một nghìn đơn, cần chạy vài phút mới có kế hoạch tốt.</li>
+          <li>Chỉ dùng cho cuộn thép và nhôm, chưa dùng cho cuộn giấy hay màng.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="dark" id="lien-he">
+    <div class="wrap contact">
+      <h2>Gửi số liệu một tháng, nhận lại ba con số</h2>
+      <p class="soft" style="margin-top:16px">Tôi phân tích miễn phí một tháng xả băng của xưởng. Nếu xưởng đã cắt tốt rồi, tôi sẽ nói thẳng là chưa cần Coilmin.</p>
+      <div class="two">
+        <div><h3>Tôi cần</h3><ul class="soft">
+          <li>Danh sách cuộn đã dùng: mác, độ dày, khổ, khối lượng.</li>
+          <li>Danh sách đơn hàng: khổ băng và khối lượng.</li>
+          <li>Tháng đó đã xả thế nào: cuộn nào cắt cho đơn nào.</li>
+          <li>Tên khách hàng cứ thay bằng mã nếu muốn giữ kín.</li>
+        </ul></div>
+        <div><h3>Bạn nhận được</h3><ul class="soft">
+          <li>Số tiền thép đã mất, số tiền đáng lẽ mất, và cận dưới.</li>
+          <li>Các lần xả tốn thép nhất, kèm lý do.</li>
+          <li>Chứng nhận để người của xưởng tự kiểm tra.</li>
+        </ul></div>
+      </div>
+      <p class="soft" style="margin-top:28px">Không muốn gửi số liệu ra ngoài? Tôi gửi bản dùng thử 30 ngày để cài trên máy của xưởng.</p>
+      <div class="actions">
+        <a class="button" href="https://zalo.me/0387517120">Nhắn Zalo</a>
+        <a class="plain" href="tel:+84387517120">Gọi 0387 517 120</a>
+        <a class="plain" href="mailto:phanvantoan.contact@gmail.com?subject=Coilmin">phanvantoan.contact@gmail.com</a>
+      </div>
+    </div>
+  </div>
+  <footer class="wrap">Bản quyền © 2026 Phan Văn Toàn. Dùng phi thương mại thì miễn phí, <a href="https://github.com/givoxxs/coilmin">xem mã nguồn trên GitHub</a>. Muốn dùng trong kinh doanh thì <a href="https://github.com/givoxxs/coilmin/blob/main/COMMERCIAL.md#dùng-coilmin-trong-kinh-doanh">xin giấy phép</a>.</footer>
+</body>
+</html>

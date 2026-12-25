@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<!-- Copyright (c) 2026 Phan Văn Toàn. All rights reserved. You may open, copy, store and pass on this page unchanged. -->
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wGHbQ6uCG+NP1p/ODPDiyNxdOgtzaqEHodku8pj7qRg=' 'sha256-DAfDyAw09RbNvBO+15zMCbJB0FNu5neg7+1re7fhXs0='; style-src 'sha256-s7wx3/I9eM1k4HY8ytlT5Bm+KbNW7OqlVmLzvt63ubM='; worker-src blob:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Xưởng mẫu, tuần 52</title>
+<style>
+:root {
+  --ink: #16212b;
+  --soft: #506174;
+  --rule: #dce3e9;
+  --accent: #0b6868;
+  --problem: #b3261e;
+}
+* { box-sizing: border-box; }
+html { background: #fff; color: var(--ink); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main { max-width: 980px; margin: 0 auto; padding: 28px 24px 64px; }
+h1, h2, h3, p, ul, ol, dl, dd, table { margin: 0; padding: 0; }
+h1 { font-size: 26px; line-height: 1.25; font-weight: 650; overflow-wrap: anywhere; }
+h2 { font-size: 17px; line-height: 1.3; font-weight: 650; border-top: 2px solid var(--ink); padding-top: 8px; margin: 40px 0 12px; }
+h3 { font-size: 15px; font-weight: 650; }
+p + p, p + ul, ul + p, ol + p, p + ol { margin-top: 10px; }
+ul, ol { padding-left: 20px; }
+li + li { margin-top: 6px; }
+.text { max-width: 72ch; }
+.soft { color: var(--soft); }
+.id { unicode-bidi: isolate; overflow-wrap: anywhere; }
+.nowrap { white-space: nowrap; }
+
+.masthead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 18px; }
+.masthead > span { font-weight: 650; }
+button {
+  font: inherit; color: var(--accent); background: none; border: 1px solid var(--rule); border-radius: 2px; padding: 5px 12px; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.languages button { border: 0; padding: 5px 8px; }
+.languages button[aria-pressed="true"] { color: var(--ink); font-weight: 650; text-decoration: underline; text-underline-offset: 5px; }
+
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); border: 1px solid var(--rule); margin-top: 16px; }
+.fields div { padding: 7px 12px 9px; box-shadow: 1px 1px 0 var(--rule); }
+.fields dt { font-size: 12px; color: var(--soft); }
+.fields dd { overflow-wrap: anywhere; }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--rule); }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { font-size: 12.5px; font-weight: 500; color: var(--soft); vertical-align: bottom; }
+.number { text-align: right; }
+td.number { white-space: nowrap; }
+
+.status { font-size: 19px; line-height: 1.35; font-weight: 650; color: var(--accent); }
+.status + p { margin-top: 4px; }
+.verdict table { margin-top: 18px; }
+.verdict tbody th { font-weight: 650; font-size: 16px; width: 34%; }
+.verdict tbody th span { display: block; font-weight: 400; font-size: 13px; color: var(--soft); }
+.verdict td { font-size: 19px; }
+.verdict td span { display: block; font-size: 13px; color: var(--soft); white-space: normal; }
+.verdict table + p { margin-top: 12px; }
+.verdict .conditions { margin-top: 18px; }
+.unfinished { color: var(--ink); }
+progress { display: block; width: 100%; max-width: 420px; height: 10px; margin-top: 12px; accent-color: var(--accent); }
+.scale { display: block; width: 100%; height: 10px; margin-top: 8px; }
+
+.bad { background: var(--problem); color: #fff; padding: 20px 22px 22px; border: 3px solid var(--problem); }
+.bad .status { color: #fff; font-size: 26px; }
+.bad ul { list-style: none; padding: 0; margin-top: 16px; }
+.bad li { border-top: 1px solid rgb(255 255 255 / 45%); padding-top: 10px; }
+.bad li + li { margin-top: 12px; }
+.bad li ul { margin-top: 4px; font-size: 13.5px; }
+.bad li li { border: 0; padding: 0; margin-top: 3px; overflow-wrap: anywhere; }
+.wrong td, .wrong td span, .wrong th { color: var(--problem); font-weight: 650; }
+
+.rules { display: grid; grid-template-columns: minmax(150px, 230px) 1fr; }
+.rules dt, .rules dd { padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.rules dt { color: var(--soft); padding-right: 20px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 12px 0 6px; font-size: 13.5px; }
+.legend svg { width: 26px; height: 14px; vertical-align: -2px; margin-right: 7px; }
+.run { padding: 14px 0 12px; border-bottom: 1px solid var(--rule); break-inside: avoid; }
+.run-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; }
+.bar { display: block; width: 100%; height: 44px; margin: 8px 0 6px; overflow: visible; }
+.bar text { font-size: 12px; fill: var(--ink); text-anchor: middle; }
+.bar text.small { font-size: 10.5px; }
+.parts { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 13.5px; }
+
+.outline { fill: #fff; stroke: var(--ink); stroke-width: 1; }
+.strip { stroke: var(--ink); stroke-width: 0.8; }
+.tint-0 { fill: #cfe5e3; }
+.tint-1 { fill: #eef5f6; }
+.tint-2 { fill: #a3cbc8; }
+.trim { fill: url(#hatch); stroke: var(--ink); stroke-width: 0.8; }
+.remnant { fill: #fff; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.proven { fill: var(--accent); }
+.open { fill: url(#hatch); stroke: var(--soft); stroke-width: 0.8; }
+
+.alert { color: var(--problem); font-weight: 650; }
+pre {
+  font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 1px solid var(--rule); padding: 9px 12px; margin: 10px 0; overflow-x: auto;
+}
+.defs { position: absolute; width: 0; height: 0; }
+
+@media (max-width: 640px) {
+  main { padding: 18px 16px 48px; }
+  .rules { grid-template-columns: 1fr; }
+  .rules dt { border: 0; padding-bottom: 0; }
+  .rules dd { padding-top: 0; }
+  .verdict thead { display: none; }
+  .verdict tr { display: block; border-bottom: 1px solid var(--rule); padding: 8px 0; }
+  .verdict tbody th, .verdict td, .verdict td.number { display: block; width: auto; border: 0; padding: 3px 0; text-align: left; }
+  .verdict td::before { content: attr(data-label); display: block; font-size: 12.5px; color: var(--soft); }
+}
+@media print {
+  @page { margin: 14mm 13mm; }
+  body { font-size: 9.5pt; }
+  main { max-width: none; padding: 0; }
+  button, .screen-only { display: none; }
+  h1 { font-size: 17pt; }
+  h2 { font-size: 12pt; margin-top: 20pt; break-after: avoid; }
+  .bad { color: var(--problem); background: none; }
+  .bad .status { color: var(--problem); }
+  .bad li { border-color: var(--problem); }
+  .scroll { overflow: visible; }
+  thead { display: table-header-group; }
+  tr, li, .rules div { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+  <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="5" height="5" fill="#fff"/><rect width="1.1" height="5" fill="#16212b"/>
+  </pattern>
+</defs></svg>
+<main id="page">
+<h1>Xưởng mẫu, tuần 52</h1>
+<p>Nothing has been checked yet. This page checks itself with JavaScript. If this text stays, JavaScript is switched off or blocked here:
+save the page and open the file from your computer, in a browser with JavaScript switched on.</p>
+<p lang="vi">Chưa kiểm tra gì cả. Trang này tự kiểm tra bằng JavaScript. Nếu dòng chữ này không biến mất thì JavaScript đang bị tắt hoặc bị chặn.
+Hãy lưu trang về máy rồi mở bằng một trình duyệt có bật JavaScript.</p>
+</main>
+<script type="application/json" id="certificate">{"format":"coilmin-certificate","version":1,"created_at":"2026-12-24T09:47:55.844Z","title":"X\u01b0\u1edfng m\u1eabu, tu\u1ea7n 52","currency":"VND","units_per_currency":100,"display":{"width":"mm","weight":"kg"},"rules":{"min_remnant_nm":100000000,"min_remnant_g":500000,"setup_cost":225000000,"max_runs_per_coil":1},"coils":[{"id":"C26005","tooling":"S235JR | 3 mm","width_nm":1500000000,"weight_g":21536100,"edge_nm":6500000,"max_strips":9,"cost_rate":1855000,"scrap_rate":389550,"remnant_rate":1391250,"handling_cost":696204255,"return_rate":18550,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26007","tooling":"S235JR | 3 mm","width_nm":1250000000,"weight_g":9846750,"edge_nm":6500000,"max_strips":9,"cost_rate":1825000,"scrap_rate":383250,"remnant_rate":1368750,"handling_cost":584298188,"return_rate":18250,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26019","tooling":"S235JR | 3 mm","width_nm":1250000000,"weight_g":21136750,"edge_nm":6500000,"max_strips":9,"cost_rate":1810000,"scrap_rate":380100,"remnant_rate":1357500,"handling_cost":580112175,"return_rate":18100,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26021","tooling":"S235JR | 3 mm","width_nm":1500000000,"weight_g":17686100,"edge_nm":6500000,"max_strips":9,"cost_rate":1800000,"scrap_rate":378000,"remnant_rate":1350000,"handling_cost":677785800,"return_rate":18000,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26028","tooling":"S235JR | 3 mm","width_nm":1250000000,"weight_g":9916750,"edge_nm":6500000,"max_strips":9,"cost_rate":1810000,"scrap_rate":380100,"remnant_rate":1357500,"handling_cost":580112175,"return_rate":18100,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26036","tooling":"S235JR | 3 mm","width_nm":1250000000,"weight_g":17066750,"edge_nm":6500000,"max_strips":9,"cost_rate":1845000,"scrap_rate":387450,"remnant_rate":1383750,"handling_cost":589879538,"return_rate":18450,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26044","tooling":"S235JR | 3 mm","width_nm":1250000000,"weight_g":18846750,"edge_nm":6500000,"max_strips":9,"cost_rate":1830000,"scrap_rate":384300,"remnant_rate":1372500,"handling_cost":585693525,"return_rate":18300,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26053","tooling":"S235JR | 3 mm","width_nm":1250000000,"weight_g":17046750,"edge_nm":6500000,"max_strips":9,"cost_rate":1850000,"scrap_rate":388500,"remnant_rate":1387500,"handling_cost":591274875,"return_rate":18500,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26059","tooling":"S235JR | 3 mm","width_nm":1500000000,"weight_g":21586100,"edge_nm":6500000,"max_strips":9,"cost_rate":1860000,"scrap_rate":390600,"remnant_rate":1395000,"handling_cost":697878660,"return_rate":18600,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26066","tooling":"S235JR | 2 mm","width_nm":1500000000,"weight_g":17587400,"edge_nm":6500000,"max_strips":14,"cost_rate":1920000,"scrap_rate":403200,"remnant_rate":1440000,"handling_cost":503647680,"return_rate":19200,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26074","tooling":"S235JR | 2 mm","width_nm":1250000000,"weight_g":17554500,"edge_nm":6500000,"max_strips":14,"cost_rate":1920000,"scrap_rate":403200,"remnant_rate":1440000,"handling_cost":432206400,"return_rate":19200,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26079","tooling":"S235JR | 2 mm","width_nm":1250000000,"weight_g":22184500,"edge_nm":6500000,"max_strips":14,"cost_rate":1865000,"scrap_rate":391650,"remnant_rate":1398750,"handling_cost":421973925,"return_rate":18650,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26086","tooling":"S235JR | 2 mm","width_nm":1250000000,"weight_g":18354500,"edge_nm":6500000,"max_strips":14,"cost_rate":1895000,"scrap_rate":397950,"remnant_rate":1421250,"handling_cost":427555275,"return_rate":18950,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26093","tooling":"S235JR | 2 mm","width_nm":1500000000,"weight_g":20657400,"edge_nm":6500000,"max_strips":14,"cost_rate":1875000,"scrap_rate":393750,"remnant_rate":1406250,"handling_cost":493601250,"return_rate":18750,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26101","tooling":"S235JR | 2 mm","width_nm":1250000000,"weight_g":17954500,"edge_nm":6500000,"max_strips":14,"cost_rate":1865000,"scrap_rate":391650,"remnant_rate":1398750,"handling_cost":421973925,"return_rate":18650,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26109","tooling":"S235JR | 2 mm","width_nm":1250000000,"weight_g":18354500,"edge_nm":6500000,"max_strips":14,"cost_rate":1840000,"scrap_rate":386400,"remnant_rate":1380000,"handling_cost":417322800,"return_rate":18400,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26112","tooling":"S235JR | 2 mm","width_nm":1250000000,"weight_g":18934500,"edge_nm":6500000,"max_strips":14,"cost_rate":1905000,"scrap_rate":400050,"remnant_rate":1428750,"handling_cost":429415725,"return_rate":19050,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26122","tooling":"S235JR | 2 mm","width_nm":1500000000,"weight_g":26217400,"edge_nm":6500000,"max_strips":14,"cost_rate":1860000,"scrap_rate":390600,"remnant_rate":1395000,"handling_cost":490252440,"return_rate":18600,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26130","tooling":"DC01 | 1.5 mm","width_nm":1000000000,"weight_g":14758700,"edge_nm":6500000,"max_strips":19,"cost_rate":2130000,"scrap_rate":447300,"remnant_rate":1597500,"handling_cost":312765510,"return_rate":21300,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26134","tooling":"DC01 | 1.5 mm","width_nm":1000000000,"weight_g":11608700,"edge_nm":6500000,"max_strips":19,"cost_rate":2150000,"scrap_rate":451500,"remnant_rate":1612500,"handling_cost":314998050,"return_rate":21500,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26144","tooling":"DC01 | 1.5 mm","width_nm":1219000000,"weight_g":22407755,"edge_nm":6500000,"max_strips":19,"cost_rate":2140000,"scrap_rate":449400,"remnant_rate":1605000,"handling_cost":366196890,"return_rate":21400,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26152","tooling":"DC01 | 1.5 mm","width_nm":1000000000,"weight_g":13748700,"edge_nm":6500000,"max_strips":19,"cost_rate":2100000,"scrap_rate":441000,"remnant_rate":1575000,"handling_cost":309416700,"return_rate":21000,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26156","tooling":"DC01 | 1.5 mm","width_nm":1250000000,"weight_g":9583375,"edge_nm":6500000,"max_strips":19,"cost_rate":2145000,"scrap_rate":450450,"remnant_rate":1608750,"handling_cost":374299894,"return_rate":21450,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26166","tooling":"DC01 | 1.5 mm","width_nm":1000000000,"weight_g":14148700,"edge_nm":6500000,"max_strips":19,"cost_rate":2170000,"scrap_rate":455700,"remnant_rate":1627500,"handling_cost":317230590,"return_rate":21700,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26173","tooling":"DC01 | 1.5 mm","width_nm":1219000000,"weight_g":19127755,"edge_nm":6500000,"max_strips":19,"cost_rate":2145000,"scrap_rate":450450,"remnant_rate":1608750,"handling_cost":366877256,"return_rate":21450,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26180","tooling":"DC01 | 1.5 mm","width_nm":1219000000,"weight_g":19297755,"edge_nm":6500000,"max_strips":19,"cost_rate":2080000,"scrap_rate":436800,"remnant_rate":1560000,"handling_cost":358032491,"return_rate":20800,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26184","tooling":"DC01 | 1 mm","width_nm":1250000000,"weight_g":9732250,"edge_nm":6500000,"max_strips":19,"cost_rate":2245000,"scrap_rate":471450,"remnant_rate":1683750,"handling_cost":283835512,"return_rate":22450,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26192","tooling":"DC01 | 1 mm","width_nm":1000000000,"weight_g":12105800,"edge_nm":6500000,"max_strips":19,"cost_rate":2230000,"scrap_rate":468300,"remnant_rate":1672500,"handling_cost":240952140,"return_rate":22300,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26201","tooling":"DC01 | 1 mm","width_nm":1000000000,"weight_g":13515800,"edge_nm":6500000,"max_strips":19,"cost_rate":2140000,"scrap_rate":449400,"remnant_rate":1605000,"handling_cost":234254520,"return_rate":21400,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26206","tooling":"DC01 | 1 mm","width_nm":1250000000,"weight_g":14412250,"edge_nm":6500000,"max_strips":19,"cost_rate":2200000,"scrap_rate":462000,"remnant_rate":1650000,"handling_cost":279649500,"return_rate":22000,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26210","tooling":"DC01 | 1 mm","width_nm":1000000000,"weight_g":17955800,"edge_nm":6500000,"max_strips":19,"cost_rate":2245000,"scrap_rate":471450,"remnant_rate":1683750,"handling_cost":242068410,"return_rate":22450,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26222","tooling":"DC01 | 1 mm","width_nm":1000000000,"weight_g":7415800,"edge_nm":6500000,"max_strips":19,"cost_rate":2200000,"scrap_rate":462000,"remnant_rate":1650000,"handling_cost":238719600,"return_rate":22000,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26226","tooling":"DC01 | 1 mm","width_nm":1250000000,"weight_g":18252250,"edge_nm":6500000,"max_strips":19,"cost_rate":2180000,"scrap_rate":457800,"remnant_rate":1635000,"handling_cost":277789050,"return_rate":21800,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26231","tooling":"DX51D Z140 | 1.2 mm","width_nm":1000000000,"weight_g":15346960,"edge_nm":6500000,"max_strips":19,"cost_rate":2455000,"scrap_rate":515550,"remnant_rate":1841250,"handling_cost":294235428,"return_rate":24550,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26238","tooling":"DX51D Z140 | 1.2 mm","width_nm":1000000000,"weight_g":11856960,"edge_nm":6500000,"max_strips":19,"cost_rate":2440000,"scrap_rate":512400,"remnant_rate":1830000,"handling_cost":292895904,"return_rate":24400,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26248","tooling":"DX51D Z140 | 1.2 mm","width_nm":1219000000,"weight_g":9382204,"edge_nm":6500000,"max_strips":19,"cost_rate":2460000,"scrap_rate":516600,"remnant_rate":1845000,"handling_cost":342792280,"return_rate":24600,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26256","tooling":"DX51D Z140 | 1.2 mm","width_nm":1000000000,"weight_g":7766960,"edge_nm":6500000,"max_strips":19,"cost_rate":2430000,"scrap_rate":510300,"remnant_rate":1822500,"handling_cost":292002888,"return_rate":24300,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26262","tooling":"DX51D Z140 | 1.2 mm","width_nm":1000000000,"weight_g":12126960,"edge_nm":6500000,"max_strips":19,"cost_rate":2360000,"scrap_rate":495600,"remnant_rate":1770000,"handling_cost":285751776,"return_rate":23600,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26269","tooling":"DX51D Z140 | 1.2 mm","width_nm":1250000000,"weight_g":14778700,"edge_nm":6500000,"max_strips":19,"cost_rate":2405000,"scrap_rate":505050,"remnant_rate":1803750,"handling_cost":343462935,"return_rate":24050,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26278","tooling":"DX51D Z140 | 1.2 mm","width_nm":1219000000,"weight_g":18872204,"edge_nm":6500000,"max_strips":19,"cost_rate":2355000,"scrap_rate":494550,"remnant_rate":1766250,"handling_cost":331362122,"return_rate":23550,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26281","tooling":"DX51D Z140 | 1.2 mm","width_nm":1000000000,"weight_g":17776960,"edge_nm":6500000,"max_strips":19,"cost_rate":2425000,"scrap_rate":509250,"remnant_rate":1818750,"handling_cost":291556380,"return_rate":24250,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26287","tooling":"DX51D Z140 | 0.6 mm","width_nm":1200000000,"weight_g":13802176,"edge_nm":6500000,"max_strips":29,"cost_rate":2530000,"scrap_rate":531300,"remnant_rate":1897500,"handling_cost":210559829,"return_rate":25300,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26295","tooling":"DX51D Z140 | 0.6 mm","width_nm":1000000000,"weight_g":14193480,"edge_nm":6500000,"max_strips":29,"cost_rate":2600000,"scrap_rate":546000,"remnant_rate":1950000,"handling_cost":191092080,"return_rate":26000,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26303","tooling":"DX51D Z140 | 0.6 mm","width_nm":1200000000,"weight_g":18012176,"edge_nm":6500000,"max_strips":29,"cost_rate":2570000,"scrap_rate":539700,"remnant_rate":1927500,"handling_cost":212703067,"return_rate":25700,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26313","tooling":"DX51D Z140 | 0.6 mm","width_nm":1200000000,"weight_g":13962176,"edge_nm":6500000,"max_strips":29,"cost_rate":2650000,"scrap_rate":556500,"remnant_rate":1987500,"handling_cost":216989544,"return_rate":26500,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26318","tooling":"DX51D Z140 | 0.6 mm","width_nm":1000000000,"weight_g":7483480,"edge_nm":6500000,"max_strips":29,"cost_rate":2610000,"scrap_rate":548100,"remnant_rate":1957500,"handling_cost":191538588,"return_rate":26100,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26327","tooling":"DX51D Z140 | 0.6 mm","width_nm":1000000000,"weight_g":17103480,"edge_nm":6500000,"max_strips":29,"cost_rate":2640000,"scrap_rate":554400,"remnant_rate":1980000,"handling_cost":192878112,"return_rate":26400,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26333","tooling":"S355MC | 4 mm","width_nm":1500000000,"weight_g":24594800,"edge_nm":8000000,"max_strips":6,"cost_rate":2005000,"scrap_rate":421050,"remnant_rate":1503750,"handling_cost":970248540,"return_rate":20050,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26340","tooling":"S355MC | 4 mm","width_nm":1500000000,"weight_g":11524800,"edge_nm":8000000,"max_strips":6,"cost_rate":2050000,"scrap_rate":430500,"remnant_rate":1537500,"handling_cost":990341400,"return_rate":20500,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26344","tooling":"S355MC | 4 mm","width_nm":1500000000,"weight_g":21684800,"edge_nm":8000000,"max_strips":6,"cost_rate":1990000,"scrap_rate":417900,"remnant_rate":1492500,"handling_cost":963550920,"return_rate":19900,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false},{"id":"C26355","tooling":"S355MC | 4 mm","width_nm":1500000000,"weight_g":21154800,"edge_nm":8000000,"max_strips":6,"cost_rate":2050000,"scrap_rate":430500,"remnant_rate":1537500,"handling_cost":990341400,"return_rate":20500,"max_edge_nm":65000000,"allow_partial":true,"min_run_g":1000000,"min_return_g":2000000,"locked":false}],"orders":[{"id":"SO-7300","width_nm":386000000,"target_g":15000000,"min_g":13500000,"max_g":16500000,"curve":[[0,123637500000],[13500000,0],[16500000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":3450000},{"id":"SO-7301","width_nm":134000000,"target_g":5000000,"min_g":4500000,"max_g":5500000,"curve":[[0,8242500000],[4500000,0],[5500000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":1200000},{"id":"SO-7302","width_nm":145000000,"target_g":2500000,"min_g":2250000,"max_g":2750000,"curve":[[0,20606250000],[2250000,0],[2750000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7303","width_nm":182000000,"target_g":8000000,"min_g":7200000,"max_g":8800000,"curve":[[0,65940000000],[7200000,0],[8800000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":1650000},{"id":"SO-7304","width_nm":249000000,"target_g":2500000,"min_g":2250000,"max_g":2750000,"curve":[[0,20606250000],[2250000,0],[2750000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":2250000},{"id":"SO-7305","width_nm":337000000,"target_g":10000000,"min_g":9000000,"max_g":11000000,"curve":[[0,82425000000],[9000000,0],[11000000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7306","width_nm":206000000,"target_g":12000000,"min_g":10800000,"max_g":13200000,"curve":[[0,98910000000],[10800000,0],[13200000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7307","width_nm":342000000,"target_g":2500000,"min_g":2250000,"max_g":2750000,"curve":[[0,20606250000],[2250000,0],[2750000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":3100000},{"id":"SO-7308","width_nm":176000000,"target_g":12000000,"min_g":10800000,"max_g":13200000,"curve":[[0,98910000000],[10800000,0],[13200000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7309","width_nm":133000000,"target_g":10000000,"min_g":9000000,"max_g":11000000,"curve":[[0,82425000000],[9000000,0],[11000000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":1200000},{"id":"SO-7310","width_nm":160000000,"target_g":12000000,"min_g":10800000,"max_g":13200000,"curve":[[0,989100000000],[10800000,0],[13200000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7311","width_nm":128000000,"target_g":2500000,"min_g":2250000,"max_g":2750000,"curve":[[0,21181250000],[2250000,0],[2750000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7312","width_nm":179000000,"target_g":6000000,"min_g":5400000,"max_g":6600000,"curve":[[0,50835000000],[5400000,0],[6600000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":1600000},{"id":"SO-7313","width_nm":60000000,"target_g":5000000,"min_g":4500000,"max_g":5500000,"curve":[[0,42362500000],[4500000,0],[5500000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7314","width_nm":200000000,"target_g":15000000,"min_g":13500000,"max_g":16500000,"curve":[[0,127087500000],[13500000,0],[16500000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7315","width_nm":357000000,"target_g":5000000,"min_g":4500000,"max_g":5500000,"curve":[[0,42362500000],[4500000,0],[5500000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7316","width_nm":80000000,"target_g":6000000,"min_g":5400000,"max_g":6600000,"curve":[[0,50835000000],[5400000,0],[6600000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":700000},{"id":"SO-7317","width_nm":215000000,"target_g":5000000,"min_g":4500000,"max_g":5500000,"curve":[[0,42362500000],[4500000,0],[5500000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7318","width_nm":349000000,"target_g":2500000,"min_g":2250000,"max_g":2750000,"curve":[[0,211812500000],[2250000,0],[2750000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":3150000},{"id":"SO-7319","width_nm":170000000,"target_g":15000000,"min_g":13500000,"max_g":16500000,"curve":[[0,1270875000000],[13500000,0],[16500000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7320","width_nm":136000000,"target_g":6000000,"min_g":5400000,"max_g":6600000,"curve":[[0,10167000000],[5400000,0],[6600000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":1200000},{"id":"SO-7321","width_nm":166000000,"target_g":5000000,"min_g":4500000,"max_g":5500000,"curve":[[0,42362500000],[4500000,0],[5500000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7322","width_nm":75000000,"target_g":2500000,"min_g":2250000,"max_g":2750000,"curve":[[0,21181250000],[2250000,0],[2750000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7323","width_nm":200000000,"target_g":3800000,"min_g":3420000,"max_g":4180000,"curve":[[0,364657500000],[3420000,0],[4180000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":1800000},{"id":"SO-7324","width_nm":359000000,"target_g":7600000,"min_g":6840000,"max_g":8360000,"curve":[[0,72931500000],[6840000,0],[8360000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":3250000},{"id":"SO-7325","width_nm":103000000,"target_g":2400000,"min_g":2160000,"max_g":2640000,"curve":[[0,23031000000],[2160000,0],[2640000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":950000},{"id":"SO-7326","width_nm":267000000,"target_g":11400000,"min_g":10260000,"max_g":12540000,"curve":[[0,109397250000],[10260000,0],[12540000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7327","width_nm":134000000,"target_g":7600000,"min_g":6840000,"max_g":8360000,"curve":[[0,72931500000],[6840000,0],[8360000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7328","width_nm":68000000,"target_g":14200000,"min_g":12780000,"max_g":15620000,"curve":[[0,136266750000],[12780000,0],[15620000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7329","width_nm":398000000,"target_g":7600000,"min_g":6840000,"max_g":8360000,"curve":[[0,72931500000],[6840000,0],[8360000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7330","width_nm":264000000,"target_g":4700000,"min_g":4230000,"max_g":5170000,"curve":[[0,9020475000],[4230000,0],[5170000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7331","width_nm":150000000,"target_g":4700000,"min_g":4230000,"max_g":5170000,"curve":[[0,45102375000],[4230000,0],[5170000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7332","width_nm":140000000,"target_g":14200000,"min_g":12780000,"max_g":15620000,"curve":[[0,136266750000],[12780000,0],[15620000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":1250000},{"id":"SO-7333","width_nm":262000000,"target_g":9900000,"min_g":8910000,"max_g":10890000,"curve":[[0,98264571429],[8910000,0],[10890000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7334","width_nm":185000000,"target_g":4100000,"min_g":3690000,"max_g":4510000,"curve":[[0,8139085714],[3690000,0],[4510000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7335","width_nm":218000000,"target_g":8300000,"min_g":7470000,"max_g":9130000,"curve":[[0,82383428571],[7470000,0],[9130000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7336","width_nm":158000000,"target_g":6600000,"min_g":5940000,"max_g":7260000,"curve":[[0,13101942857],[5940000,0],[7260000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7337","width_nm":137000000,"target_g":9900000,"min_g":8910000,"max_g":10890000,"curve":[[0,98264571429],[8910000,0],[10890000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7338","width_nm":76000000,"target_g":8300000,"min_g":7470000,"max_g":9130000,"curve":[[0,82383428571],[7470000,0],[9130000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7339","width_nm":65000000,"target_g":2100000,"min_g":1890000,"max_g":2310000,"curve":[[0,20844000000],[1890000,0],[2310000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7340","width_nm":209000000,"target_g":5000000,"min_g":4500000,"max_g":5500000,"curve":[[0,49628571429],[4500000,0],[5500000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7341","width_nm":354000000,"target_g":4100000,"min_g":3690000,"max_g":4510000,"curve":[[0,40695428571],[3690000,0],[4510000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":3200000},{"id":"SO-7342","width_nm":76000000,"target_g":3000000,"min_g":2700000,"max_g":3300000,"curve":[[0,6523875000],[2700000,0],[3300000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7343","width_nm":174000000,"target_g":3000000,"min_g":2700000,"max_g":3300000,"curve":[[0,32619375000],[2700000,0],[3300000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7344","width_nm":266000000,"target_g":3800000,"min_g":3420000,"max_g":4180000,"curve":[[0,41317875000],[3420000,0],[4180000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7345","width_nm":279000000,"target_g":3000000,"min_g":2700000,"max_g":3300000,"curve":[[0,32619375000],[2700000,0],[3300000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7346","width_nm":111000000,"target_g":4500000,"min_g":4050000,"max_g":4950000,"curve":[[0,489290625000],[4050000,0],[4950000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7347","width_nm":156000000,"target_g":1900000,"min_g":1710000,"max_g":2090000,"curve":[[0,20658937500],[1710000,0],[2090000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7348","width_nm":354000000,"target_g":11300000,"min_g":10170000,"max_g":12430000,"curve":[[0,1228663125000],[10170000,0],[12430000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":3200000},{"id":"SO-7349","width_nm":87000000,"target_g":7500000,"min_g":6750000,"max_g":8250000,"curve":[[0,81548437500],[6750000,0],[8250000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7350","width_nm":95000000,"target_g":11300000,"min_g":10170000,"max_g":12430000,"curve":[[0,122866312500],[10170000,0],[12430000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7351","width_nm":337000000,"target_g":9100000,"min_g":8190000,"max_g":10010000,"curve":[[0,98945437500],[8190000,0],[10010000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7352","width_nm":283000000,"target_g":9100000,"min_g":8190000,"max_g":10010000,"curve":[[0,98945437500],[8190000,0],[10010000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":2550000},{"id":"SO-7353","width_nm":247000000,"target_g":6000000,"min_g":5400000,"max_g":6600000,"curve":[[0,702000000000],[5400000,0],[6600000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":2200000},{"id":"SO-7354","width_nm":238000000,"target_g":6000000,"min_g":5400000,"max_g":6600000,"curve":[[0,70200000000],[5400000,0],[6600000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7355","width_nm":72000000,"target_g":8000000,"min_g":7200000,"max_g":8800000,"curve":[[0,18720000000],[7200000,0],[8800000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7356","width_nm":170000000,"target_g":6000000,"min_g":5400000,"max_g":6600000,"curve":[[0,70200000000],[5400000,0],[6600000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7357","width_nm":137000000,"target_g":8000000,"min_g":7200000,"max_g":8800000,"curve":[[0,93600000000],[7200000,0],[8800000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7358","width_nm":66000000,"target_g":10000000,"min_g":9000000,"max_g":11000000,"curve":[[0,1170000000000],[9000000,0],[11000000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":600000},{"id":"SO-7359","width_nm":178000000,"target_g":6000000,"min_g":5400000,"max_g":6600000,"curve":[[0,702000000000],[5400000,0],[6600000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":1600000},{"id":"SO-7360","width_nm":368000000,"target_g":4000000,"min_g":3600000,"max_g":4400000,"curve":[[0,36427500000],[3600000,0],[4400000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7361","width_nm":172000000,"target_g":4000000,"min_g":3600000,"max_g":4400000,"curve":[[0,36427500000],[3600000,0],[4400000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":1550000},{"id":"SO-7362","width_nm":115000000,"target_g":6000000,"min_g":5400000,"max_g":6600000,"curve":[[0,54641250000],[5400000,0],[6600000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"SO-7363","width_nm":109000000,"target_g":10000000,"min_g":9000000,"max_g":11000000,"curve":[[0,91068750000],[9000000,0],[11000000,0]],"fill_rate":0,"min_strip_g":null,"max_strip_g":null},{"id":"STOCK-60x2","width_nm":60000000,"target_g":6000000,"min_g":0,"max_g":6000000,"curve":[[0,0],[6000000,0]],"fill_rate":94139,"min_strip_g":null,"max_strip_g":null}],"eligible":[[0,1,2,3,4,5,6,7,8,9,10],[0,1,2,3,4,5,6,7,8,9,10],[0,1,2,3,4,5,6,7,8,9,10],[0,1,2,3,4,5,6,7,8,9,10],[0,1,2,3,4,5,6,7,8,9,10],[0,1,2,3,4,5,6,7,8,9,10],[0,1,2,3,4,5,6,7,8,9,10],[0,1,2,3,4,5,6,7,8,9,10],[0,1,2,3,4,5,6,7,8,9,10],[11,12,13,14,15,16,17,18,19,20,21,22,64],[11,12,13,14,15,16,17,18,19,20,21,22,64],[11,12,13,14,15,16,17,18,19,20,21,22,64],[11,12,13,14,15,16,17,18,19,20,21,22,64],[11,12,13,14,15,16,17,18,19,20,21,22,64],[11,12,13,14,15,16,17,18,19,20,21,22,64],[11,12,13,14,15,16,17,18,19,20,21,22,64],[11,12,13,14,15,16,17,18,19,20,21,22,64],[11,12,13,14,15,16,17,18,19,20,21,22,64],[23,24,25,26,27,28,29,30,31,32],[23,24,25,26,27,28,29,30,31,32],[23,24,25,26,27,28,29,30,31,32],[23,24,25,26,27,28,29,30,31,32],[23,24,25,26,27,28,29,30,31,32],[23,24,25,26,27,28,29,30,31,32],[23,24,25,26,27,28,29,30,31,32],[23,24,25,26,27,28,29,30,31,32],[33,34,35,36,37,38,39,40,41],[33,34,35,36,37,38,39,40,41],[33,34,35,36,37,38,39,40,41],[33,34,35,36,37,38,39,40,41],[33,34,35,36,37,38,39,40,41],[33,34,35,36,37,38,39,40,41],[33,34,35,36,37,38,39,40,41],[42,43,44,45,46,47,48,49,50,51,52],[42,43,44,45,46,47,48,49,50,51,52],[42,43,44,45,46,47,48,49,50,51,52],[42,43,44,45,46,47,48,49,50,51,52],[42,43,44,45,46,47,48,49,50,51,52],[42,43,44,45,46,47,48,49,50,51,52],[42,43,44,45,46,47,48,49,50,51,52],[42,43,44,45,46,47,48,49,50,51,52],[53,54,55,56,57,58,59],[53,54,55,56,57,58,59],[53,54,55,56,57,58,59],[53,54,55,56,57,58,59],[53,54,55,56,57,58,59],[53,54,55,56,57,58,59],[60,61,62,63],[60,61,62,63],[60,61,62,63],[60,61,62,63]],"plan":{"runs":[{"coil":27,"consumed_g":12105800,"strips":[[33,1],[34,2],[41,1]],"remnant_nm":0,"segments":2},{"coil":28,"consumed_g":9832265,"strips":[[33,1],[35,2],[37,1],[38,2]],"remnant_nm":0,"segments":1},{"coil":29,"consumed_g":14412250,"strips":[[37,4],[38,1],[39,3],[40,2]],"remnant_nm":0,"segments":1},{"coil":31,"consumed_g":2797239,"strips":[[36,3],[38,4],[40,1]],"remnant_nm":0,"segments":1},{"coil":32,"consumed_g":18252250,"strips":[[33,1],[35,1],[36,2],[37,1],[38,4]],"remnant_nm":0,"segments":1},{"coil":19,"consumed_g":11608700,"strips":[[32,7]],"remnant_nm":0,"segments":2},{"coil":20,"consumed_g":22407755,"strips":[[23,1],[27,2],[28,5],[29,1]],"remnant_nm":0,"segments":3},{"coil":21,"consumed_g":13748700,"strips":[[24,1],[26,1],[28,1],[31,1],[32,1]],"remnant_nm":0,"segments":2},{"coil":22,"consumed_g":9583375,"strips":[[24,1],[25,3],[27,2],[31,2]],"remnant_nm":0,"segments":1},{"coil":25,"consumed_g":19297755,"strips":[[26,2],[28,6],[30,1]],"remnant_nm":0,"segments":1},{"coil":41,"consumed_g":13802176,"strips":[[53,2],[54,2],[55,3]],"remnant_nm":0,"segments":2},{"coil":42,"consumed_g":14193480,"strips":[[55,3],[56,1],[57,1],[58,7]],"remnant_nm":0,"segments":2},{"coil":45,"consumed_g":7483480,"strips":[[55,3],[56,1],[57,1],[58,7]],"remnant_nm":0,"segments":1},{"coil":44,"consumed_g":13962176,"strips":[[55,1],[56,1],[57,3],[59,3]],"remnant_nm":0,"segments":2},{"coil":33,"consumed_g":15346960,"strips":[[49,2],[50,2],[51,1],[52,1]],"remnant_nm":0,"segments":2},{"coil":38,"consumed_g":14778700,"strips":[[45,1],[46,1],[47,1],[48,1],[51,1]],"remnant_nm":0,"segments":2},{"coil":39,"consumed_g":18872204,"strips":[[42,1],[43,1],[44,1],[46,2],[49,1],[50,1],[52,1]],"remnant_nm":0,"segments":2},{"coil":40,"consumed_g":17776960,"strips":[[42,1],[48,1],[49,2],[50,4]],"remnant_nm":0,"segments":2},{"coil":9,"consumed_g":11549787,"strips":[[12,3],[14,4],[22,2]],"remnant_nm":0,"segments":1},{"coil":13,"consumed_g":20657400,"strips":[[11,1],[12,1],[13,2],[14,1],[15,1],[19,1],[21,2]],"remnant_nm":0,"segments":2},{"coil":14,"consumed_g":9270571,"strips":[[11,1],[14,4],[19,1],[20,1]],"remnant_nm":0,"segments":1},{"coil":15,"consumed_g":9849570,"strips":[[13,4],[17,3],[18,1]],"remnant_nm":0,"segments":1},{"coil":17,"consumed_g":24217400,"strips":[[13,1],[16,5],[19,4],[20,2],[22,1]],"remnant_nm":0,"segments":2},{"coil":0,"consumed_g":21536100,"strips":[[0,2],[3,1],[9,4]],"remnant_nm":0,"segments":2},{"coil":3,"consumed_g":13086206,"strips":[[2,1],[6,1],[8,1],[10,6]],"remnant_nm":0,"segments":1},{"coil":4,"consumed_g":9916750,"strips":[[0,1],[2,1],[3,2],[7,1]],"remnant_nm":0,"segments":1},{"coil":5,"consumed_g":11295482,"strips":[[1,2],[4,1],[5,1],[6,1],[8,1]],"remnant_nm":0,"segments":2},{"coil":6,"consumed_g":18846750,"strips":[[3,1],[6,1],[8,3],[10,2]],"remnant_nm":0,"segments":2},{"coil":8,"consumed_g":17228668,"strips":[[1,2],[5,2],[6,2],[9,1]],"remnant_nm":0,"segments":2},{"coil":47,"consumed_g":21249029,"strips":[[63,5]],"remnant_nm":939000000,"segments":1},{"coil":48,"consumed_g":7848968,"strips":[[60,2],[61,4]],"remnant_nm":0,"segments":1},{"coil":49,"consumed_g":17608891,"strips":[[62,4],[63,1]],"remnant_nm":915000000,"segments":1}]},"claims":{"total":{"cost":44519485165,"floor":32227284814,"prices":[46597,46597,46597,46597,116691,46597,46597,95187,46597,46597,46597,37053,37053,37053,37053,37053,37053,37053,159100,37053,37053,37053,37053,43634,43634,43634,43634,43634,43634,43634,43634,43634,43634,39827,39827,39827,39827,39827,39827,39827,39827,39827,36831,43791,54131,41895,46650,47181,46181,43791,44904,51325,47529,38639,38639,38639,38639,38639,38639,38639,0,432429,945948,1025610,0],"levels":[[2693266,7253683,8283132,12061403,12313432,14224137,16566265],[1987146,3948752,4601740],[2674788,7154491,11853448,13805220],[2503254,6266282,8283132,12061403,12313432,14224137],[1993038,3972201,4601740],[2469864,6100232,6902610,10051169,11853448,13805220],[2563531,6571695,6902610,10051169,11853448,13805220],[2468771,6094832,6902610,10051169,11853448,13805220],[2695561,7266054,8283132,12061403,12313432,14224137,16566265],[2497993,2954871,6239969,11819484],[2496234,3283190,6231185,9849570],[2722738,3283190,7413307,9849570],[2538316,3283190,6443050,9849570],[2652265,2954871,3939828,7034513,11819484],[2517451,3283190,6337560,9849570],[2538316,3283190,6443050,9849570],[2567975,3283190,6594495,9849570],[2893182,2954871,8370505,11819484],[2336695,5460146],[2125958,4519701],[2732740,7467871],[2273334,5168048],[1964660,3859890],[2298846,5284694],[2577706,6644571],[2586206,6688465],[1977433,3910244],[2162006,4674270],[2258211,5099521],[2315351,5360850],[2517519,6337904],[1756120,3083957],[2533015,6416167],[2372069,5626714],[2144112,4597220],[1947131,3791322],[1793283,3215866],[2163513,4680792],[2337915,5465850],[2564822,6578313],[2508078,6290457],[2276778,5183718],[2301667,5297672],[2520481,6352825],[2287020,5230462],[1763405,3109597],[2471870,6110142],[2827067,7992310,8967391,17934782],[2119753,4493353,5978260,8967391],[2700082,7290444,8967391,17934782],[2675628,7158989,8967391]]},"metal":{"cost":23400886516,"floor":19936646800,"prices":[15027,15027,15027,15027,15646,15027,15027,15027,15027,15027,15027,15276,15276,15276,15276,15276,15276,15276,59741,15276,15276,15276,15276,21851,21851,21851,21851,21851,21851,21851,21851,21851,21851,22267,22267,22267,22267,22267,22267,22267,22267,22267,25233,25233,25233,25233,25233,25233,25233,25233,25233,25233,25233,22928,22928,22928,22928,22928,22928,22928,-115902,363632,836564,909999,0],"levels":[[2693266,7253683,8283132,12061403,12313432,14224137,16566265],[1987146,3948752,4601740],[2674788,7154491,11853448,13805220],[2503254,6266282,8283132,12061403,12313432,14224137],[1993038,3972201,4601740],[2469864,6100232,6902610,10051169,11853448,13805220],[2563531,6571695,6902610,10051169,11853448,13805220],[2468771,6094832,6902610,10051169,11853448,13805220],[2695561,7266054,8283132,12061403,12313432,14224137,16566265],[2497993,2954871,6239969,11819484],[2496234,3283190,6231185,9849570],[2722738,3283190,7413307,9849570],[2538316,3283190,6443050,9849570],[2652265,2954871,3939828,7034513,11819484],[2517451,3283190,6337560,9849570],[2538316,3283190,6443050,9849570],[2567975,3283190,6594495,9849570],[2893182,2954871,8370505,11819484],[2336695,5460146],[2125958,4519701],[2732740,7467871],[2273334,5168048],[1964660,3859890],[2298846,5284694],[2577706,6644571],[2586206,6688465],[1977433,3910244],[2162006,4674270],[2258211,5099521],[2315351,5360850],[2517519,6337904],[1756120,3083957],[2533015,6416167],[2372069,5626714],[2144112,4597220],[1947131,3791322],[1793283,3215866],[2163513,4680792],[2337915,5465850],[2564822,6578313],[2508078,6290457],[2276778,5183718],[2301667,5297672],[2520481,6352825],[2287020,5230462],[1763405,3109597],[2471870,6110142],[2827067,5978260,7992310,8967391,17934782],[2119753,4493353,5978260,8967391],[2700082,5978260,7290444,8967391,17934782],[2675628,5978260,7158989,8967391]]}},"info":{"coils":[{"grade":"S235JR","thickness_mm":3.0,"gross_kg":21960.0},{"grade":"S235JR","thickness_mm":3.0,"gross_kg":10200.0},{"grade":"S235JR","thickness_mm":3.0,"gross_kg":21490.0},{"grade":"S235JR","thickness_mm":3.0,"gross_kg":18110.0},{"grade":"S235JR","thickness_mm":3.0,"gross_kg":10270.0},{"grade":"S235JR","thickness_mm":3.0,"gross_kg":17420.0},{"grade":"S235JR","thickness_mm":3.0,"gross_kg":19200.0},{"grade":"S235JR","thickness_mm":3.0,"gross_kg":17400.0},{"grade":"S235JR","thickness_mm":3.0,"gross_kg":22010.0},{"grade":"S235JR","thickness_mm":2.0,"gross_kg":17870.0},{"grade":"S235JR","thickness_mm":2.0,"gross_kg":17790.0},{"grade":"S235JR","thickness_mm":2.0,"gross_kg":22420.0},{"grade":"S235JR","thickness_mm":2.0,"gross_kg":18590.0},{"grade":"S235JR","thickness_mm":2.0,"gross_kg":20940.0},{"grade":"S235JR","thickness_mm":2.0,"gross_kg":18190.0},{"grade":"S235JR","thickness_mm":2.0,"gross_kg":18590.0},{"grade":"S235JR","thickness_mm":2.0,"gross_kg":19170.0},{"grade":"S235JR","thickness_mm":2.0,"gross_kg":26500.0},{"grade":"DC01","thickness_mm":1.5,"gross_kg":14900.0},{"grade":"DC01","thickness_mm":1.5,"gross_kg":11750.0},{"grade":"DC01","thickness_mm":1.5,"gross_kg":22580.0},{"grade":"DC01","thickness_mm":1.5,"gross_kg":13890.0},{"grade":"DC01","thickness_mm":1.5,"gross_kg":9760.0},{"grade":"DC01","thickness_mm":1.5,"gross_kg":14290.0},{"grade":"DC01","thickness_mm":1.5,"gross_kg":19300.0},{"grade":"DC01","thickness_mm":1.5,"gross_kg":19470.0},{"grade":"DC01","thickness_mm":1.0,"gross_kg":9850.0},{"grade":"DC01","thickness_mm":1.0,"gross_kg":12200.0},{"grade":"DC01","thickness_mm":1.0,"gross_kg":13610.0},{"grade":"DC01","thickness_mm":1.0,"gross_kg":14530.0},{"grade":"DC01","thickness_mm":1.0,"gross_kg":18050.0},{"grade":"DC01","thickness_mm":1.0,"gross_kg":7510.0},{"grade":"DC01","thickness_mm":1.0,"gross_kg":18370.0},{"grade":"DX51D Z140","thickness_mm":1.2,"gross_kg":15460.0},{"grade":"DX51D Z140","thickness_mm":1.2,"gross_kg":11970.0},{"grade":"DX51D Z140","thickness_mm":1.2,"gross_kg":9520.0},{"grade":"DX51D Z140","thickness_mm":1.2,"gross_kg":7880.0},{"grade":"DX51D Z140","thickness_mm":1.2,"gross_kg":12240.0},{"grade":"DX51D Z140","thickness_mm":1.2,"gross_kg":14920.0},{"grade":"DX51D Z140","thickness_mm":1.2,"gross_kg":19010.0},{"grade":"DX51D Z140","thickness_mm":1.2,"gross_kg":17890.0},{"grade":"DX51D Z140","thickness_mm":0.6,"gross_kg":13870.0},{"grade":"DX51D Z140","thickness_mm":0.6,"gross_kg":14250.0},{"grade":"DX51D Z140","thickness_mm":0.6,"gross_kg":18080.0},{"grade":"DX51D Z140","thickness_mm":0.6,"gross_kg":14030.0},{"grade":"DX51D Z140","thickness_mm":0.6,"gross_kg":7540.0},{"grade":"DX51D Z140","thickness_mm":0.6,"gross_kg":17160.0},{"grade":"S355MC","thickness_mm":4.0,"gross_kg":25160.0},{"grade":"S355MC","thickness_mm":4.0,"gross_kg":12090.0},{"grade":"S355MC","thickness_mm":4.0,"gross_kg":22250.0},{"grade":"S355MC","thickness_mm":4.0,"gross_kg":21720.0}],"orders":[{"grade":"S235JR","thickness_mm":3.0,"kind":"order"},{"grade":"S235JR","thickness_mm":3.0,"kind":"order"},{"grade":"S235JR","thickness_mm":3.0,"kind":"order"},{"grade":"S235JR","thickness_mm":3.0,"kind":"order"},{"grade":"S235JR","thickness_mm":3.0,"kind":"order"},{"grade":"S235JR","thickness_mm":3.0,"kind":"order"},{"grade":"S235JR","thickness_mm":3.0,"kind":"order"},{"grade":"S235JR","thickness_mm":3.0,"kind":"order"},{"grade":"S235JR","thickness_mm":3.0,"kind":"order"},{"grade":"S235JR","thickness_mm":3.0,"kind":"order"},{"grade":"S235JR","thickness_mm":3.0,"kind":"order"},{"grade":"S235JR","thickness_mm":2.0,"kind":"order"},{"grade":"S235JR","thickness_mm":2.0,"kind":"order"},{"grade":"S235JR","thickness_mm":2.0,"kind":"order"},{"grade":"S235JR","thickness_mm":2.0,"kind":"order"},{"grade":"S235JR","thickness_mm":2.0,"kind":"order"},{"grade":"S235JR","thickness_mm":2.0,"kind":"order"},{"grade":"S235JR","thickness_mm":2.0,"kind":"order"},{"grade":"S235JR","thickness_mm":2.0,"kind":"order"},{"grade":"S235JR","thickness_mm":2.0,"kind":"order"},{"grade":"S235JR","thickness_mm":2.0,"kind":"order"},{"grade":"S235JR","thickness_mm":2.0,"kind":"order"},{"grade":"S235JR","thickness_mm":2.0,"kind":"order"},{"grade":"DC01","thickness_mm":1.5,"kind":"order"},{"grade":"DC01","thickness_mm":1.5,"kind":"order"},{"grade":"DC01","thickness_mm":1.5,"kind":"order"},{"grade":"DC01","thickness_mm":1.5,"kind":"order"},{"grade":"DC01","thickness_mm":1.5,"kind":"order"},{"grade":"DC01","thickness_mm":1.5,"kind":"order"},{"grade":"DC01","thickness_mm":1.5,"kind":"order"},{"grade":"DC01","thickness_mm":1.5,"kind":"order"},{"grade":"DC01","thickness_mm":1.5,"kind":"order"},{"grade":"DC01","thickness_mm":1.5,"kind":"order"},{"grade":"DC01","thickness_mm":1.0,"kind":"order"},{"grade":"DC01","thickness_mm":1.0,"kind":"order"},{"grade":"DC01","thickness_mm":1.0,"kind":"order"},{"grade":"DC01","thickness_mm":1.0,"kind":"order"},{"grade":"DC01","thickness_mm":1.0,"kind":"order"},{"grade":"DC01","thickness_mm":1.0,"kind":"order"},{"grade":"DC01","thickness_mm":1.0,"kind":"order"},{"grade":"DC01","thickness_mm":1.0,"kind":"order"},{"grade":"DC01","thickness_mm":1.0,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":1.2,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":1.2,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":1.2,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":1.2,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":1.2,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":1.2,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":1.2,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":1.2,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":1.2,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":1.2,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":1.2,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":0.6,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":0.6,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":0.6,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":0.6,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":0.6,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":0.6,"kind":"order"},{"grade":"DX51D Z140","thickness_mm":0.6,"kind":"order"},{"grade":"S355MC","thickness_mm":4.0,"kind":"order"},{"grade":"S355MC","thickness_mm":4.0,"kind":"order"},{"grade":"S355MC","thickness_mm":4.0,"kind":"order"},{"grade":"S355MC","thickness_mm":4.0,"kind":"order"},{"grade":"S235JR","thickness_mm":2.0,"kind":"stock"}]},"left_out":[{"scope":"order","id":"SO-7390","code":"order_no_gauge","reason":"nearest thickness in stock is 3 mm"},{"scope":"order","id":"SO-7391","code":"order_no_grade","reason":"no coil of grade AISI 304 in stock"}],"forbidden_pairs":0}</script>
+<script type="application/json" id="words">
+{
+"en": {
+  "document": "Slitting plan certificate",
+  "untitled": "Untitled plan",
+  "made": "Made on",
+  "currency": "Currency",
+  "coils": "Master coils in stock list",
+  "orders": "Orders",
+  "runs": "Runs in the plan",
+  "language": "Language",
+
+  "verdict": "Verdict",
+  "checking": "Checking the plan on this computer …",
+  "checking_note": "Nothing is sent anywhere. A large plan can take a few minutes.",
+  "progress": "Share of the check that is done",
+  "ok": "The plan can be run as written, and both floors are proven.",
+  "checked": "Checked on this computer just now ({time}) with exact whole-number arithmetic. Nothing was sent or loaded over the network.",
+  "this_plan": "This plan",
+  "no_plan_below": "No plan under these rules can go below",
+  "left": "So at most this is left to find",
+  "left_nothing": "Nothing",
+  "left_nothing_note": "no plan can beat this one",
+  "left_share": "{share} of the cost of this plan",
+  "metal": "Metal loss",
+  "metal_note": "Trim sold as scrap, value lost on remnants and rewound rests, orders delivered short",
+  "total": "Total cost",
+  "total_note": "Metal loss plus handling the coils, their scrapped heads and tails, and setting up the knives",
+  "scale_proven": "proven to be unavoidable",
+  "scale_open": "might be saved by a better plan, if there is one",
+  "conditions": "Decisions made by hand that the floors take as given:",
+  "condition_locked": "Locked coils: {count} of {all}. The floors only cover plans that contain exactly their runs.",
+  "condition_forbidden": "Forbidden combinations of a coil and an order: {count}. The floors only cover plans without them.",
+  "condition_coils": "Coils left out: {count}. The floors do not cover plans that use them.",
+  "condition_orders": "Orders left out: {count}. They are in none of these numbers.",
+
+  "unfinished": "Not finished: this file is too large to check completely in the browser.",
+  "unfinished_note": "Nothing wrong was found so far ({time}): the plan can be run as written and costs what the file claims. Not every floor could be recomputed here, so do not rely on the ones marked below yet. The Python checker allows itself more work; the last section of this page says how to use it.",
+  "stopped": "Not finished: the check stopped before it had a result.",
+  "stopped_note": "Probably this browser ran out of memory ({time}). That says nothing about the plan, good or bad. Try the Python checker; the last section of this page says how to use it.",
+
+  "bad": "NOT VALID",
+  "bad_note": "Do not rely on this certificate. It was checked on this computer just now ({time}) and this is what is wrong:",
+  "bad_unreadable": "The data inside this page cannot be read.",
+  "claimed": "The file claims",
+  "recomputed": "Recomputed here",
+  "not_recomputed": "not recomputed here",
+  "exact": "exactly {units} units",
+  "metal_cost": "Metal loss of this plan",
+  "metal_floor": "Metal loss, no plan below",
+  "total_cost": "Total cost of this plan",
+  "total_floor": "Total cost, no plan below",
+  "DATA": "The data is damaged or incomplete, so nothing else was checked.",
+  "R1": "A run is not described properly.",
+  "R2": "A strip is cut from a coil that this order does not allow.",
+  "R3": "The strips leave too little metal for the two scrap edges.",
+  "R4": "More strips side by side than the line can wind.",
+  "R5": "A side remnant is not allowed, too narrow or too light.",
+  "R6": "A coil is run too often, or gives more metal than it has.",
+  "R7": "A coil may not be left over like this.",
+  "R8": "An order gets more than its upper limit.",
+  "R9": "A finished strip coil is too heavy or too light.",
+  "COST": "The claimed cost is wrong.",
+  "FLOOR": "The claimed floor is not proven.",
+
+  "limits": "What this certificate does not prove",
+  "limits_data": "That the input is true. If a coil is lighter than its label or a price is out of date, the result is wrong in the same way.",
+  "limits_rules": "That rules nobody typed in are respected: a customer who wants one heat number only, a coil at the back of the store, a delivery date.",
+  "limits_exists": "That a better plan exists. The last column above is an upper limit for what could still be saved, not a promise.",
+
+  "rules": "Rules the plan had to follow",
+  "rule_material": "Setups",
+  "rule_material_text": "Coils of different material or thickness never share a knife setup. A setup costs {cost}.",
+  "rule_edges": "Scrap edges",
+  "rule_edges_text": "At least {min} on each side of the coil. A coil that already has the ordered width may stay uncut.",
+  "rule_scrap_wide": "A scrap edge wider than {max} cannot be wound as scrap; the surplus is wound as an extra strip.",
+  "rule_strips": "Strips side by side",
+  "rule_strips_text": "At most {max}, counting a side remnant and a wound scrap strip.",
+  "rule_remnant": "Side remnants",
+  "rule_remnant_text": "May go back to stock when they are at least {width} wide.",
+  "rule_remnant_weight": "May go back to stock when they are at least {width} wide and weigh at least {weight}.",
+  "rule_remnant_none": "Not allowed: whatever is left beside the strips is scrap.",
+  "rule_runs": "Runs per coil",
+  "rule_runs_text": "At most {max}.",
+  "rule_partial": "Partly used coils",
+  "rule_partial_text": "Allowed for {count} of {all} coils: a run uses at least {run}, and at least {rest} goes back to stock.",
+  "rule_partial_none": "Not allowed: a coil that is started is used up.",
+  "rule_orders": "Order weights",
+  "rule_orders_text": "No order gets more than its upper limit. An order below its lower limit costs a penalty, which counts as metal loss.",
+  "rule_strip_weight": "Weight of one strip coil",
+  "rule_strip_weight_text": "{count} of {all} orders set limits for the weight of a finished strip coil.",
+  "rule_locked": "Locked coils",
+  "rule_locked_text": "{count} of {all}. The runs on these coils were fixed by hand. The floor only speaks about plans with exactly these runs: {ids}",
+  "rule_forbidden": "Forbidden combinations",
+  "rule_forbidden_text": "{count} combinations of a coil and an order were forbidden by hand. The floor only speaks about plans without them. The number comes from the planner; the check cannot confirm it.",
+  "rule_money": "Values used",
+  "rule_money_text": "Metal {metal}, scrap {scrap}, side remnants {remnant}. Every run costs {handling} for handling the coil and for the head and tail that are cut off.",
+  "from_to": "{from} to {to} (depending on the coil)",
+
+  "plan": "The plan, run by run",
+  "plan_note": "All bars have the same scale; the widest coil fills the page. The order of the strips across the coil is up to the operator.",
+  "plan_sum": "{weight} of metal are used: {orders} go to orders, {remnants} go back to stock as side remnants, {scrap} become scrap.",
+  "plan_empty": "The plan contains no runs.",
+  "strip": "Strip for an order",
+  "trim": "Trim",
+  "trim_strip": "Scrap strip",
+  "remnant": "Side remnant",
+  "run": "Run {number}, coil {coil}",
+  "coil_width": "{width} wide",
+  "uses_all": "uses the whole coil, {weight}",
+  "uses_part": "uses {weight} of {all}, {rest} goes back to stock",
+  "uses_several": "uses {weight} of {all}",
+  "cut_across": "cut across into {count} equal lengths",
+  "uncut": "not cut",
+
+  "order_table": "Orders",
+  "order": "Order",
+  "width": "Width",
+  "ordered": "Ordered",
+  "accepted": "Accepted",
+  "delivered": "Delivered",
+  "remark": "Remark",
+  "short": "{weight} short",
+  "nothing_delivered": "nothing delivered",
+  "too_much": "{weight} too much",
+  "orders_fine": "All orders are within their limits.",
+  "orders_short": "{count} of {all} orders get less than their lower limit.",
+
+  "aside": "Left out by hand",
+  "aside_note": "Somebody took these coils and orders out before the planning. They are in none of the numbers above, and the floor does not speak about plans that use them.",
+  "aside_coil": "Coils",
+  "aside_order": "Orders",
+  "aside_count": "{count}, and {aside} left out by hand",
+  "left_out": "Rows the planner could not use",
+  "left_out_note": "The planner left these rows of the input out. They are in none of the numbers above, and the check cannot tell whether the reasons are right.",
+  "scope_coil": "Coil",
+  "scope_order": "Order",
+  "scope_other": "Row",
+  "reason": "Reason",
+  "issue_coil_too_thick": "Thicker than any thickness band of the line.",
+  "issue_coil_too_wide": "Wider than the line takes.",
+  "issue_coil_all_edge": "Nothing is left between the two edge trims.",
+  "issue_coil_all_head": "The head and tail loss uses up the whole coil.",
+  "issue_coil_no_order": "No open order matches this coil.",
+  "issue_order_no_grade": "No coil of this grade in stock.",
+  "issue_order_no_gauge": "No coil of this thickness in stock.",
+  "issue_order_no_finish": "No matching coil has this finish.",
+  "issue_order_too_narrow": "Narrower than the line can cut at this thickness.",
+  "issue_order_too_wide": "Wider than what any matching coil gives between its edges.",
+  "issue_order_strip_too_heavy": "No matching coil gives strip coils as heavy as the order wants.",
+  "issue_order_all_forbidden": "Every matching coil is forbidden for this order.",
+  "issue_order_coils_aside": "Every coil that matches this order was left out by hand.",
+
+  "floor": "How the floor works",
+  "floor_1": "Nobody can try all plans; there are far too many. The floor uses a trick with price tags instead.",
+  "floor_2": "Give every order a price tag: so much money per kilogram. Whenever a coil delivers metal to an order, the order pays the coil that price. In a complete plan nothing changes, because what one side pays the other side receives.",
+  "floor_3": "Now let everybody choose alone. Each order takes the weight that is cheapest for it. Each coil takes the strip pattern that earns it the most, without caring whether anyone else wants the same order. That puzzle is small enough to be solved exactly, coil by coil.",
+  "floor_4": "A real plan is just one way to choose for everybody at once. Those who may choose freely can only do better or equally well. So the sum of all the free choices is never above the cost of any real plan: it is a floor.",
+  "floor_example": "An example",
+  "floor_example_text": "One coil, 1,000 mm wide, 10,000 kg. Metal costs 1.00 per kg, scrap brings 0.40. One order wants 9,000 kg in strips of 300 mm and costs 9,000 if it gets nothing. Put a price tag of 1.00 per kg on it.",
+  "floor_example_order": "The order pays 9,000 for the metal, or 9,000 for getting nothing. Whatever it chooses, at least 9,000.",
+  "floor_example_coil": "The best the coil can do is three strips: it receives 9,000 and loses 1,000 kg of trim at 0.60, which is 600. That is 8,400 earned.",
+  "floor_example_sum": "9,000 − 8,400 = 600. No plan can lose less than 600. Three strips lose exactly 600, so that plan cannot be beaten.",
+  "floor_5": "The price tags in this file come from the planner, but nobody has to trust them. Bad price tags only make the floor lower; they can never make it wrong.",
+  "floor_6": "Your browser has just worked out all choices for {coils} coils and {orders} orders again, once for metal loss and once for total cost.",
+
+  "again": "Check it again, independently",
+  "again_1": "This page brought its own checker with it. If you do not know where the page comes from, check the data with a program from another source: the Coilmin source code contains two checkers, written separately from the planner and from each other.",
+  "again_2": "Save the data of this page as a file:",
+  "save": "Save plan.json",
+  "again_3": "Then run the Python checker. It needs Python 3.10 or newer and no other packages:",
+  "again_4": "Or the JavaScript checker, with Node 20 or newer:",
+  "again_5": "Both print the numbers above. The exit code is 0 if everything is right, 1 if something is wrong, 2 if the file cannot be read, and 3 if nothing wrong was found but the file is too large to finish. The complete rules are on one page, docs/CERTIFICATE.md, so anybody can write a third checker."
+},
+"vi": {
+  "document": "Chứng nhận kế hoạch xả băng",
+  "untitled": "Kế hoạch chưa đặt tên",
+  "made": "Lập lúc",
+  "currency": "Loại tiền",
+  "coils": "Số cuộn trong danh sách",
+  "orders": "Số đơn hàng",
+  "runs": "Số lần xả trong kế hoạch",
+  "language": "Ngôn ngữ",
+
+  "verdict": "Kết luận",
+  "checking": "Đang kiểm tra kế hoạch ngay trên máy này",
+  "checking_note": "Không có gì được gửi đi đâu cả. Kế hoạch lớn có thể mất vài phút.",
+  "progress": "Phần đã kiểm tra xong",
+  "ok": "Kế hoạch này theo đúng mọi quy tắc ghi bên dưới, chi phí được tính đúng, và cả hai mức tối thiểu (của hao hụt thép và của tổng chi phí) đều đã được chứng minh.",
+  "checked": "Vừa kiểm tra xong trên máy này ({time}), tính bằng số nguyên nên không có sai số làm tròn. Không gửi đi hay tải về gì qua mạng.",
+  "this_plan": "Kế hoạch này",
+  "no_plan_below": "Mức tối thiểu, không kế hoạch nào thấp hơn được",
+  "left": "Còn giảm được tối đa",
+  "left_nothing": "Không giảm được nữa",
+  "left_nothing_note": "không kế hoạch nào tốt hơn kế hoạch này",
+  "left_share": "bằng {share} số tiền ở cột “Kế hoạch này”",
+  "metal": "Hao hụt thép",
+  "metal_note": "Gồm tiền mất vì biên xén và băng phế (đã trừ tiền bán phế liệu), giá trị bị giảm của băng dư, chi phí của băng cắt sẵn, chi phí nhập lại kho phần cuộn còn lại, và tiền phạt giao thiếu",
+  "total": "Tổng chi phí",
+  "total_note": "Gồm hao hụt thép, lên xuống cuộn, đầu đuôi cuộn cắt bỏ và canh dao",
+  "scale_proven": "đã chứng minh là không tránh được",
+  "scale_open": "có thể giảm được, nếu có kế hoạch tốt hơn",
+  "conditions": "Mức tối thiểu chỉ đúng với các lựa chọn sau của người lập kế hoạch:",
+  "condition_locked": "Đã khóa {count} trong {all} cuộn. Mức tối thiểu chỉ tính các kế hoạch giữ nguyên những lần xả đã khóa.",
+  "condition_forbidden": "Đã cấm {count} cặp đơn hàng và cuộn, tức là không được cắt đơn đó từ cuộn đó. Mức tối thiểu chỉ tính các kế hoạch không dùng những cặp này.",
+  "condition_coils": "Đã loại {count} cuộn ra khỏi kế hoạch. Mức tối thiểu không tính các kế hoạch có dùng những cuộn này.",
+  "condition_orders": "Đã loại {count} đơn hàng ra khỏi kế hoạch. Không con số nào ở đây tính đến các đơn này.",
+
+  "unfinished": "Chưa kiểm tra xong: tệp này quá lớn để kiểm tra trọn vẹn trong trình duyệt.",
+  "unfinished_note": "Đến lúc này ({time}) chưa thấy lỗi nào: kế hoạch theo đúng các quy tắc ghi bên dưới, và chi phí đúng như trong tệp. Tuy nhiên trình duyệt chưa tính lại được hết các mức tối thiểu. Mức nào ở bảng dưới có ghi “chưa tính lại được” thì bạn đừng vội dựa vào. Chương trình kiểm tra bằng Python kiểm tra được tệp lớn hơn, cách dùng nằm ở mục cuối trang.",
+  "stopped": "Chưa kiểm tra xong: việc kiểm tra bị dừng giữa chừng, chưa có kết quả.",
+  "stopped_note": "Có lẽ trình duyệt đã hết bộ nhớ ({time}). Điều này không cho biết kế hoạch đúng hay sai. Hãy thử chương trình kiểm tra bằng Python, cách dùng nằm ở mục cuối trang.",
+
+  "bad": "KHÔNG HỢP LỆ",
+  "bad_note": "Đừng dùng chứng nhận này. Máy này vừa kiểm tra ({time}) và thấy các lỗi sau. Dòng nhỏ dưới mỗi lỗi, nếu có, là chi tiết kỹ thuật ghi bằng tiếng Anh.",
+  "bad_unreadable": "Không đọc được dữ liệu trong trang này.",
+  "claimed": "Số ghi trong tệp",
+  "recomputed": "Số tính lại",
+  "not_recomputed": "chưa tính lại được",
+  "exact": "chính xác là {units}, tính bằng đơn vị tiền nhỏ nhất dùng trong tệp",
+  "metal_cost": "Hao hụt thép của kế hoạch này",
+  "metal_floor": "Hao hụt thép tối thiểu",
+  "total_cost": "Tổng chi phí của kế hoạch này",
+  "total_floor": "Tổng chi phí tối thiểu",
+  "DATA": "Dữ liệu bị hỏng hoặc thiếu nên không kiểm tra tiếp được.",
+  "R1": "Có lần xả không có băng nào, hoặc thông tin bị thiếu hay sai.",
+  "R2": "Có băng được cắt từ cuộn không dùng được cho đơn hàng đó.",
+  "R3": "Các băng chiếm quá nhiều khổ, không còn đủ chỗ để xén biên hai bên.",
+  "R4": "Có lần xả cắt nhiều băng hơn mức dây chuyền làm được.",
+  "R5": "Có băng dư không được phép giữ, hoặc quá hẹp, hoặc quá nhẹ.",
+  "R6": "Có cuộn được xả quá số lần, hoặc bị dùng quá khối lượng đang có.",
+  "R7": "Có cuộn dùng dở theo cách không được phép.",
+  "R8": "Có đơn hàng được giao nhiều hơn mức cho phép.",
+  "R9": "Có cuộn băng quá nặng hoặc quá nhẹ.",
+  "COST": "Chi phí ghi trong tệp bị sai.",
+  "FLOOR": "Mức tối thiểu ghi trong tệp cao hơn mức chứng minh được.",
+
+  "limits": "Những điều chứng nhận này không bảo đảm",
+  "limits_data": "Số liệu nhập vào có đúng hay không. Nếu cuộn thật nhẹ hơn số ghi trên tem, hoặc giá đã cũ, thì kết quả cũng sai theo.",
+  "limits_rules": "Những yêu cầu chưa ai nhập vào Coilmin. Ví dụ khách chỉ nhận thép của cùng một mẻ nấu, cuộn đang nằm kẹt trong góc kho, hoặc ngày giao hàng.",
+  "limits_exists": "Có kế hoạch nào tốn ít hơn hay không, khi chi phí còn cao hơn mức tối thiểu. Phần chênh lệch chỉ cho biết giảm được tối đa bao nhiêu, không hứa là sẽ giảm được.",
+
+  "rules": "Các quy tắc kế hoạch phải theo",
+  "rule_material": "Canh dao",
+  "rule_material_text": "Các lần xả chỉ được tính chung một lần canh dao khi cùng mác thép, cùng độ dày, cùng khổ và số băng, và cùng khổ băng dư. Khác một trong các điều đó là phải canh dao lại. Mỗi lần canh dao tốn {cost}.",
+  "rule_edges": "Xén biên",
+  "rule_edges_text": "Mỗi bên cuộn phải xén ít nhất {min}. Nếu cuộn đã đúng khổ khách đặt thì được để nguyên, không cần cắt.",
+  "rule_scrap_wide": "Máy không cuốn được biên xén rộng hơn {max} mỗi bên. Phần thừa thêm phải cắt thành một băng phế riêng.",
+  "rule_strips": "Số băng trong một lần xả",
+  "rule_strips_text": "Nhiều nhất {max}, tính cả băng dư và băng phế.",
+  "rule_remnant": "Băng dư",
+  "rule_remnant_text": "Được nhập kho nếu rộng từ {width} trở lên.",
+  "rule_remnant_weight": "Được nhập kho nếu rộng từ {width} và nặng từ {weight} trở lên.",
+  "rule_remnant_none": "Không được giữ: phần khổ còn thừa đều là phế liệu.",
+  "rule_runs": "Số lần xả mỗi cuộn",
+  "rule_runs_text": "Nhiều nhất {max}.",
+  "rule_partial": "Dùng dở cuộn",
+  "rule_partial_text": "Được phép với {count} trong {all} cuộn. Mỗi lần xả phải dùng ít nhất {run}, và phần nhập lại kho phải còn ít nhất {rest}.",
+  "rule_partial_none": "Không được phép: cuộn nào đã xả thì phải xả hết.",
+  "rule_orders": "Khối lượng giao cho đơn hàng",
+  "rule_orders_text": "Mỗi đơn hàng có một khoảng khối lượng được phép giao, ghi trong bảng đơn hàng. Không đơn nào được giao nhiều hơn khoảng đó. Đơn nào giao ít hơn thì bị tính tiền phạt giao thiếu, và tiền phạt được cộng vào hao hụt thép.",
+  "rule_strip_weight": "Khối lượng một cuộn băng",
+  "rule_strip_weight_text": "{count} trong {all} đơn hàng có giới hạn khối lượng cho mỗi cuộn băng.",
+  "rule_locked": "Cuộn đã khóa",
+  "rule_locked_text": "{count} trong {all} cuộn: {ids}. Người lập kế hoạch đã cố định các lần xả của những cuộn này. Mức tối thiểu chỉ tính các kế hoạch có đúng những lần xả đó.",
+  "rule_forbidden": "Đơn hàng không được cắt từ một số cuộn",
+  "rule_forbidden_text": "Người lập kế hoạch đã cấm {count} cặp đơn hàng và cuộn, tức là không được cắt đơn đó từ cuộn đó. Mức tối thiểu chỉ tính các kế hoạch không dùng những cặp này. Số cặp bị cấm do Coilmin ghi lại, phần kiểm tra ở đây không xác nhận được.",
+  "rule_money": "Giá đã dùng để tính",
+  "rule_money_text": "Thép {metal}, phế liệu {scrap}, băng dư {remnant}. Mỗi lần xả tốn thêm {handling} cho việc lên xuống cuộn và phần đầu, đuôi cuộn cắt bỏ.",
+  "from_to": "{from} đến {to} (tùy cuộn)",
+
+  "plan": "Chi tiết từng lần xả",
+  "plan_note": "Mọi hình vẽ cùng một tỷ lệ, cuộn rộng nhất chiếm hết bề ngang trang. Thứ tự các băng trên khổ cuộn do thợ đứng máy quyết định.",
+  "plan_sum": "Dùng {weight} thép, chưa kể đầu và đuôi cuộn cắt bỏ: {orders} cắt cho đơn hàng, {remnants} thành băng dư nhập kho, {scrap} thành biên xén và băng phế.",
+  "plan_empty": "Kế hoạch này không có lần xả nào.",
+  "strip": "Băng của đơn hàng",
+  "trim": "Biên xén",
+  "trim_strip": "Băng phế",
+  "remnant": "Băng dư",
+  "run": "Lần xả {number}, cuộn {coil}",
+  "coil_width": "khổ {width}",
+  "uses_all": "dùng cả cuộn, {weight}",
+  "uses_part": "dùng {weight} trong {all}, còn {rest} nhập lại kho",
+  "uses_several": "dùng {weight} trong {all}",
+  "cut_across": "cắt ngang thành {count} đoạn đều nhau",
+  "uncut": "để nguyên khổ, không xả",
+
+  "order_table": "Đơn hàng",
+  "order": "Đơn hàng",
+  "width": "Khổ băng",
+  "ordered": "Khách đặt",
+  "accepted": "Được phép giao",
+  "delivered": "Kế hoạch giao",
+  "remark": "Ghi chú",
+  "short": "thiếu {weight} so với mức thấp nhất được phép",
+  "nothing_delivered": "kế hoạch này không cắt",
+  "too_much": "thừa {weight} so với mức cao nhất được phép",
+  "orders_fine": "Mọi đơn hàng đều nằm trong mức cho phép.",
+  "orders_short": "{count} trong {all} đơn hàng bị giao ít hơn mức cho phép.",
+
+  "aside": "Cuộn và đơn hàng đã loại ra khỏi kế hoạch",
+  "aside_note": "Người lập kế hoạch đã chọn không dùng các cuộn và đơn hàng này, nên các con số ở trên không tính phần này. Nếu có dùng, chi phí có thể thấp hơn mức tối thiểu.",
+  "aside_coil": "Cuộn",
+  "aside_order": "Đơn hàng",
+  "aside_count": "{count} (chưa tính {aside} đã loại ra khỏi kế hoạch)",
+  "left_out": "Các dòng dữ liệu Coilmin không dùng được",
+  "left_out_note": "Khi lập kế hoạch, Coilmin đã loại các dòng này ra. Không con số nào ở trên tính đến các dòng này. Phần kiểm tra ở đây không biết được các lý do này đúng hay sai.",
+  "scope_coil": "Cuộn",
+  "scope_order": "Đơn hàng",
+  "scope_other": "Dòng",
+  "reason": "Lý do",
+  "issue_coil_too_thick": "Dày quá mức dây chuyền cắt được.",
+  "issue_coil_too_wide": "Rộng quá khổ lớn nhất mà dây chuyền nhận.",
+  "issue_coil_all_edge": "Quá hẹp: xén biên hai bên xong là không còn gì.",
+  "issue_coil_all_head": "Quá nhẹ: cắt bỏ đầu và đuôi xong là không còn gì.",
+  "issue_coil_no_order": "Không có đơn hàng nào cắt được từ cuộn này.",
+  "issue_order_no_grade": "Trong danh sách không có cuộn nào dùng được cho mác thép của đơn này.",
+  "issue_order_no_gauge": "Có cuộn đúng mác thép, nhưng không cuộn nào đúng độ dày của đơn này.",
+  "issue_order_no_finish": "Có cuộn đúng mác và độ dày, nhưng không cuộn nào có bề mặt này.",
+  "issue_order_too_narrow": "Khổ băng quá hẹp, dây chuyền không cắt được với độ dày này.",
+  "issue_order_too_wide": "Khổ băng quá rộng, không cuộn phù hợp nào còn đủ khổ sau khi xén biên.",
+  "issue_order_strip_too_heavy": "Khách cần cuộn băng nặng hơn mức có thể cắt ra từ các cuộn phù hợp.",
+  "issue_order_all_forbidden": "Tất cả các cuộn phù hợp đều đã bị cấm dùng cho đơn này.",
+  "issue_order_coils_aside": "Tất cả các cuộn phù hợp với đơn này đều đã bị loại ra khỏi kế hoạch.",
+
+  "floor": "Mức tối thiểu được tính như thế nào",
+  "floor_1": "Có quá nhiều kế hoạch có thể lập, không ai thử hết được. Vì vậy Coilmin không thử từng kế hoạch, mà tính mức tối thiểu bằng một phép tưởng tượng: coi như các đơn hàng mua thép của các cuộn.",
+  "floor_2": "Mỗi đơn hàng có một giá mua riêng, tính theo kg. Đây chỉ là giá tưởng tượng, không phải giá thép thật. Cuộn nào cắt thép cho đơn nào thì đơn đó trả tiền cho cuộn theo giá ấy. Việc mua bán này không làm thay đổi chi phí chung của kế hoạch, vì đơn hàng trả bao nhiêu thì cuộn nhận đúng bấy nhiêu.",
+  "floor_3": "Bây giờ cho từng bên tự chọn cách có lợi nhất cho mình, không cần để ý đến bên khác. Mỗi đơn hàng chọn mua bao nhiêu kg để tiền mua cộng với tiền phạt giao thiếu là ít nhất. Mỗi cuộn chọn cách cắt lời nhất, tức là tiền thu từ các đơn trừ đi tiền hao hụt là nhiều nhất, kể cả khi cuộn khác cũng muốn cắt cho đơn đó. Mỗi lần chỉ phải tính cho một cuộn, nên tính được chính xác.",
+  "floor_4": "Trong một kế hoạch thật, các bên phải khớp với nhau: đơn hàng mua bao nhiêu thì các cuộn phải cắt ra đúng bấy nhiêu. Khi đó, lấy tổng số tiền các đơn hàng tốn (tiền mua và tiền phạt) trừ đi tổng số tiền các cuộn lời được thì ra đúng chi phí của kế hoạch, vì tiền mua bán bù trừ hết cho nhau. Còn khi được tự do chọn, đơn hàng không tốn nhiều hơn, cuộn không lời ít hơn. Vì vậy, cũng phép trừ đó cho ra một số tiền không bao giờ cao hơn chi phí của bất kỳ kế hoạch thật nào. Số tiền đó chính là mức tối thiểu.",
+  "floor_example": "Ví dụ",
+  "floor_example_text": "Một cuộn khổ 1.000 mm, nặng 10.000 kg. Giá thép là 1,00 một kg, bán phế liệu được 0,40 một kg. Một đơn hàng cần 9.000 kg băng khổ 300 mm, giao thiếu mỗi kg thì bị phạt 1,00. Chỉ phần thép bị hao hụt mới tính là mất tiền, thép giao cho khách thì không. Ta đặt giá mua tưởng tượng cho đơn này cũng là 1,00 một kg.",
+  "floor_example_order": "Mỗi kg đơn hàng cần thì hoặc mua với giá 1,00, hoặc bị phạt 1,00 vì giao thiếu. Vì vậy mua đủ, mua một phần hay không mua gì cũng tốn 9.000.",
+  "floor_example_coil": "Cuộn chỉ đủ khổ cho ba băng 300 mm, và cắt cả ba là lời nhất. Ba băng nặng 9.000 kg, thu được 9.000. Còn lại 100 mm, tức là 1.000 kg, thành biên xén. Mỗi kg biên xén mất 1,00 − 0,40 = 0,60, tổng cộng mất 600. Vậy cuộn lời 9.000 − 600 = 8.400.",
+  "floor_example_sum": "Lấy số tiền đơn hàng tốn trừ đi số tiền cuộn lời được: 9.000 − 8.400 = 600. Đó là mức tối thiểu: tính cả tiền phạt giao thiếu, không kế hoạch nào mất ít hơn 600. Cách cắt ba băng mất đúng 600, nên không có cách nào tốt hơn.",
+  "floor_5": "Các giá tưởng tượng này do Coilmin chọn và ghi trong tệp. Đừng nhầm với giá thép và giá phế liệu, là những giá do người lập kế hoạch nhập. Bạn không cần tin là Coilmin chọn khéo: chọn giá nào thì cách tính trên cũng cho ra một số tiền mà không kế hoạch nào xuống thấp hơn được. Chọn không khéo thì số tiền đó chỉ thấp đi, nên ít có ích hơn, chứ không sai.",
+  "floor_6": "Trình duyệt của bạn vừa tính lại lựa chọn có lợi nhất của từng cuộn và từng đơn hàng ({coils} cuộn, {orders} đơn hàng), một lần cho hao hụt thép và một lần cho tổng chi phí. Khi tính cho tổng chi phí, tiền lời của cuộn còn bị trừ tiền lên xuống cuộn và phần đầu, đuôi cuộn cắt bỏ. Tiền canh dao thường chỉ tính nhiều nhất một lần cho mỗi nhóm cuộn cùng mác thép và độ dày, nên mức tối thiểu này hay thấp hơn thực tế khá nhiều.",
+
+  "again": "Tự kiểm tra lại bằng chương trình khác",
+  "again_1": "Chương trình kiểm tra vừa chạy nằm ngay trong trang này, nên ai sửa được trang thì cũng sửa được cả chương trình đó. Nếu bạn không rõ trang này từ đâu đến, hãy kiểm tra lại dữ liệu bằng một chương trình lấy từ nơi khác. Thư mục checker của Coilmin có hai chương trình kiểm tra độc lập: không dùng chung mã với phần lập kế hoạch, cũng không dùng chung mã với nhau. Nếu chưa có thư mục này, hãy hỏi nơi cung cấp phần mềm Coilmin, đừng lấy từ người gửi trang này.",
+  "again_2": "Lưu dữ liệu của trang này thành tệp:",
+  "save": "Lưu plan.json",
+  "again_3": "Sau đó chạy chương trình kiểm tra bằng Python. Cần Python 3.10 trở lên, không phải cài thêm gì:",
+  "again_4": "Hoặc chương trình kiểm tra bằng JavaScript, cần Node 20 trở lên:",
+  "again_5": "Cả hai chương trình đều in ra các con số ở trên. Khi chạy xong, chương trình trả về một mã số (exit code): 0 là mọi thứ đúng, 1 là có chỗ sai, 2 là không đọc được tệp, 3 là chưa thấy chỗ nào sai nhưng tệp quá lớn nên chưa kiểm tra hết. Toàn bộ quy tắc nằm trong một tài liệu tiếng Anh, docs/CERTIFICATE.md, nên ai cũng có thể tự viết chương trình kiểm tra thứ ba."
+}
+}
+</script>
+<script type="module" id="checker">/**
+ * Coilmin certificate checker, JavaScript edition.
+ * Copyright (c) 2026 Phan Văn Toàn. All rights reserved.
+ * You may run this checker unchanged to check certificates; see LICENSE, section 2.
+ *
+ * Written from docs/CERTIFICATE.md alone; section numbers in the comments refer to that page. It trusts nothing in the
+ * file: the cost of the plan and the floor under every other plan are both recomputed with exact integers.
+ *
+ *   import { check, parse } from "./coilmin-check.js";   check(parse(text))
+ *   node coilmin-check.js plan.json
+ *
+ * Exit codes: 0 = valid, 1 = not valid, 2 = the file cannot be read, 3 = nothing wrong found, but the file is too large to finish here.
+ * Needs Node 20 or newer. Keep package.json next to this file: it tells Node that this is a module.
+ *
+ * Nothing is imported unless the file is run as a command, so the same text works in Node, in a browser page and in a worker.
+ */
+
+const OLDEST_NODE = 20;
+
+const GRID_LIMIT = 20000n; // section 5: finer grids are replaced by a coarse one
+const MAX_LISTED_PROBLEMS = 200;
+const MAX_DIGITS = 4300; // section 1
+
+// Limits that keep a hostile file from hanging the reader's computer. A floor that needs more is reported as LIMIT, not as wrong.
+// Steps are counted, not timed, so the answer for a file does not depend on the computer.
+const MAX_CELLS = 2 ** 24; // largest table, 128 MB
+const MAX_BIGINT_CELLS = 2 ** 21; // the same for BigInts, which need far more memory each
+const MAX_STEPS = 1e11; // table updates for one floor, 5 to 10 minutes
+const MAX_REMEMBERED = 2 ** 26; // characters of solved knapsacks that are kept
+const BIGINT_STEP = 40; // one BigInt update takes about as long as this many plain ones
+const LISTING_STEPS = 100; // what it costs to look at one order of a coil for one range, in the same measure
+const FEE_STEPS = 2000; // and to look at one order for the best fee per strip
+
+/**
+ * Check one certificate.
+ * @param {unknown} certificate result of parse(), or of JSON.parse if it does not matter how the numbers were written
+ * @returns {{valid: boolean, problems: {code: string, where: string, message: string}[],
+ *   total: {cost: string, floor: string | null} | null, metal: {cost: string, floor: string | null} | null, setups: number | null,
+ *   orders: {id: string, delivered_lo: string, delivered_hi: string, short: string}[] | null}}
+ *   Money and grams are decimal strings because they can exceed 2^53. After DATA problems everything but `problems` is null.
+ *   A floor is null only when recomputing it would exceed the limits above; that is reported as LIMIT. If all problems are LIMIT,
+ *   nothing is known to be wrong with the file.
+ */
+function check(certificate) {
+  const steps = checkInSteps(certificate);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/** The same for the text of a file and in small steps: yields the share that is done, from 0 to 1, so that a page can show it. */
+function* checkText(text) {
+  let certificate;
+  try {
+    certificate = parse(text);
+  } catch (error) {
+    return dataOnly([{ code: "DATA", where: "file", message: `cannot be read: ${error.message}` }]);
+  }
+  return yield* checkInSteps(certificate);
+}
+
+function* checkInSteps(certificate) {
+  const log = new ProblemLog();
+  checkData(certificate, log);
+  if (log.count > 0) return dataOnly(log.list());
+  const data = toExact(certificate);
+  const runs = readRuns(certificate, data, log);
+  const usage = checkCoils(data, runs, log);
+  const orders = checkOrders(data, runs, log);
+
+  const metalCost = sum(runs.map((run) => run.metalCost)) + sum(usage.map((use) => use.restCost)) + sum(orders.map((order) => order.cost));
+  const setups = countSetups(runs);
+  const totalCost = metalCost + sum(runs.map((run) => run.coil.handling)) + BigInt(setups) * data.rules.setupCost;
+
+  const patterns = new Patterns(new WorkMeter());
+  const verdicts = {};
+  for (const [name, cost] of [["total", totalCost], ["metal", metalCost]]) {
+    const claim = certificate.claims[name];
+    if (BigInt(claim.cost) !== cost) {
+      log.add("COST", `claims.${name}.cost`, `the file claims that the plan costs ${claim.cost} units, but it costs ${cost}`);
+    }
+    let floor = null;
+    try {
+      patterns.work.refill();
+      floor = yield* proveFloor(data, runs, usage, claim, name === "total", patterns);
+    } catch (error) {
+      if (!(error instanceof TooLarge)) throw error;
+      log.add("LIMIT", `claims.${name}.floor`, "cannot be checked here: the file needs more work than this checker allows");
+    }
+    if (floor !== null && BigInt(claim.floor) > floor) {
+      log.add("FLOOR", `claims.${name}.floor`, `the file claims a floor of ${claim.floor} units, but its prices only prove ${floor}`);
+    }
+    verdicts[name] = { cost: String(cost), floor: floor === null ? null : String(floor) };
+  }
+  return {
+    valid: log.count === 0,
+    problems: log.list(),
+    total: verdicts.total,
+    metal: verdicts.metal,
+    setups,
+    orders: orders.map((order) => ({
+      id: order.id,
+      delivered_lo: String(order.lo),
+      delivered_hi: String(order.hi),
+      short: String(order.short),
+    })),
+  };
+}
+
+function dataOnly(problems) {
+  return { valid: false, problems, total: null, metal: null, setups: null, orders: null };
+}
+
+/** Collects problems; a hostile file may contain millions, so only the first ones are kept. */
+class ProblemLog {
+  #kept = [];
+  count = 0;
+
+  add(code, where, message) {
+    this.count += 1;
+    if (this.#kept.length < MAX_LISTED_PROBLEMS) this.#kept.push({ code, where, message });
+  }
+
+  list() {
+    const hidden = this.count - this.#kept.length;
+    if (hidden === 0) return this.#kept;
+    return [...this.#kept, { code: this.#kept.at(-1).code, where: "", message: `${hidden} more problems are not listed` }];
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Section 2: preconditions on the data
+
+function checkData(file, log) {
+  const fail = (where, message) => log.add("DATA", where, message);
+
+  /** Integers only. JSON.parse silently rounds integers beyond 2^53, so anything outside the safe range is refused. */
+  const integer = (value, where, min = -Infinity) => {
+    if (typeof value !== "number") fail(where, `must be a whole number, found ${describe(value)}`);
+    else if (!Number.isSafeInteger(value)) fail(where, "must be a whole number between -(2^53 - 1) and 2^53 - 1");
+    else if (value < min) fail(where, `must be at least ${min}, found ${value}`);
+    else return true;
+    return false;
+  };
+  const integerOrNull = (value, where, min) => value === null || integer(value, where, min);
+  const text = (value, where) => typeof value === "string" || (fail(where, `must be text, found ${describe(value)}`), false);
+  const flag = (value, where) => typeof value === "boolean" || (fail(where, `must be true or false, found ${describe(value)}`), false);
+  const object = (value, where) => isObject(value) || (fail(where, `must be an object, found ${describe(value)}`), false);
+  const list = (value, where, length) => {
+    if (!Array.isArray(value)) fail(where, `must be a list, found ${describe(value)}`);
+    else if (length !== undefined && value.length !== length) fail(where, `must have ${length} entries, found ${value.length}`);
+    else return true;
+    return false;
+  };
+  const ascending = (values, where, min, max) => {
+    let previous = -Infinity;
+    for (const [i, value] of values.entries()) {
+      if (!integer(value, `${where}[${i}]`, min)) return;
+      if (value > max) return fail(`${where}[${i}]`, `must be at most ${max}, found ${value}`);
+      if (value <= previous) return fail(`${where}[${i}]`, "entries must be strictly ascending");
+      previous = value;
+    }
+  };
+  const uniqueIds = (rows, where) => {
+    const seen = new Set();
+    for (const [i, row] of rows.entries()) {
+      if (!isObject(row) || !text(row.id, `${where}[${i}].id`)) continue;
+      if (seen.has(row.id)) fail(`${where}[${i}].id`, `the id ${quote(row.id)} is used twice`);
+      seen.add(row.id);
+    }
+  };
+
+  if (!object(file, "file")) return;
+  if (file.format !== "coilmin-certificate") return fail("format", "this is not a Coilmin certificate");
+  if (file.version !== 1) return fail("version", "this checker only knows version 1");
+
+  // Presentation only, but without them a reader could not say what the numbers mean.
+  for (const key of ["title", "created_at", "currency"]) text(file[key], key);
+  if (object(file.display, "display")) {
+    if (!["mm", "in"].includes(file.display.width)) fail("display.width", 'must be "mm" or "in"');
+    if (!["kg", "lb", "t"].includes(file.display.weight)) fail("display.weight", 'must be "kg", "lb" or "t"');
+  }
+
+  integer(file.units_per_currency, "units_per_currency", 1);
+  if (object(file.rules, "rules")) {
+    integerOrNull(file.rules.min_remnant_nm, "rules.min_remnant_nm", 1);
+    integer(file.rules.min_remnant_g, "rules.min_remnant_g", 0);
+    integer(file.rules.setup_cost, "rules.setup_cost", 0);
+    integer(file.rules.max_runs_per_coil, "rules.max_runs_per_coil", 1);
+  }
+
+  const haveCoils = list(file.coils, "coils");
+  const haveOrders = list(file.orders, "orders");
+  if (haveCoils) {
+    uniqueIds(file.coils, "coils");
+    for (const [i, coil] of file.coils.entries()) checkCoil(coil, `coils[${i}]`);
+  }
+  if (haveOrders) {
+    uniqueIds(file.orders, "orders");
+    for (const [i, order] of file.orders.entries()) checkOrder(order, `orders[${i}]`);
+  }
+  if (haveCoils && haveOrders) {
+    if (list(file.eligible, "eligible", file.coils.length)) {
+      for (const [i, row] of file.eligible.entries()) {
+        if (list(row, `eligible[${i}]`)) ascending(row, `eligible[${i}]`, 0, file.orders.length - 1);
+      }
+    }
+    if (object(file.claims, "claims")) {
+      checkClaim(file.claims.total, "claims.total");
+      checkClaim(file.claims.metal, "claims.metal");
+    }
+  }
+  if (object(file.plan, "plan") && list(file.plan.runs, "plan.runs")) {
+    for (const [i, run] of file.plan.runs.entries()) checkRun(run, `plan.runs[${i}]`);
+    if (haveCoils) checkLocked();
+  }
+
+  function checkCoil(coil, at) {
+    if (!object(coil, at)) return;
+    text(coil.tooling, `${at}.tooling`);
+    flag(coil.allow_partial, `${at}.allow_partial`);
+    flag(coil.locked, `${at}.locked`);
+    integer(coil.weight_g, `${at}.weight_g`, 1);
+    integer(coil.max_strips, `${at}.max_strips`, 1);
+    for (const key of ["handling_cost", "return_rate", "min_run_g", "min_return_g"]) integer(coil[key], `${at}.${key}`, 0);
+
+    const width = integer(coil.width_nm, `${at}.width_nm`, 1);
+    const edge = integer(coil.edge_nm, `${at}.edge_nm`, 0);
+    if (width && edge && BigInt(coil.edge_nm) * 2n >= BigInt(coil.width_nm)) fail(`${at}.edge_nm`, "the two edges leave no metal");
+    const maxEdge = integerOrNull(coil.max_edge_nm, `${at}.max_edge_nm`, 0);
+    if (edge && maxEdge && coil.max_edge_nm !== null && coil.max_edge_nm < coil.edge_nm) {
+      fail(`${at}.max_edge_nm`, "must not be smaller than edge_nm");
+    }
+    const cost = integer(coil.cost_rate, `${at}.cost_rate`, 0);
+    for (const key of ["scrap_rate", "remnant_rate"]) {
+      if (integer(coil[key], `${at}.${key}`, 0) && cost && coil[key] > coil.cost_rate) {
+        fail(`${at}.${key}`, "must not be higher than cost_rate");
+      }
+    }
+  }
+
+  function checkOrder(order, at) {
+    if (!object(order, at)) return;
+    integer(order.width_nm, `${at}.width_nm`, 1);
+    integer(order.target_g, `${at}.target_g`, 0);
+    integer(order.fill_rate, `${at}.fill_rate`, 0);
+    const min = integer(order.min_g, `${at}.min_g`, 0);
+    const max = integer(order.max_g, `${at}.max_g`, 1);
+    if (min && max && order.min_g > order.max_g) fail(`${at}.min_g`, "must not be higher than max_g");
+    const minStrip = integerOrNull(order.min_strip_g, `${at}.min_strip_g`, 1);
+    const maxStrip = integerOrNull(order.max_strip_g, `${at}.max_strip_g`, 1);
+    if (minStrip && maxStrip && order.min_strip_g !== null && order.max_strip_g !== null && order.min_strip_g > order.max_strip_g) {
+      fail(`${at}.min_strip_g`, "must not be higher than max_strip_g");
+    }
+    if (!list(order.curve, `${at}.curve`)) return;
+    if (order.curve.length < 2) return fail(`${at}.curve`, "must have at least two points");
+    let previous = -Infinity;
+    for (const [i, point] of order.curve.entries()) {
+      const spot = `${at}.curve[${i}]`;
+      if (!list(point, spot, 2) || !integer(point[0], `${spot}[0]`, 0) || !integer(point[1], `${spot}[1]`, 0)) return;
+      if (point[0] <= previous) return fail(`${spot}[0]`, "grams must be strictly ascending");
+      previous = point[0];
+    }
+    if (order.curve[0][0] !== 0) fail(`${at}.curve[0][0]`, "the curve must start at 0 grams");
+    if (max && previous !== order.max_g) fail(`${at}.curve`, "the curve must end at max_g");
+  }
+
+  function checkClaim(claim, at) {
+    if (!object(claim, at)) return;
+    integer(claim.cost, `${at}.cost`);
+    integer(claim.floor, `${at}.floor`);
+    if (list(claim.prices, `${at}.prices`, file.orders.length)) {
+      for (const [i, price] of claim.prices.entries()) integer(price, `${at}.prices[${i}]`);
+    }
+    if (list(claim.levels, `${at}.levels`, file.coils.length)) {
+      for (const [i, levels] of claim.levels.entries()) {
+        const weight = file.coils[i]?.weight_g;
+        if (list(levels, `${at}.levels[${i}]`) && Number.isSafeInteger(weight)) ascending(levels, `${at}.levels[${i}]`, 1, weight - 1);
+      }
+    }
+  }
+
+  /** Only the shape: whether the numbers make a feasible run is a matter for rules R1 to R9. */
+  function checkRun(run, at) {
+    if (!object(run, at)) return;
+    for (const key of ["coil", "consumed_g", "remnant_nm", "segments"]) integer(run[key], `${at}.${key}`);
+    if (!list(run.strips, `${at}.strips`)) return;
+    for (const [i, strip] of run.strips.entries()) {
+      const spot = `${at}.strips[${i}]`;
+      if (!list(strip, spot, 2)) continue;
+      integer(strip[0], `${spot}[0]`);
+      integer(strip[1], `${spot}[1]`);
+    }
+  }
+
+  /** Section 6: without its runs a locked coil says nothing the floor could speak about. */
+  function checkLocked() {
+    const used = new Set(file.plan.runs.map((run) => (isObject(run) ? run.coil : undefined)));
+    for (const [i, coil] of file.coils.entries()) {
+      if (isObject(coil) && coil.locked === true && !used.has(i)) fail(`coils[${i}].locked`, "a locked coil needs at least one run in the plan");
+    }
+  }
+}
+
+function isObject(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof NotWhole);
+}
+
+function describe(value) {
+  if (value === undefined) return "nothing";
+  if (value === null) return "null";
+  if (Array.isArray(value)) return "a list";
+  if (typeof value === "string") return `the text ${quote(value)}`;
+  if (value instanceof NotWhole) return `the number ${value.text.slice(0, 60)}`;
+  return typeof value === "object" ? "an object" : String(value);
+}
+
+/** Ids come from users and can be of any length. */
+function quote(id) {
+  return JSON.stringify(id.length > 60 ? `${id.slice(0, 60)}...` : id);
+}
+
+/** The checked file as BigInt, so that every formula below is exact without further thought. */
+function toExact(file) {
+  const big = (value) => (value === null ? null : BigInt(value));
+  const orders = file.orders.map((order, index) => ({
+    index,
+    id: order.id,
+    width: big(order.width_nm),
+    min: big(order.min_g),
+    max: big(order.max_g),
+    curve: order.curve.map(([grams, cost]) => [big(grams), big(cost)]),
+    fillRate: big(order.fill_rate),
+    minStrip: big(order.min_strip_g),
+    maxStrip: big(order.max_strip_g),
+  }));
+  const coils = file.coils.map((coil, index) => ({
+    index,
+    id: coil.id,
+    tooling: coil.tooling,
+    width: big(coil.width_nm),
+    weight: big(coil.weight_g),
+    edge: big(coil.edge_nm),
+    maxEdge: big(coil.max_edge_nm),
+    maxStrips: big(coil.max_strips),
+    scrapLoss: big(coil.cost_rate) - big(coil.scrap_rate), // K
+    remnantLoss: big(coil.cost_rate) - big(coil.remnant_rate), // R
+    credit: max(0n, big(coil.remnant_rate) - big(coil.scrap_rate)),
+    handling: big(coil.handling_cost),
+    returnRate: big(coil.return_rate),
+    allowPartial: coil.allow_partial,
+    minRun: big(coil.min_run_g),
+    minReturn: big(coil.min_return_g),
+    locked: coil.locked,
+    eligible: file.eligible[index].map((o) => orders[o]),
+    eligibleIndices: new Set(file.eligible[index]),
+  }));
+  const rules = {
+    minRemnantWidth: big(file.rules.min_remnant_nm),
+    minRemnantWeight: big(file.rules.min_remnant_g),
+    setupCost: big(file.rules.setup_cost),
+    maxRuns: big(file.rules.max_runs_per_coil),
+  };
+  return { coils, orders, rules };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Sections 3 and 4: is the plan feasible, and what does it cost?
+
+/** Checks R1 to R5 and R9. A run that breaks R1, or names an order that does not exist, cannot be priced and is left out. */
+function readRuns(file, data, log) {
+  const runs = [];
+  for (const [i, raw] of file.plan.runs.entries()) {
+    const where = `plan.runs[${i}]`;
+    const coil = data.coils[raw.coil];
+    const name = `run ${i + 1} on coil ${coil ? quote(coil.id) : raw.coil}`;
+    const broken = (code, message) => log.add(code, where, `${name}: ${message}`);
+
+    const faults = [];
+    if (!coil) faults.push("there is no such coil");
+    if (raw.strips.length === 0) faults.push("no strips");
+    if (raw.consumed_g < 1) faults.push("consumes no metal");
+    if (raw.segments < 1) faults.push("needs at least one segment");
+    if (raw.strips.some(([, count]) => count < 1)) faults.push("a strip count is below 1");
+    if (raw.strips.some(([o], k) => k > 0 && o <= raw.strips[k - 1][0])) faults.push("orders are not strictly ascending");
+    for (const fault of faults) broken("R1", fault);
+    if (faults.length > 0) continue;
+
+    const strangers = raw.strips.map(([o]) => o).filter((o) => !coil.eligibleIndices.has(o));
+    for (const o of strangers) broken("R2", `order ${data.orders[o] ? quote(data.orders[o].id) : o} may not be cut from this coil`);
+    if (strangers.some((o) => !data.orders[o])) continue;
+
+    const strips = raw.strips.map(([o, count]) => ({ order: data.orders[o], count: BigInt(count) }));
+    const run = { coil, strips, consumed: BigInt(raw.consumed_g), remnant: BigInt(raw.remnant_nm), segments: BigInt(raw.segments) };
+    const used = sum(strips.map(({ order, count }) => count * order.width));
+    const count = sum(strips.map((strip) => strip.count));
+    const trim = coil.width - used - run.remnant;
+
+    const uncut = count === 1n && run.remnant === 0n && strips[0].order.width === coil.width;
+    if (!uncut && trim < 2n * coil.edge) broken("R3", `${trim} nm are left for the two edges, ${2n * coil.edge} nm are needed`);
+
+    const places = count + (run.remnant > 0n ? 1n : 0n) + (coil.maxEdge !== null && trim > 2n * coil.maxEdge ? 1n : 0n);
+    if (places > coil.maxStrips) broken("R4", `${places} strips must be wound, the limit is ${coil.maxStrips}`);
+
+    if (run.remnant !== 0n) {
+      const { minRemnantWidth, minRemnantWeight } = data.rules;
+      if (minRemnantWidth === null) broken("R5", "side remnants are not allowed");
+      else if (run.remnant < minRemnantWidth) broken("R5", `a remnant of ${run.remnant} nm is narrower than ${minRemnantWidth} nm`);
+      else if (run.consumed * run.remnant < minRemnantWeight * coil.width * run.segments) {
+        broken("R5", `the remnant is lighter than ${minRemnantWeight} g`);
+      }
+    }
+    // One finished strip weighs consumed * width / (coil width * segments); compared without dividing.
+    for (const { order } of strips) {
+      const weight = run.consumed * order.width;
+      const share = coil.width * run.segments;
+      if (order.maxStrip !== null && weight > order.maxStrip * share) {
+        broken("R9", `a strip for order ${quote(order.id)} is heavier than ${order.maxStrip} g`);
+      }
+      if (order.minStrip !== null && weight < order.minStrip * share) {
+        broken("R9", `a strip for order ${quote(order.id)} is lighter than ${order.minStrip} g`);
+      }
+    }
+
+    const fill = sum(strips.map((strip) => strip.count * strip.order.width * strip.order.fillRate));
+    run.loss = trim * coil.scrapLoss + run.remnant * coil.remnantLoss + fill;
+    run.metalCost = ceilDiv(run.consumed * run.loss, 1000n * coil.width);
+    run.setup = setupKey(run);
+    runs.push(run);
+  }
+  return runs;
+}
+
+/** Orders of the same width are interchangeable, so a setup is known by its widths. */
+function setupKey(run) {
+  const counts = new Map();
+  for (const { order, count } of run.strips) counts.set(order.width, (counts.get(order.width) ?? 0n) + count);
+  const widths = [...counts].sort(([a], [b]) => compare(a, b)).map(([width, count]) => `${width}x${count}`);
+  return JSON.stringify([run.coil.tooling, String(run.remnant), ...widths]);
+}
+
+function countSetups(runs) {
+  return new Set(runs.map((run) => run.setup)).size;
+}
+
+/** Rules R6 and R7, and what it costs to rewind the unused rest. */
+function checkCoils(data, runs, log) {
+  const usage = data.coils.map(() => ({ runs: [], restCost: 0n }));
+  for (const run of runs) usage[run.coil.index].runs.push(run);
+  for (const coil of data.coils) {
+    const use = usage[coil.index];
+    if (use.runs.length === 0) continue;
+    const broken = (code, message) => log.add(code, `coils[${coil.index}]`, `coil ${quote(coil.id)}: ${message}`);
+    const rest = coil.weight - sum(use.runs.map((run) => run.consumed));
+    if (BigInt(use.runs.length) > data.rules.maxRuns) broken("R6", `${use.runs.length} runs, the limit is ${data.rules.maxRuns}`);
+    if (rest < 0n) broken("R6", `the runs consume ${-rest} g more than the coil weighs`);
+    if (rest > 0n) {
+      if (!coil.allowPartial) broken("R7", `${rest} g are left over, but this coil must be used up`);
+      if (rest < coil.minReturn) broken("R7", `the rest of ${rest} g is lighter than ${coil.minReturn} g`);
+      if (use.runs.some((run) => run.consumed < coil.minRun)) broken("R7", `a run is lighter than ${coil.minRun} g`);
+      use.restCost = ceilDiv(rest * coil.returnRate, 1000n);
+    }
+  }
+  return usage;
+}
+
+/** Rule R8, and the cost of what every order receives. */
+function checkOrders(data, runs, log) {
+  const delivered = data.orders.map(() => ({ lo: 0n, hi: 0n }));
+  for (const { coil, consumed, strips } of runs) {
+    for (const { order, count } of strips) {
+      const grams = consumed * count * order.width;
+      delivered[order.index].lo += floorDiv(grams, coil.width);
+      delivered[order.index].hi += ceilDiv(grams, coil.width);
+    }
+  }
+  return data.orders.map((order) => {
+    const { lo, hi } = delivered[order.index];
+    if (hi > order.max) log.add("R8", `orders[${order.index}]`, `order ${quote(order.id)}: ${hi} g delivered, the limit is ${order.max} g`);
+    // An overfull order still gets a price, so that the reader sees a cost next to the broken rule.
+    const from = min(lo, order.max);
+    const to = min(hi, order.max);
+    let cost = max(curveCost(order.curve, from), curveCost(order.curve, to));
+    for (const [grams, value] of order.curve) if (from < grams && grams < to) cost = max(cost, value);
+    return { id: order.id, lo, hi, cost, short: max(0n, order.min - lo) };
+  });
+}
+
+function curveCost(curve, grams) {
+  const next = curve.findIndex(([g]) => g >= grams);
+  const [g1, c1] = curve[next];
+  if (g1 === grams) return c1;
+  const [g0, c0] = curve[next - 1];
+  return c0 + ceilDiv((c1 - c0) * (grams - g0), g1 - g0);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Sections 5 and 6: the floor
+
+/** The floor that the prices of `claim` prove; throws TooLarge at the limits. Yields the share of the work for both floors that is done. */
+function* proveFloor(data, runs, usage, claim, isTotal, patterns) {
+  const prices = claim.prices.map(BigInt);
+  const groups = new Map(); // by tooling
+  for (const coil of data.coils) {
+    if (!groups.has(coil.tooling)) groups.set(coil.tooling, { terms: 0n, locked: false, lockedRuns: [] });
+    const group = groups.get(coil.tooling);
+    if (coil.locked) {
+      group.locked = true;
+      group.lockedRuns = group.lockedRuns.concat(usage[coil.index].runs);
+      group.terms += lockedTerm(coil, usage[coil.index], prices, isTotal);
+    } else {
+      group.terms += freeTerm(coil, prices, claim.levels[coil.index], isTotal, data.rules, patterns);
+    }
+    yield ((isTotal ? 0 : 1) + (coil.index + 1) / data.coils.length) / 2;
+  }
+  let floor = sum(data.orders.map((order) => cheapestPoint(order, prices[order.index])));
+  for (const { terms, lockedRuns, locked } of groups.values()) {
+    if (!isTotal) floor += terms;
+    else if (locked) floor += data.rules.setupCost * BigInt(countSetups(lockedRuns)) + terms;
+    else floor += min(0n, data.rules.setupCost + terms);
+  }
+  return max(0n, floor);
+}
+
+/** Order part: the smallest value over the curve points. */
+function cheapestPoint(order, price) {
+  return order.curve.map(([grams, cost]) => cost + floorDiv(price * grams, 1000n)).reduce(min);
+}
+
+/** Section 6: the runs of a locked coil are given, so their share is exact. */
+function lockedTerm(coil, use, prices, isTotal) {
+  let term = use.restCost;
+  for (const run of use.runs) {
+    const paid = sum(run.strips.map(({ order, count }) => count * order.width * prices[order.index]));
+    term += (isTotal ? coil.handling : 0n) + floorDiv(run.consumed * (run.loss - paid), 1000n * coil.width);
+  }
+  return term;
+}
+
+/** Section 5: the least a coil can contribute, whatever is cut from it. */
+function freeTerm(coil, prices, levels, isTotal, rules, patterns) {
+  if (coil.eligible.length === 0) return 0n;
+  const severalRuns = rules.maxRuns > 1n;
+  const priced = new PricedCoil(coil, prices, rules, severalRuns);
+
+  /** value(low, top) for B(low, top) = best. It falls when `best` grows. */
+  const value = (top, best) => {
+    const metal = top * (coil.width * coil.scrapLoss - priced.grid * best);
+    const rest = severalRuns ? 0n : (coil.weight - top) * coil.returnRate * coil.width;
+    return (isTotal ? coil.handling : 0n) + floorDiv(metal + rest, 1000n * coil.width);
+  };
+
+  // Only the smallest value counts. An upper bound on B is cheap and shows how small the value of a range can be at most, so the
+  // ranges are solved in that order, until none of the others can be smaller than what was found.
+  const listing = coil.eligible.length * LISTING_STEPS;
+  const waiting = consumptionRanges(coil, levels, severalRuns).map(([low, top]) => {
+    patterns.work.spend(listing);
+    const { knapsack, uncut } = priced.range(low, top);
+    return { low, top, least: value(top, max(uncut, ceilDiv(BigInt(bounds(knapsack).most), knapsack.scale))) };
+  });
+  waiting.sort((a, b) => compare(a.least, b.least));
+  let term = 0n;
+  for (const { low, top, least } of waiting) {
+    if (least >= term) break;
+    patterns.work.spend(listing);
+    const { knapsack, uncut } = priced.range(low, top); // not kept from above, a file may list millions of levels
+    term = min(term, value(top, max(uncut, patterns.best(knapsack))));
+  }
+  return term;
+}
+
+/** [low, top] for every way to run the coil: all of it, or a part that leaves a rest which R7 allows. */
+function consumptionRanges(coil, levels, severalRuns) {
+  const ranges = [[coil.weight, coil.weight]];
+  const first = max(1n, coil.minRun);
+  const last = coil.weight - max(1n, coil.minReturn);
+  if (!coil.allowPartial || severalRuns || first > last) return ranges;
+  let low = first;
+  for (const level of levels.map(BigInt)) {
+    if (level < first || level >= last) continue;
+    ranges.push([low, level]);
+    low = level + 1n;
+  }
+  ranges.push([low, last]);
+  return ranges;
+}
+
+/**
+ * Two kinds of numbers for the tables. Doubles are exact up to 2^53, which is enough for real files; BigInts are the slow way out.
+ * `never` stays below every sum of gains: a gain is below 2^163 and a pattern has fewer than 2^53 strips.
+ *
+ * raise() adds one block of strips to a row of the table: every entry becomes the larger of itself and the entry `back` places before
+ * it plus `gain`; downwards, so that no entry takes the gain twice. It returns the larger of `best` and the largest new entry with its
+ * extra. The loop is there twice, because engines make it several times faster if it only ever meets one kind of number.
+ */
+const DOUBLES = {
+  never: -Infinity,
+  from: Number,
+  quotient: (a, b) => Math.floor(a / b),
+  array: (length) => new Float64Array(length),
+  raise(values, extra, row, units, back, gain, best) {
+    for (let s = extra.length - 1; s >= units; s--) {
+      const value = values[row + s - back] + gain;
+      if (value > values[row + s]) {
+        values[row + s] = value;
+        if (value + extra[s] > best) best = value + extra[s];
+      }
+    }
+    return best;
+  },
+};
+const BIGINTS = {
+  never: -(1n << 256n),
+  from: BigInt,
+  quotient: (a, b) => a / b,
+  array: (length) => Array.from({ length }),
+  raise(values, extra, row, units, back, gain, best) {
+    for (let s = extra.length - 1; s >= units; s--) {
+      const value = values[row + s - back] + gain;
+      if (value > values[row + s]) {
+        values[row + s] = value;
+        if (value + extra[s] > best) best = value + extra[s];
+      }
+    }
+    return best;
+  },
+};
+
+/**
+ * A coil under the prices of one claim, in the names of section 5. range() turns B(low, top) into a knapsack:
+ *
+ *   items      {units, gain, copies}, most gain per unit of width first; at most `copies` strips of each may be taken
+ *   size       m, the units that fit between the edges
+ *   maxStrips  the most strips
+ *   fullFrom   the least units a pattern of maxStrips strips needs (R4)
+ *   bonusTo    the most units that leave a remnant wide and heavy enough, -1 if none do
+ *   bonus      bonus(s, N) = bonus - credit * s for s <= bonusTo, because g*s*credit/g is whole
+ *
+ * All gains are multiplied by `scale`, which is more than any pattern has strips, and every strip costs 1. So of all patterns with
+ * the same gain the one with the fewest strips is the best, and its value tells both: gain * scale - strips.
+ *
+ * Strips with a gain of zero or less are left out. Taking one out of a pattern never lowers the sum, only widens the possible remnant,
+ * and leaves fewer than max_strips strips, for which the side condition does not apply.
+ */
+class PricedCoil {
+  constructor(coil, prices, rules, unlimited) {
+    this.coil = coil;
+    this.rules = rules;
+    this.unlimited = unlimited;
+    this.usable = coil.width - 2n * coil.edge; // cap
+    this.grid = coil.eligible.map((order) => order.width).reduce(gcd);
+    if (this.usable / this.grid > GRID_LIMIT) this.grid = ceilDiv(this.usable, GRID_LIMIT);
+    this.size = Number(this.usable / this.grid); // m, at most 20000
+    this.maxStrips = Number(coil.maxStrips);
+
+    this.fullFrom = 0;
+    if (coil.maxEdge !== null) {
+      const spill = coil.eligible.map((order) => order.width % this.grid).reduce(max);
+      const need = coil.width - 2n * coil.maxEdge - coil.maxStrips * spill;
+      if (need > 0n) this.fullFrom = Number(ceilDiv(need, this.grid));
+    }
+
+    const strips = coil.eligible
+      .map((order) => ({ order, gain: ceilDiv(order.width * (coil.scrapLoss + prices[order.index] - order.fillRate), this.grid) }))
+      .filter(({ gain }) => gain > 0n);
+    this.uncut = strips.filter(({ order }) => order.width === coil.width);
+    this.strips = strips
+      .map(({ order, gain }) => ({ order, gain, units: Number(order.width / this.grid) }))
+      .filter(({ units }) => units <= this.size);
+    for (const strip of this.strips) {
+      strip.worth = Number(strip.gain) / strip.units; // Infinity for a strip that takes no width on the coarse grid
+      strip.fit = strip.units > 0 ? Math.min(this.maxStrips, Math.floor(this.size / strip.units)) : this.maxStrips;
+    }
+    this.strips.sort((a, b) => compare(b.worth, a.worth) || compare(b.gain, a.gain));
+
+    const flat = this.strips.filter(({ units }) => units === 0).reduce((total, { fit }) => total + BigInt(fit), 0n);
+    const narrowest = this.strips.reduce((least, { units }) => (units > 0 ? Math.min(least, units) : least), Infinity);
+    this.scale = flat + BigInt(Math.floor(this.size / narrowest)) + 1n;
+    for (const strip of this.strips) strip.gain = strip.gain * this.scale - 1n;
+    const bonus = ceilDiv(this.usable * coil.credit, this.grid) * this.scale;
+
+    // No pattern earns more than the best use of every unit of width, plus all the strips that take none.
+    const most = this.strips.reduce((total, { units, gain, fit }) => (units > 0 ? total : total + Number(gain) * fit), 0);
+    const worth = this.strips.find(({ units }) => units > 0)?.worth ?? 0;
+    this.numbers = this.size * worth * Number(this.scale) + most + Number(bonus) < 2 ** 51 ? DOUBLES : BIGINTS;
+    this.bonus = this.numbers.from(bonus);
+    this.credit = this.numbers.from(coil.credit * this.scale);
+    for (const strip of this.strips) strip.gain = this.numbers.from(strip.gain);
+  }
+
+  range(low, top) {
+    // Strips of equal size are interchangeable, so no more of them are kept than fit, the most valuable first.
+    const room = new Map();
+    const items = [];
+    for (const { order, units, gain, fit } of this.strips) {
+      const left = room.get(units) ?? fit;
+      const copies = Math.min(left, this.limit(order, low));
+      if (copies === 0) continue;
+      room.set(units, left - copies);
+      items.push({ units, gain, copies });
+    }
+    const { size, maxStrips, fullFrom, bonus, credit, scale, numbers } = this;
+    const uncut = this.uncut.filter(({ order }) => this.limit(order, low) >= 1).map(({ gain }) => gain).reduce(max, 0n);
+    return { knapsack: { items, size, maxStrips, fullFrom, bonusTo: this.bonusTo(top), bonus, credit, scale, numbers }, uncut };
+  }
+
+  /** limit_o(low): more strips of this order would break R8. */
+  limit(order, low) {
+    return this.unlimited ? Infinity : Number((order.max * this.coil.width) / (low * order.width));
+  }
+
+  bonusTo(top) {
+    const { minRemnantWidth, minRemnantWeight } = this.rules;
+    if (minRemnantWidth === null || this.coil.credit === 0n) return -1;
+    const need = max(minRemnantWidth, ceilDiv(minRemnantWeight * this.coil.width, top));
+    return need > this.usable ? -1 : Number((this.usable - need) / this.grid);
+  }
+}
+
+/**
+ * An upper bound for a knapsack: no pattern earns more than `most`, and none that contains an item more than most - loss for every copy.
+ *
+ * Every unit of width costs a rent r and every strip a fee f, both at least zero. A pattern of s units and N strips earns
+ *   sum(n * gain) = r*s + f*N + sum(n * (gain - f - r*units)) <= r*size + f*maxStrips + sum(copies * max(0, gain - f - r*units)),
+ * and a strip with gain < f + r*units lowers this by the difference, its loss. If r >= credit, a remnant earns no more than the rent
+ * of the width it takes, apart from the rounding in `bonus`. This is true for any r and f, so they only have to be good, not exact.
+ */
+function bounds({ items, size, maxStrips, bonusTo, bonus, credit, numbers }, fee = numbers.from(0)) {
+  const { from, quotient } = numbers;
+  const zero = from(0);
+  let rent = zero;
+  let room = size;
+  for (const { units, gain, copies } of fee === zero ? items : byWorth(items, fee)) {
+    room -= units * copies;
+    if (room < 0) {
+      rent = quotient(gain - fee, from(units));
+      break;
+    }
+  }
+  let most = fee === zero ? zero : fee * from(maxStrips);
+  if (bonusTo >= 0) {
+    rent = max(rent, credit);
+    most += bonus - credit * from(size);
+  }
+  most += rent * from(size);
+  const losses = items.map((item) => {
+    const loss = rent * from(item.units) + fee - item.gain;
+    if (loss >= zero) return { item, loss };
+    most -= loss * from(item.copies);
+    return { item, loss: zero };
+  });
+  // Doubles are no longer exact up there, and then there is simply no bound.
+  if (numbers === DOUBLES && most > Number.MAX_SAFE_INTEGER) most = Infinity;
+  return { most, losses: losses.sort((a, b) => compare(a.loss, b.loss)) };
+}
+
+/** The items worth more than the fee, best use of the width first. */
+function byWorth(items, fee) {
+  const left = items.filter(({ gain }) => gain > fee).map((item) => ({ ...item, worth: Number(item.gain - fee) / item.units }));
+  return left.sort((a, b) => compare(b.worth, a.worth));
+}
+
+/** Solves knapsacks and keeps the answers, because many coils of a stock are alike. */
+class Patterns {
+  #known = new Map();
+  #knownSize = 0;
+
+  constructor(work) {
+    this.work = work;
+  }
+
+  best(knapsack) {
+    const { items, size, maxStrips, fullFrom, bonusTo, bonus, credit, scale } = knapsack;
+    const key = [size, maxStrips, fullFrom, bonusTo, bonus, credit, scale, ...items.flatMap(({ units, gain, copies }) => [units, gain, copies])].join();
+    let best = this.#known.get(key);
+    if (best === undefined) {
+      best = ceilDiv(BigInt(this.#solve(knapsack)), scale);
+      this.#knownSize += key.length;
+      if (this.#knownSize > MAX_REMEMBERED) {
+        this.#known.clear();
+        this.#knownSize = key.length;
+      }
+      this.#known.set(key, best);
+    }
+    return best;
+  }
+
+  /**
+   * First without any condition on the number of strips. That can only make the best value larger, so if the pattern that reaches it
+   * respects the conditions, it is the true best one. Otherwise the strips have to be counted.
+   */
+  #solve(knapsack) {
+    const { items, maxStrips } = knapsack;
+    const table = new Table(knapsack, 1, this.work);
+    table.fill(items, bounds(knapsack));
+    if (table.bestIsAllowed()) return table.best;
+    this.work.spend(items.length * FEE_STEPS);
+    const rows = 1 + Math.min(maxStrips, items.reduce((total, { copies }) => total + copies, 0));
+    const counted = new Table(knapsack, rows, this.work);
+    counted.fill(items, bounds(knapsack, stripFee(knapsack)), table.best);
+    return counted.best;
+  }
+}
+
+/** The smallest fee per strip at which filling the width by worth takes no more than maxStrips strips. */
+function stripFee({ items, size, maxStrips, bonusTo, credit, numbers }) {
+  const { from, quotient } = numbers;
+  const tooMany = (fee) => {
+    let strips = 0;
+    let room = size;
+    for (const { units, gain, copies } of byWorth(items, fee)) {
+      if (room < units || (bonusTo >= 0 && gain - fee < credit * from(units))) break;
+      const taken = units > 0 ? Math.min(copies, Math.floor(room / units)) : copies;
+      strips += taken;
+      room -= taken * units;
+    }
+    return strips > maxStrips;
+  };
+  let low = from(0);
+  let high = items.map(({ gain }) => gain).reduce(max);
+  while (low < high) {
+    const middle = quotient(low + high, from(2));
+    if (tooMany(middle)) low = middle + from(1);
+    else high = middle;
+  }
+  return low;
+}
+
+/**
+ * The dynamic program. values[n * columns + s] is the largest gain of exactly n strips that are together s units wide. With a single
+ * row the strips are not counted, and it holds the largest gain of any number of them.
+ */
+class Table {
+  constructor(knapsack, rows, work) {
+    const { size, fullFrom, bonusTo, bonus, credit, numbers } = knapsack;
+    this.knapsack = knapsack;
+    this.work = work;
+    this.columns = size + 1;
+    this.rows = rows;
+    this.filled = 0; // no pattern has more strips than this yet
+    work.reserve(rows * this.columns, numbers);
+    this.values = numbers.array(rows * this.columns).fill(numbers.never);
+    this.values[0] = numbers.from(0);
+    // What the width that is left adds to a pattern of s units: a remnant, or with maxStrips strips only the question of R4.
+    this.extra = numbers.array(this.columns).fill(numbers.from(0));
+    for (let s = 0; s <= bonusTo; s++) this.extra[s] = bonus - credit * numbers.from(s);
+    this.extraWhenFull = numbers.array(this.columns).fill(numbers.from(0));
+    this.extraWhenFull.fill(numbers.never, 0, Math.min(fullFrom, this.columns));
+    this.best = this.extra[0]; // of all patterns in the table; the first one is empty
+  }
+
+  /** Adds the items, smallest loss first, until no pattern with one of the others can beat the best one, or it reaches `limit`. */
+  fill(items, { most, losses }, limit = Infinity) {
+    const { quotient, from } = this.knapsack.numbers;
+    for (const { item, loss } of losses) {
+      if (this.best >= limit || most - loss <= this.best) break;
+      // Every copy costs the loss, so a better pattern has only so many of them.
+      this.#add(item, loss > 0 ? Math.min(item.copies, Number(quotient(most - this.best - from(1), loss))) : item.copies);
+    }
+  }
+
+  /** In blocks of 1, 2, 4, ... strips, so that every number of copies is possible. */
+  #add({ units, gain }, copies) {
+    const { values, columns, rows } = this;
+    const { maxStrips, numbers } = this.knapsack;
+    for (let block = 1; copies > 0; block *= 2) {
+      const count = Math.min(block, copies);
+      copies -= count;
+      const up = rows > 1 ? count : 0;
+      this.filled = Math.min(rows - 1, this.filled + up);
+      this.work.spend((this.filled - up + 1) * columns, numbers);
+      const back = up * columns + count * units;
+      for (let n = this.filled; n >= up; n--) {
+        const extra = rows > 1 && n === maxStrips ? this.extraWhenFull : this.extra;
+        this.best = numbers.raise(values, extra, n * columns, count * units, back, numbers.from(count) * gain, this.best);
+      }
+    }
+  }
+
+  /** Without counting: does the pattern that reaches the best value respect the conditions on the number of strips? */
+  bestIsAllowed() {
+    const { scale, maxStrips } = this.knapsack;
+    const strips = ceilDiv(BigInt(this.best), scale) * scale - BigInt(this.best);
+    if (strips === BigInt(maxStrips)) return this.values.some((value, s) => value + this.extraWhenFull[s] === this.best);
+    return strips < maxStrips;
+  }
+}
+
+/** Section 7: the file needs more work than the limits at the top allow. */
+class TooLarge extends Error {}
+
+class WorkMeter {
+  #left = MAX_STEPS;
+
+  /** Every floor has the same allowance, so that one of them may be finished even if the other is not. */
+  refill() {
+    this.#left = MAX_STEPS;
+  }
+
+  spend(steps, numbers = DOUBLES) {
+    this.#left -= numbers === BIGINTS ? steps * BIGINT_STEP : steps;
+    if (this.#left < 0) throw new TooLarge();
+  }
+
+  reserve(cells, numbers) {
+    if (cells > (numbers === BIGINTS ? MAX_BIGINT_CELLS : MAX_CELLS)) throw new TooLarge();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Exact helpers. BigInt division truncates toward zero; the divisors here are always positive.
+
+function floorDiv(a, b) {
+  return a >= 0n ? a / b : -((-a + b - 1n) / b);
+}
+
+function ceilDiv(a, b) {
+  return -floorDiv(-a, b);
+}
+
+function gcd(a, b) {
+  while (b > 0n) [a, b] = [b, a % b];
+  return a;
+}
+
+function min(a, b) {
+  return b < a ? b : a;
+}
+
+function max(a, b) {
+  return b > a ? b : a;
+}
+
+function compare(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function sum(values) {
+  return values.reduce((total, value) => total + value, 0n);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Section 1: the text
+
+/** A number written with a point or an exponent. It is no whole number for this format, whatever its value. */
+class NotWhole {
+  constructor(text) {
+    this.text = text;
+  }
+}
+
+/**
+ * The value of a JSON text. Two things that JSON.parse hides are kept visible: a key that appears twice in one object is an error,
+ * because another reader might take the other value, and numbers such as 1.0 or 1e3 become a NotWhole, which check() refuses.
+ */
+function parse(text) {
+  JSON.parse(text); // complains about everything that is not JSON, so the scan below can take the grammar for granted
+  const root = [];
+  const around = [{ value: root }]; // the lists and objects that are open at this place; in an object `key` waits for its value
+  const put = (value) => {
+    const holder = around.at(-1);
+    if (Array.isArray(holder.value)) return holder.value.push(value);
+    // Not by assignment, which would treat the key "__proto__" in a special way.
+    Object.defineProperty(holder.value, holder.key, { value, configurable: true, enumerable: true, writable: true });
+    holder.key = undefined;
+  };
+  const tokens = /["[\]{}]|true|false|null|-?\d[-+.\deE]*/g;
+  for (let token = tokens.exec(text); token; token = tokens.exec(text)) {
+    const word = token[0];
+    if (word === '"') {
+      let end = tokens.lastIndex;
+      while (text[end] !== '"') end += text[end] === "\\" ? 2 : 1;
+      tokens.lastIndex = end + 1;
+      const string = JSON.parse(text.slice(token.index, end + 1));
+      const holder = around.at(-1);
+      if (Array.isArray(holder.value) || holder.key !== undefined) put(string);
+      else if (Object.hasOwn(holder.value, string)) throw new SyntaxError(`the key ${quote(string)} appears twice in one object`);
+      else holder.key = string;
+    } else if (word === "{" || word === "[") {
+      const value = word === "{" ? {} : [];
+      put(value);
+      around.push({ value });
+    } else if (word === "}" || word === "]") around.pop();
+    else if (word === "true" || word === "false") put(word === "true");
+    else if (word === "null") put(null);
+    else if (/[.eE]/.test(word)) put(new NotWhole(word));
+    else if (word.length > MAX_DIGITS) throw new SyntaxError(`a number with ${word.length} digits`);
+    else put(Number(word));
+  }
+  return root[0];
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+globalThis.coilminCheck = checkText;
+</script>
+<script type="module" id="viewer">
+const source = (id) => document.getElementById(id).textContent;
+const words = JSON.parse(source("words"));
+const page = document.getElementById("page");
+const SVG = "http://www.w3.org/2000/svg";
+
+let language = document.documentElement.lang === "vi" ? "vi" : "en";
+/** What the worker does with the text of the certificate, after the checker itself. */
+const TASK = `
+self.onmessage = ({ data }) => {
+  let shown = 0;
+  const steps = coilminCheck(data);
+  let step = { value: 0 };
+  for (; !step.done; step = steps.next()) {
+    if (Date.now() - shown < 200) continue;
+    shown = Date.now();
+    self.postMessage({ share: step.value });
+  }
+  self.postMessage({ result: step.value });
+};`;
+
+// A checker that fails has not found anything wrong, so this counts as a check that could not be finished.
+const failed = { valid: false, problems: [{ code: "LIMIT", where: "", message: "" }], total: null };
+
+let certificate = null; // stays null if the data in the page is not JSON
+let result = null; // what the checker says; null while it is working
+let checkedAt = null;
+let progress = 0; // how much of the check is done, from 0 to 1
+
+try {
+  certificate = JSON.parse(source("certificate"));
+} catch {
+  result = { valid: false, problems: null, total: null };
+  checkedAt = new Date();
+}
+draw();
+if (!result) {
+  checkInWorker().catch(() => checkHere()).catch(() => failed).then((outcome) => {
+    result = outcome;
+    checkedAt = new Date();
+    draw();
+  });
+}
+addEventListener("resize", fitLabels);
+addEventListener("beforeprint", fitLabels);
+
+/**
+ * Checks in a worker, so that the page stays alive with a huge file. It has to be a classic worker: a module worker does not start on
+ * a page without an origin of its own, such as a file on disk or the view inside Coilmin. Rejects if there are no workers here.
+ */
+function checkInWorker() {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(new Blob([source("checker"), TASK], { type: "text/javascript" }));
+    const worker = new Worker(url);
+    let started = false;
+    worker.onmessage = ({ data }) => {
+      started = true;
+      if (!data.result) return showShare(data.share);
+      worker.terminate();
+      resolve(data.result);
+    };
+    worker.onerror = () => {
+      worker.terminate();
+      // A worker that started and then failed would fail here too, and take the page with it.
+      if (started) resolve(failed);
+      else reject(new Error("no worker"));
+    };
+    worker.postMessage(source("certificate"));
+  });
+}
+
+/** Checks on the page itself, in short turns, so that it can be read and scrolled meanwhile. */
+async function checkHere() {
+  const steps = globalThis.coilminCheck(source("certificate"));
+  for (;;) {
+    const asked = Date.now();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    // A page in the background gets a turn only once per second, so a turn may take as long as the wait for it.
+    const until = Date.now() + Math.min(1000, Math.max(50, Date.now() - asked));
+    let step = steps.next();
+    while (!step.done && Date.now() < until) step = steps.next();
+    if (step.done) return step.value;
+    showShare(step.value);
+  }
+}
+
+function showShare(value) {
+  progress = value;
+  page.querySelector("progress")?.setAttribute("value", progress);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Building blocks. Text from the certificate only ever becomes text nodes or attribute values, never markup.
+
+function element(node, attributes, children) {
+  for (const [name, value] of Object.entries(attributes)) {
+    if (typeof value === "function") node.addEventListener(name, value);
+    else if (value !== undefined) node.setAttribute(name, value);
+  }
+  for (const child of children.flat()) if (child !== null) node.append(child);
+  return node;
+}
+function h(tag, attributes = {}, ...children) {
+  return element(document.createElement(tag), attributes, children);
+}
+function s(tag, attributes = {}, ...children) {
+  return element(document.createElementNS(SVG, tag), attributes, children);
+}
+function id(text) {
+  return h("bdi", { class: "id" }, text);
+}
+function t(key, values = {}) {
+  return words[language][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+}
+/** Like t(), but the values may be elements. */
+function mixed(key, values) {
+  return words[language][key].split(/\{(\w+)\}/).map((part, i) => (i % 2 ? values[part] : part));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Numbers in the units of the reader
+
+function locale() {
+  if (language === "vi") return "vi-VN";
+  return certificate?.display?.width === "in" ? "en-US" : "en-GB";
+}
+function number(value, digits) {
+  return new Intl.NumberFormat(locale(), { maximumFractionDigits: digits }).format(value);
+}
+function width(nm) {
+  return certificate.display?.width === "in" ? `${number(nm / 25_400_000, 4)} in` : `${number(nm / 1_000_000, 3)} mm`;
+}
+function weight(grams) {
+  const unit = certificate.display?.weight ?? "kg";
+  if (unit === "t") return `${number(grams / 1_000_000, 3)} t`;
+  const value = unit === "lb" ? grams / 453.59237 : grams / 1000;
+  return `${number(value, value < 100 ? 1 : 0)} ${unit}`;
+}
+function share(part, whole) {
+  const percent = whole > 0 ? (100 * part) / whole : 0;
+  return percent > 0 && percent < 0.1 ? `< ${number(0.1, 1)}%` : `${number(percent, 1)}%`;
+}
+function currency() {
+  return certificate.currency ?? "";
+}
+/** Digits after the point that the currency uses: 2 for EUR, 0 for VND. */
+function currencyDigits() {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency: currency() }).resolvedOptions().maximumFractionDigits;
+  } catch {
+    return 2;
+  }
+}
+/** Exact units to hundredths (or whatever the currency uses). A floor is rounded down: the page must not promise more than is proven. */
+function toCents(units, direction = "nearest") {
+  const scale = BigInt(certificate.units_per_currency);
+  const value = BigInt(units) * 10n ** BigInt(currencyDigits());
+  const nudged = direction === "down" ? value : value + scale / 2n;
+  return nudged >= 0n ? nudged / scale : (nudged - scale + 1n) / scale;
+}
+function money(cents) {
+  const digits = currencyDigits();
+  const text = String(cents < 0n ? -cents : cents).padStart(digits + 1, "0");
+  const whole = new Intl.NumberFormat(locale()).format(BigInt(text.slice(0, text.length - digits)));
+  const point = new Intl.NumberFormat(locale()).formatToParts(0.5).find((part) => part.type === "decimal").value;
+  return `${cents < 0n ? "−" : ""}${whole}${digits ? point + text.slice(-digits) : ""} ${currency()}`.trim();
+}
+function rate(unitsPerKg) {
+  const unit = certificate.display?.weight ?? "kg";
+  const value = (unitsPerKg * { kg: 1, lb: 0.45359237, t: 1000 }[unit]) / certificate.units_per_currency;
+  const digits = { minimumFractionDigits: currencyDigits(), maximumFractionDigits: unit === "t" ? currencyDigits() : 4 };
+  return `${new Intl.NumberFormat(locale(), digits).format(value)} ${currency()}/${unit}`;
+}
+function moment(date) {
+  if (language === "vi") { // the browser's own long form reads "lúc 08:35 GMT+7 24 tháng 12, 2026"
+    const part = (options) => new Intl.DateTimeFormat(locale(), options).format(date);
+    const zone = new Intl.DateTimeFormat(locale(), { timeZoneName: "short" }).formatToParts(date);
+    return part({ hour: "2-digit", minute: "2-digit" }) + " ngày "
+      + part({ year: "numeric", month: "2-digit", day: "2-digit" }) + ", "
+      + zone.find((p) => p.type === "timeZoneName").value;
+  }
+  const options = { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" };
+  return new Intl.DateTimeFormat(locale(), options).format(date);
+}
+/** "5 mm", or "5 mm to 8 mm (depending on the coil)" when the rows differ. */
+function range(values, format) {
+  const from = format(values.reduce((a, b) => Math.min(a, b)));
+  const to = format(values.reduce((a, b) => Math.max(a, b)));
+  return from === to ? from : t("from_to", { from, to });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The page
+
+function draw() {
+  document.documentElement.lang = language;
+  const title = text(certificate?.title) || t("untitled");
+  document.title = `${title} | ${t("document")}`;
+  const complete = Boolean(result?.total); // otherwise the data is not fit to be shown
+  page.replaceChildren(
+    ...masthead(title),
+    verdict(),
+    ...(complete ? [limits(), rules(), plan(), orders(), aside(), leftOut(), floor()].filter(Boolean) : []),
+    ...(result ? [again()] : []),
+  );
+  fitLabels();
+}
+
+/** The title and date are shown even if the check fails, so they may be anything. */
+function text(value) {
+  return typeof value === "string" ? value : "";
+}
+
+function section(key, ...children) {
+  return h("section", {}, h("h2", {}, t(key)), ...children);
+}
+
+function masthead(title) {
+  const created = text(certificate?.created_at);
+  const date = new Date(created);
+  const fields = [[t("made"), Number.isNaN(date.getTime()) ? created || "?" : moment(date)]];
+  if (result?.total) {
+    fields.push(
+      [t("currency"), currency() || "?"],
+      [t("coils"), countWithAside("coil", certificate.coils)],
+      [t("orders"), countWithAside("order", certificate.orders)],
+      [t("runs"), number(certificate.plan.runs.length, 0)],
+    );
+  }
+  const languages = [["en", "English"], ["vi", "Tiếng Việt"]].map(([code, name]) =>
+    h("button", { type: "button", lang: code, "aria-pressed": String(code === language), click: () => choose(code) }, name),
+  );
+  return [
+    h("div", { class: "masthead" }, h("span", {}, t("document")), h("div", { class: "languages", role: "group", "aria-label": t("language") }, languages)),
+    h("h1", { class: "id" }, title),
+    h("dl", { class: "fields" }, fields.map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, value)))),
+  ];
+}
+
+function choose(code) {
+  language = code;
+  draw();
+  page.querySelector(`.languages [lang="${code}"]`).focus();
+}
+
+function verdict() {
+  let content;
+  if (!result) {
+    content = [
+      h("p", { class: "status" }, t("checking")),
+      h("p", { class: "soft" }, t("checking_note")),
+      h("progress", { max: "1", value: String(progress), "aria-label": t("progress") }),
+    ];
+  } else if (result.valid) content = goodVerdict();
+  else if (result.problems?.every(({ code }) => code === "LIMIT")) content = unfinishedVerdict();
+  else content = badVerdict();
+  return h("section", { class: "verdict", "aria-live": "polite" }, h("h2", {}, t("verdict")), ...content);
+}
+
+function goodVerdict() {
+  const rows = ["metal", "total"].map((name) => {
+    const { cost, floor } = result[name];
+    const proven = cost === floor;
+    const shownCost = toCents(cost);
+    const shownFloor = proven ? shownCost : toCents(floor, "down");
+    const gap = shownCost - shownFloor;
+    const left = proven
+      ? [t("left_nothing"), h("span", {}, t("left_nothing_note"))]
+      : [gap > 0n ? money(gap) : `< ${money(1n)}`, h("span", {}, t("left_share", { share: share(Number(cost) - Number(floor), Number(cost)) }))];
+    return h(
+      "tr",
+      {},
+      h("th", { scope: "row" }, t(name), h("span", {}, t(`${name}_note`)), scale(Number(floor), Number(cost))),
+      h("td", { class: "number", "data-label": t("this_plan") }, money(shownCost)),
+      h("td", { class: "number", "data-label": t("no_plan_below") }, money(shownFloor)),
+      h("td", { class: "number", "data-label": t("left") }, left),
+    );
+  });
+  const heads = ["this_plan", "no_plan_below", "left"].map((key) => h("th", { class: "number", scope: "col" }, t(key)));
+  return [
+    h("p", { class: "status" }, t("ok")),
+    h("p", { class: "soft" }, t("checked", { time: moment(checkedAt) })),
+    h("table", {}, h("thead", {}, h("tr", {}, h("td"), heads)), h("tbody", {}, rows)),
+    h("div", { class: "legend soft" }, sample("proven", t("scale_proven")), sample("open", t("scale_open"))),
+    ...conditions(),
+  ];
+}
+
+/** Neither good nor bad, and it must not look like either of them. */
+function unfinishedVerdict() {
+  const kind = result.total ? "unfinished" : "stopped";
+  const text = [h("p", { class: "status unfinished" }, t(kind)), h("p", {}, t(`${kind}_note`, { time: moment(checkedAt) }))];
+  return result.total ? [...text, comparison(), ...conditions()] : text;
+}
+
+/** What people decided before the planning. The floor holds only for plans that go along with it. */
+function conditions() {
+  const locked = certificate.coils.filter((coil) => coil.locked).length;
+  const lines = [
+    ["locked", locked],
+    ["forbidden", forbiddenPairs()],
+    ["coils", setAside("coil").length],
+    ["orders", setAside("order").length],
+  ].filter(([, count]) => count > 0);
+  if (lines.length === 0) return [];
+  const all = number(certificate.coils.length, 0);
+  const items = lines.map(([key, count]) => h("li", {}, t(`condition_${key}`, { count: number(count, 0), all })));
+  return [h("p", { class: "conditions" }, t("conditions")), h("ul", { class: "text" }, items)];
+}
+
+/** How much of the cost is proven to be unavoidable. */
+function scale(floor, cost) {
+  const proven = cost > 0 ? (100 * floor) / cost : 100;
+  return s(
+    "svg",
+    { class: "scale", "aria-hidden": "true" },
+    s("rect", { class: "open", x: "0", y: "1", width: "100%", height: "8" }),
+    s("rect", { class: "proven", x: "0", y: "1", width: `${proven}%`, height: "8" }),
+  );
+}
+
+function badVerdict() {
+  const byCode = new Map();
+  // A floor that was not recomputed is not among the things that are wrong; the table below the list says so.
+  for (const problem of (result.problems ?? []).filter(({ code }) => code !== "LIMIT")) {
+    byCode.set(problem.code, [...(byCode.get(problem.code) ?? []), problem]);
+  }
+  const reasons = [...byCode].map(([code, problems]) =>
+    h("li", {}, h("strong", {}, t(code)), h("ul", { lang: "en" }, problems.map(({ where, message }) => h("li", {}, `${code}  ${where}  ${message}`)))),
+  );
+  const box = h(
+    "div",
+    { class: "bad", role: "alert" },
+    h("p", { class: "status" }, t("bad")),
+    h("p", {}, t("bad_note", { time: moment(checkedAt) })),
+    h("ul", {}, result.problems ? reasons : h("li", {}, h("strong", {}, t("bad_unreadable")))),
+  );
+  return result.total ? [box, comparison()] : [box];
+}
+
+/** Claimed and recomputed numbers side by side. */
+function comparison() {
+  const rows = ["metal", "total"].flatMap((name) =>
+    ["cost", "floor"].map((key) => {
+      const claimed = BigInt(certificate.claims[name][key]);
+      const found = result[name][key] === null ? null : BigInt(result[name][key]);
+      const wrong = found !== null && (key === "cost" ? claimed !== found : claimed > found);
+      // A difference can be smaller than a cent, so wrong rows also show the exact numbers.
+      const amount = (units) => [money(toCents(units, key === "floor" ? "down" : "nearest")), wrong ? h("span", {}, t("exact", { units: number(units, 0) })) : null];
+      return h(
+        "tr",
+        wrong ? { class: "wrong" } : {},
+        h("th", { scope: "row" }, t(`${name}_${key}`)),
+        h("td", { class: "number", "data-label": t("claimed") }, ...amount(claimed)),
+        h("td", { class: "number", "data-label": t("recomputed") }, ...(found === null ? [t("not_recomputed")] : amount(found))),
+      );
+    }),
+  );
+  const heads = ["claimed", "recomputed"].map((key) => h("th", { class: "number", scope: "col" }, t(key)));
+  return h("table", {}, h("thead", {}, h("tr", {}, h("td"), heads)), h("tbody", {}, rows));
+}
+
+function limits() {
+  return section("limits", h("ul", { class: "text" }, ["limits_data", "limits_rules", "limits_exists"].map((key) => h("li", {}, t(key)))));
+}
+
+function rules() {
+  const { coils, orders: demand, rules: set } = certificate;
+  const list = [];
+  const rule = (key, ...content) => list.push(h("dt", {}, t(key)), h("dd", {}, ...content));
+
+  if (coils.length > 0) {
+    const maxEdges = coils.map((coil) => coil.max_edge_nm).filter((edge) => edge !== null);
+    const edges = [t("rule_edges_text", { min: range(coils.map((coil) => coil.edge_nm), width) })];
+    if (maxEdges.length > 0) edges.push(" ", t("rule_scrap_wide", { max: range(maxEdges, width) }));
+    rule("rule_edges", ...edges);
+    rule("rule_strips", t("rule_strips_text", { max: range(coils.map((coil) => coil.max_strips), (count) => number(count, 0)) }));
+  }
+  if (set.min_remnant_nm === null) rule("rule_remnant", t("rule_remnant_none"));
+  else {
+    const key = set.min_remnant_g > 0 ? "rule_remnant_weight" : "rule_remnant_text";
+    rule("rule_remnant", t(key, { width: width(set.min_remnant_nm), weight: weight(set.min_remnant_g) }));
+  }
+  rule("rule_runs", t("rule_runs_text", { max: number(set.max_runs_per_coil, 0) }));
+  const partial = coils.filter((coil) => coil.allow_partial);
+  if (partial.length === 0) rule("rule_partial", t("rule_partial_none"));
+  else {
+    const limit = (key) => range(partial.map((coil) => coil[key]), weight);
+    rule("rule_partial", t("rule_partial_text", { count: partial.length, all: coils.length, run: limit("min_run_g"), rest: limit("min_return_g") }));
+  }
+  rule("rule_material", t("rule_material_text", { cost: money(toCents(set.setup_cost)) }));
+  rule("rule_orders", t("rule_orders_text"));
+  const limited = demand.filter((order) => order.min_strip_g !== null || order.max_strip_g !== null);
+  if (limited.length > 0) rule("rule_strip_weight", t("rule_strip_weight_text", { count: limited.length, all: demand.length }));
+  const locked = coils.filter((coil) => coil.locked).flatMap((coil, i) => (i ? [", ", id(coil.id)] : [id(coil.id)]));
+  if (locked.length > 0) {
+    const count = number(coils.filter((coil) => coil.locked).length, 0);
+    rule("rule_locked", mixed("rule_locked_text", { count, all: number(coils.length, 0), ids: h("span", {}, locked) }));
+  }
+  if (forbiddenPairs() > 0) rule("rule_forbidden", t("rule_forbidden_text", { count: number(forbiddenPairs(), 0) }));
+  if (coils.length > 0) {
+    const values = (key, format) => range(coils.map((coil) => coil[key]), format);
+    rule(
+      "rule_money",
+      t("rule_money_text", {
+        metal: values("cost_rate", rate),
+        scrap: values("scrap_rate", rate),
+        remnant: values("remnant_rate", rate),
+        handling: values("handling_cost", (units) => money(toCents(units))),
+      }),
+    );
+  }
+  return section("rules", h("dl", { class: "rules" }, list));
+}
+
+/** Runs that can be drawn; the others are already listed as problems. */
+function drawableRuns() {
+  return certificate.plan.runs
+    .map((run, index) => ({ ...run, index, coil: certificate.coils[run.coil] }))
+    .filter(({ coil, strips }) => coil && strips.every(([o, count]) => certificate.orders[o] && count > 0 && count <= 1000))
+    .map((run) => {
+      const strips = run.strips.map(([o, count]) => ({ order: certificate.orders[o], count }));
+      const used = strips.reduce((sum, { order, count }) => sum + count * order.width_nm, 0);
+      return { ...run, strips, used, trim: run.coil.width_nm - used - run.remnant_nm };
+    });
+}
+
+function plan() {
+  const runs = drawableRuns();
+  if (runs.length === 0) return section("plan", h("p", {}, t("plan_empty")));
+  // strips that are wider than their coil, which the verdict above objects to, have to stay on the page as well
+  const widest = runs.reduce((most, run) => Math.max(most, run.coil.width_nm - Math.min(0, run.trim)), 0);
+  const grams = (part) => runs.reduce((sum, run) => sum + (run.consumed_g * part(run)) / run.coil.width_nm, 0);
+  const all = grams((run) => run.coil.width_nm);
+  const sums = {
+    weight: weight(all),
+    orders: share(grams((run) => run.used), all),
+    remnants: share(grams((run) => run.remnant_nm), all),
+    scrap: share(grams((run) => run.trim), all),
+  };
+  const runsOn = new Map();
+  for (const { coil } of runs) runsOn.set(coil, (runsOn.get(coil) ?? 0) + 1);
+  return section(
+    "plan",
+    h("p", { class: "text" }, t("plan_sum", sums)),
+    h("p", { class: "text soft" }, t("plan_note")),
+    h("div", { class: "legend" }, sample("strip tint-0", t("strip")), sample("trim", t("trim")), sample("remnant", t("remnant"))),
+    runs.map((run) => drawRun(run, widest, runsOn.get(run.coil) > 1)),
+  );
+}
+
+function sample(kind, label) {
+  return h("span", {}, s("svg", { "aria-hidden": "true" }, s("rect", { class: kind, x: "1", y: "1", width: "24", height: "12" })), label);
+}
+
+function drawRun(run, widest, sharing) {
+  const { coil, strips, trim, remnant_nm: remnant } = run;
+  const rects = [];
+  const labels = [];
+  let x = 0;
+  const add = (kind, nm, label, small) => {
+    if (nm <= 0) return;
+    const at = (100 * x) / widest;
+    const size = (100 * nm) / widest;
+    rects.push(s("rect", { class: kind, x: `${at}%`, y: "1", width: `${size}%`, height: "40" }));
+    const middle = `${at + size / 2}%`;
+    if (label) labels.push(s("text", { x: middle, y: small ? "18" : "26", "data-share": size }, label));
+    if (small) labels.push(s("text", { class: "small", x: middle, y: "33", "data-share": size }, small));
+    x += nm;
+  };
+  // The certificate only knows the sum of the trim: half goes to each side, up to the widest edge the line can wind.
+  const edge = Math.min(trim / 2, coil.max_edge_nm ?? Infinity);
+  const surplus = trim - 2 * edge;
+  const plain = (nm) => width(nm).replace(/ \S+$/, "");
+  add("trim", edge);
+  strips.forEach(({ order, count }, i) => {
+    for (let n = 0; n < count; n++) add(`strip tint-${i % 3}`, order.width_nm, plain(order.width_nm), order.id);
+  });
+  add("remnant", remnant, plain(remnant));
+  add("trim", surplus);
+  add("trim", edge);
+
+  const parts = strips.map(({ order, count }, i) => h("span", {}, swatch(`strip tint-${i % 3}`), `${number(count, 0)} × ${width(order.width_nm)}  `, id(order.id)));
+  if (remnant > 0) parts.push(h("span", {}, swatch("remnant"), `${t("remnant")} ${width(remnant)}`));
+  if (trim > 0) parts.push(h("span", {}, swatch("trim"), `${t("trim")} ${width(2 * edge)}`));
+  if (surplus > 0) parts.push(h("span", {}, swatch("trim"), `${t("trim_strip")} ${width(surplus)}`));
+  if (strips.length === 1 && strips[0].count === 1 && run.used === coil.width_nm) parts.push(h("span", {}, t("uncut")));
+  if (run.segments > 1) parts.push(h("span", {}, t("cut_across", { count: number(run.segments, 0) })));
+
+  const rest = coil.weight_g - run.consumed_g;
+  const amounts = { weight: weight(run.consumed_g), all: weight(coil.weight_g), rest: weight(rest) };
+  const use = rest === 0 ? "uses_all" : sharing ? "uses_several" : "uses_part";
+  return h(
+    "div",
+    { class: "run" },
+    h(
+      "div",
+      { class: "run-head" },
+      h("h3", {}, ...mixed("run", { number: number(run.index + 1, 0), coil: id(coil.id) })),
+      h("span", { class: "soft" }, ...tooling(coil.tooling), ", ", t("coil_width", { width: width(coil.width_nm) })),
+      h("span", {}, t(use, amounts)),
+    ),
+    s("svg", { class: "bar", "aria-hidden": "true" }, s("rect", { class: "outline", x: "0", y: "1", width: `${(100 * coil.width_nm) / widest}%`, height: "40" }), rects, labels),
+    h("div", { class: "parts" }, parts),
+  );
+}
+
+/** Coilmin names a tooling "DC01 | 1.5 mm": the thickness is written like every other size, any other name as it is. */
+function tooling(name) {
+  const mm = / \| ([\d.]+) mm$/.exec(name);
+  return mm ? [id(name.slice(0, mm.index)), " ", width(Math.round(mm[1] * 1e6))] : [id(name)];
+}
+
+function swatch(kind) {
+  const box = s("svg", { width: "13", height: "11", "aria-hidden": "true" }, s("rect", { class: kind, x: "1", y: "1", width: "10", height: "9" }));
+  return h("span", { class: "nowrap" }, box, " ");
+}
+
+/** Shows a label only where it fits its strip, also on paper, which is narrower than most screens. */
+function fitLabels() {
+  const available = Math.min(page.clientWidth || 640, 640);
+  for (const label of page.querySelectorAll(".bar text")) {
+    const room = (available * Number(label.dataset.share)) / 100;
+    const needed = label.textContent.length * (label.classList.contains("small") ? 6.6 : 7.4) + 4;
+    label.setAttribute("visibility", needed <= room ? "visible" : "hidden");
+  }
+}
+
+function orders() {
+  const rows = certificate.orders.map((order, i) => {
+    const { delivered_lo: delivered, delivered_hi: most, short } = result.orders[i];
+    let remark = "";
+    if (short !== "0") remark = h("span", { class: "alert" }, t("short", { weight: weight(Number(short)) }));
+    else if (BigInt(most) > BigInt(order.max_g)) remark = h("span", { class: "alert" }, t("too_much", { weight: weight(Number(most) - order.max_g) }));
+    else if (delivered === "0") remark = t("nothing_delivered");
+    return h(
+      "tr",
+      {},
+      h("td", {}, id(order.id)),
+      h("td", { class: "number" }, width(order.width_nm)),
+      h("td", { class: "number" }, weight(order.target_g)),
+      h("td", { class: "number" }, `${weight(order.min_g).replace(/ \S+$/, "")} – ${weight(order.max_g)}`),
+      h("td", { class: "number" }, weight(Number(delivered))),
+      h("td", {}, remark),
+    );
+  });
+  const heads = [["order", ""], ["width", "number"], ["ordered", "number"], ["accepted", "number"], ["delivered", "number"], ["remark", ""]];
+  const short = result.orders.filter((order) => order.short !== "0").length;
+  return section(
+    "order_table",
+    h("p", {}, short ? t("orders_short", { count: number(short, 0), all: number(rows.length, 0) }) : t("orders_fine")),
+    h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, heads.map(([key, kind]) => h("th", { class: kind, scope: "col" }, t(key))))), h("tbody", {}, rows))),
+  );
+}
+
+// Not covered by the check, so every field may be missing or odd.
+
+function leftOutEntries() {
+  return Array.isArray(certificate.left_out) ? certificate.left_out.filter((entry) => entry && typeof entry === "object") : [];
+}
+
+/** The coils or orders that a person took out before the planning. */
+function setAside(scope) {
+  return leftOutEntries().filter((entry) => entry.code === "set_aside" && entry.scope === scope);
+}
+
+function forbiddenPairs() {
+  const count = certificate.forbidden_pairs;
+  return Number.isSafeInteger(count) && count > 0 ? count : 0;
+}
+
+function countWithAside(scope, rows) {
+  const count = number(rows.length, 0);
+  const taken = setAside(scope).length;
+  return taken > 0 ? t("aside_count", { count, aside: number(taken, 0) }) : count;
+}
+
+function aside() {
+  const lists = ["coil", "order"].map((scope) => [scope, setAside(scope)]).filter(([, entries]) => entries.length > 0);
+  if (lists.length === 0) return null;
+  const rows = lists.flatMap(([scope, entries]) => [
+    h("dt", {}, `${t(`aside_${scope}`)} (${number(entries.length, 0)})`),
+    h("dd", {}, ...entries.flatMap((entry, i) => (i ? [", ", id(text(entry.id))] : [id(text(entry.id))]))),
+  ]);
+  return section("aside", h("p", { class: "text" }, t("aside_note")), h("dl", { class: "rules" }, rows));
+}
+
+function leftOut() {
+  const entries = leftOutEntries().filter((entry) => entry.code !== "set_aside");
+  if (entries.length === 0) return null;
+  const rows = entries.map((entry) => {
+    const scope = ["coil", "order"].includes(entry.scope) ? entry.scope : "other";
+    return h("tr", {}, h("td", { class: "nowrap" }, t(`scope_${scope}`)), h("td", {}, id(text(entry.id))), h("td", {}, reason(entry)));
+  });
+  return section(
+    "left_out",
+    h("p", { class: "text" }, t("left_out_note")),
+    h("table", {}, h("thead", {}, h("tr", {}, h("td"), h("td"), h("th", { scope: "col" }, t("reason")))), h("tbody", {}, rows)),
+  );
+}
+
+/** The planner writes an English sentence with the numbers of the case. Other languages use their own words where they know the code. */
+function reason(entry) {
+  const key = `issue_${entry.code}`;
+  const known = Object.hasOwn(words[language], key) ? t(key) : "";
+  return language === "en" ? text(entry.reason) || known : known || text(entry.reason);
+}
+
+function floor() {
+  const counts = { coils: number(certificate.coils.length, 0), orders: number(certificate.orders.length, 0) };
+  return section(
+    "floor",
+    h(
+      "div",
+      { class: "text" },
+      ["floor_1", "floor_2", "floor_3", "floor_4"].map((key) => h("p", {}, t(key))),
+      h("p", {}, h("strong", {}, `${t("floor_example")}. `), t("floor_example_text")),
+      h("ul", {}, ["order", "coil", "sum"].map((part) => h("li", {}, t(`floor_example_${part}`)))),
+      h("p", {}, t("floor_5")),
+      result.total.floor !== null && result.metal.floor !== null ? h("p", {}, t("floor_6", counts)) : null,
+    ),
+  );
+}
+
+function again() {
+  return section(
+    "again",
+    h(
+      "div",
+      { class: "text" },
+      h("p", {}, t("again_1")),
+      h("p", { class: "screen-only" }, t("again_2"), " ", h("button", { type: "button", click: save }, t("save"))),
+      h("p", {}, t("again_3")),
+      h("pre", {}, "python3 checker/python/coilmin_check.py plan.json"),
+      h("p", {}, t("again_4")),
+      h("pre", {}, "node checker/js/coilmin-check.js plan.json"),
+      h("p", {}, t("again_5")),
+    ),
+  );
+}
+
+function save() {
+  const url = URL.createObjectURL(new Blob([source("certificate")], { type: "application/json" }));
+  h("a", { href: url, download: "plan.json" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+</script>
+</body>
+</html>

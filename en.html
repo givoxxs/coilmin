@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coilmin: slitting plans for steel service centres</title>
+  <meta name="description" content="Coilmin decides which coil to slit for which order so that the least money is lost, and proves how low the loss can go. It runs on your own computer.">
+  <meta property="og:title" content="Coilmin: slitting plans for steel service centres">
+  <meta property="og:description" content="Coilmin decides which coil to slit for which order so that the least money is lost, and proves how low the loss can go. It runs on your own computer.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://givoxxs.github.io/coilmin/en.html">
+  <meta property="og:image" content="https://givoxxs.github.io/coilmin/assets/img/share-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://givoxxs.github.io/coilmin/en.html">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="alternate" hreflang="vi" href="index.html">
+  <script src="assets/page.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#cach-dung">Skip to the content</a>
+  <div class="dark">
+    <header class="wrap bar">
+      <img src="assets/img/coilmin-white.svg" alt="Coilmin" width="195" height="48">
+      <nav>
+        <a href="#cach-dung">How it works</a>
+        <a href="#so-sanh">Last month</a>
+        <a href="#kiem-tra">Check it yourself</a>
+        <a href="#ky-thuat">Technical</a>
+        <a href="index.html" lang="vi" hreflang="vi">Tiếng Việt</a>
+      </nav>
+    </header>
+    <main class="wrap hero">
+      <h1>Lose less steel when you slit</h1>
+      <p class="lead soft">Give Coilmin the coils in stock and the open orders. It works out which coil to slit for which order so that the least money is lost. It runs on your own computer, and your data stays there.</p>
+      <div class="actions">
+        <a class="button" href="#lien-he">Ask for a free analysis</a>
+        <a class="plain" href="sample/certificate.html">Open a sample certificate</a>
+      </div>
+      <div class="coil">
+        <h2>The same coil C26101, S235JR, 2 mm thick, 1,250 mm wide</h2>
+        <div class="cut">
+          <div class="cut-head"><strong>Planned by hand</strong><strong>loses €1,472</strong></div>
+          <div class="strips" role="img" aria-label="Planned by hand: 128, 80, 80, 949 mm">
+            <span class="edge" style="flex:6.5"></span>
+            <span style="flex:128;background:#7965ca;color:#fff">128</span>
+            <span class="slim" style="flex:80;background:#4c97c9;color:#16212b">80</span>
+            <span class="slim" style="flex:80;background:#4c97c9;color:#16212b">80</span>
+            <span class="rest" style="flex:949">949 mm left over, back to stock</span>
+            <span class="edge" style="flex:6.5"></span>
+          </div>
+        </div>
+        <div class="cut">
+          <div class="cut-head"><strong>Planned by Coilmin</strong><strong>loses €187</strong></div>
+          <div class="strips" role="img" aria-label="Planned by Coilmin: 200, 200, 200, 170, 80, 80, 60, 60, 60, 60, 60 mm">
+            <span class="edge" style="flex:10"></span>
+            <span style="flex:200;background:#fd8298;color:#16212b">200</span>
+            <span style="flex:200;background:#fd8298;color:#16212b">200</span>
+            <span style="flex:200;background:#fd8298;color:#16212b">200</span>
+            <span style="flex:170;background:#49489d;color:#fff">170</span>
+            <span class="slim" style="flex:80;background:#4c97c9;color:#16212b">80</span>
+            <span class="slim" style="flex:80;background:#4c97c9;color:#16212b">80</span>
+            <span class="slim" style="flex:60;background:#b98f45;color:#16212b">60</span>
+            <span class="slim" style="flex:60;background:#b98f45;color:#16212b">60</span>
+            <span class="slim" style="flex:60;background:#b98f45;color:#16212b">60</span>
+            <span class="slim" style="flex:60;background:#b98f45;color:#16212b">60</span>
+            <span class="slim" style="flex:60;background:#b98f45;color:#16212b">60</span>
+            <span class="edge" style="flex:10"></span>
+          </div>
+        </div>
+        <p class="note soft">This is demo data that I made up, and so is the plan by hand. I picked the coil with the largest difference to make the point, so do not take it for the average. Most of the money lost in the upper picture is the leftover, which goes back to stock at 75% of the metal price.</p>
+      </div>
+    </main>
+  </div>
+
+  <section id="cach-dung">
+    <div class="wrap">
+      <h2>From two Excel files to a ticket for the operator</h2>
+      <p>No typing everything again, and no change to the stock system you have.</p>
+      <ol class="steps">
+        <li><h3>Import coils and orders</h3><p>Drop in the Excel or CSV files you already have. Coilmin guesses columns and units, and you check them before you accept. Orders that no coil can serve are listed with the reason.</p></li>
+        <li><h3>Make the plan</h3><p>A first plan appears within seconds, and longer runs usually give better ones. Lock the runs you want to keep and move strips by hand. Cost and rule check follow at once.</p></li>
+        <li><h3>Print the slit tickets</h3><p>One ticket per run, with knife positions and space for the real weights. The plan also goes to Excel.</p></li>
+      </ol>
+      <div class="shots">
+        <figure><a href="assets/img/plan-en.webp"><img src="assets/img/plan-en.webp" width="1920" height="1290" loading="lazy" alt="Plan screen with cost, loss, proven floor, a drawing of each run and the list of orders"></a><figcaption>The plan screen with demo data: 51 coils, 67 orders.</figcaption></figure>
+        <figure><a href="assets/img/ticket-en.webp"><img src="assets/img/ticket-en.webp" width="1414" height="1160" loading="lazy" alt="Slit ticket with coil number, barcode, drawing and table of knife positions"></a><figcaption>The slit ticket of the first run.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="so-sanh">
+    <div class="wrap">
+      <div class="two">
+        <div>
+          <h2>How much steel did last month cost you?</h2>
+          <p style="margin-top:16px">Enter what was really slit. Coilmin prices it with the same rules and answers three questions:</p>
+          <ol class="asks">
+          <li>How much metal the shop lost.</li>
+          <li>How much a Coilmin plan would have lost.</li>
+          <li>The proven floor: no plan that keeps the same rules and delivers as much can lose less than this.</li>
+          </ol>
+          <p style="margin-top:20px">The third answer tells you when to stop. If your plans are already close to the floor, no software will help you much.</p>
+        </div>
+        <figure><a href="assets/img/compare-en.webp"><img src="assets/img/compare-en.webp" width="1600" height="380" loading="lazy" alt="Comparison page with the loss of the plan that was run, of the Coilmin plan, and the proven floor"></a><figcaption>Made-up demo data, not from a real shop. Your result will differ.</figcaption></figure>
+      </div>
+      <div class="calc">
+        <h3>What is one percentage point worth?</h3>
+        <form data-currency="EUR">
+          <label>Steel slit per month<span class="field"><input inputmode="decimal" autocomplete="off" value="500"><span class="unit">t</span></span></label>
+          <label>Steel price<span class="field"><input inputmode="decimal" autocomplete="off" value="0.9"><span class="unit">€/kg</span></span></label>
+          <label>Scrap price<span class="field"><input inputmode="decimal" autocomplete="off" value="0.3"><span class="unit">€/kg</span></span></label>
+        </form>
+        <output>One percentage point less loss keeps this much a year, roughly <strong></strong></output>
+        <p class="how">The three figures are only examples, so put in your own. The sum is weight × 1% × (steel price − scrap price) × 12 months. Whether Coilmin can save you a whole point, only your real data can tell.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="kiem-tra">
+    <div class="wrap">
+      <h2>Do not trust the software, check it</h2>
+      <p>Every plan has a certificate that you can pass on to your controller or a customer. It is one page that recomputes everything in the browser, without a network.</p>
+      <div class="facts">
+        <div><h3>What it proves</h3><p>The plan keeps every rule that was entered and costs what it says. No plan under the same rules costs less than the floor.</p></div>
+        <div><h3>What it does not prove</h3><p>That the data is true, or that a rule nobody typed in is respected.</p></div>
+      </div>
+      <div class="actions" style="margin-top:32px"><a class="button" href="sample/certificate.html">Open a sample certificate</a></div>
+    </div>
+  </section>
+
+  <section id="ky-thuat">
+    <div class="wrap">
+      <h2>For engineers</h2>
+      <p>The problem is slitting coils with weight tolerances, setup costs, leftovers that go back to stock and coils used in part. Coilmin solves it by column generation (HiGHS) followed by an improvement search. The floor comes from Lagrangian duality, so bad dual prices can only weaken it, never make it false.</p>
+      <div class="facts">
+        <div><h3>Two independent checkers</h3><p>One in Python, one in JavaScript. They share no code with the planner and need no packages. Both calculate in integers and must return the same result.</p></div>
+        <div><h3>Runs on site</h3><p>Python, FastAPI, SQLite and React in one Docker container. Once installed, it needs no network.</p></div>
+      </div>
+      <h3 style="margin-top:48px;font-size:22px">Against published plans</h3>
+      <div class="two" style="margin-top:12px">
+        <div>
+          <p style="margin-top:14px">Up to 90 orders both are equally good where the rules are the same: Coilmin is 0.6% cheaper. With 120 orders Coilmin is 22 to 37% cheaper on three of four instances.</p>
+          <p style="margin-top:14px">Over everything, Coilmin is dearer on 11 of the 20 instances, by up to 13%. The published plans do not count a kept leftover as a strip at the knives and Coilmin does, so 85 of 724 groups cannot be compared like for like.</p>
+          <p style="margin-top:14px">Coilmin had 25 seconds on 7 cores per instance; some took longer because a part was planned again. The published plans come from the authors' model (Gurobi, at most 12 minutes) and their heuristic. The computers differ, so do not compare the seconds.</p>
+          <p style="margin-top:14px"><a href="https://doi.org/10.5281/zenodo.14601246">Data: Soto-Sánchez et al.</a>, CC BY 4.0.</p>
+        </div>
+        <div>
+          <table class="bench">
+            <caption>20 public instances drawn from real orders and stock of a Spanish company. Cost of the Coilmin plan compared with the cheapest published plan; a negative figure means that Coilmin is cheaper.</caption>
+            <thead><tr><th scope="col">Instance</th><th scope="col">Orders</th><th scope="col" class="second">Same rules only</th><th scope="col">Everything</th><th scope="col" class="graph">Everything, to scale</th></tr></thead>
+            <tbody>
+            <tr><td>SI01</td><td>15</td><td class="second">−2.4%</td><td>−2.3%</td><td class="graph"><span class="track"><i class="less" style="left:61.56%;width:5.11%"></i></span></td></tr>
+            <tr><td>SI04</td><td>15</td><td class="second">+1.2%</td><td>+1.1%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:2.44%"></i></span></td></tr>
+            <tr><td>SI22</td><td>15</td><td class="second">−0.4%</td><td>−0.4%</td><td class="graph"><span class="track"><i class="less" style="left:65.78%;width:0.89%"></i></span></td></tr>
+            <tr><td>SI25</td><td>15</td><td class="second">−3.5%</td><td>−3.5%</td><td class="graph"><span class="track"><i class="less" style="left:58.89%;width:7.78%"></i></span></td></tr>
+            <tr><td>SI07</td><td>30</td><td class="second">−2.6%</td><td>−0.4%</td><td class="graph"><span class="track"><i class="less" style="left:65.78%;width:0.89%"></i></span></td></tr>
+            <tr><td>SI08</td><td>30</td><td class="second">−0.6%</td><td>−0.6%</td><td class="graph"><span class="track"><i class="less" style="left:65.33%;width:1.33%"></i></span></td></tr>
+            <tr><td>SI26</td><td>30</td><td class="second">+0.2%</td><td>+3.0%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:6.67%"></i></span></td></tr>
+            <tr><td>SI28</td><td>30</td><td class="second">−1.0%</td><td>−0.7%</td><td class="graph"><span class="track"><i class="less" style="left:65.11%;width:1.56%"></i></span></td></tr>
+            <tr><td>SI13</td><td>60</td><td class="second">−3.2%</td><td>+11.8%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:26.22%"></i></span></td></tr>
+            <tr><td>SI14</td><td>60</td><td class="second">−1.1%</td><td>+7.9%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:17.56%"></i></span></td></tr>
+            <tr><td>SI32</td><td>60</td><td class="second">+1.2%</td><td>+7.3%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:16.22%"></i></span></td></tr>
+            <tr><td>SI35</td><td>60</td><td class="second">+0.3%</td><td>+3.4%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:7.56%"></i></span></td></tr>
+            <tr><td>SI19</td><td>90</td><td class="second">+1.1%</td><td>+12.5%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:27.78%"></i></span></td></tr>
+            <tr><td>SI20</td><td>90</td><td class="second">−0.1%</td><td>+3.2%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:7.11%"></i></span></td></tr>
+            <tr><td>SI39</td><td>90</td><td class="second">−1.5%</td><td>+7.6%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:16.89%"></i></span></td></tr>
+            <tr><td>SI40</td><td>90</td><td class="second">−1.9%</td><td>+13.2%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:29.33%"></i></span></td></tr>
+            <tr><td>SI43</td><td>120</td><td class="second">−3.6%</td><td>+2.2%</td><td class="graph"><span class="track"><i class="more" style="left:66.67%;width:4.89%"></i></span></td></tr>
+            <tr><td>SI44</td><td>120</td><td class="second">−22.3%</td><td>−18.4%</td><td class="graph"><span class="track"><i class="less" style="left:25.78%;width:40.89%"></i></span></td></tr>
+            <tr><td>SI46</td><td>120</td><td class="second">−35.7%</td><td>−26.5%</td><td class="graph"><span class="track"><i class="less" style="left:7.78%;width:58.89%"></i></span></td></tr>
+            <tr><td>SI47</td><td>120</td><td class="second">−37.1%</td><td>−24.5%</td><td class="graph"><span class="track"><i class="less" style="left:12.22%;width:54.44%"></i></span></td></tr>
+            </tbody>
+          </table>
+          <p class="legend"><span><i class="less"></i>Coilmin is cheaper</span><span><i class="more"></i>Coilmin is dearer</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="chua-lam-duoc">
+    <div class="wrap">
+      <h2>What Coilmin does not do yet</h2>
+      <ul class="limits">
+          <li>Coilmin is new, and no shop uses it every day yet. I am looking for the first few.</li>
+          <li>A plan is proven to keep the rules, not to be the best one. What might still be saved is shown beside it.</li>
+          <li>It does not put the runs of a day in order, and a plan covers one slitting line.</li>
+          <li>Very large batches, such as more than a thousand orders, need several minutes for a good plan.</li>
+          <li>It is made for steel and aluminium coils, not for paper or film.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="dark" id="lien-he">
+    <div class="wrap contact">
+      <h2>Send one month of data, get three figures back</h2>
+      <p class="soft" style="margin-top:16px">I analyse one month of slitting for free. If your plans are already good, I will tell you that you do not need Coilmin.</p>
+      <div class="two">
+        <div><h3>What I need</h3><ul class="soft">
+          <li>The coils that were used: grade, thickness, width, weight.</li>
+          <li>The orders: strip width and weight.</li>
+          <li>How they were slit: which coil went to which order.</li>
+          <li>Replace customer names with codes if you like.</li>
+        </ul></div>
+        <div><h3>What you get</h3><ul class="soft">
+          <li>The metal you lost, what you could have lost, and the floor.</li>
+          <li>The runs that cost the most metal, with the reason.</li>
+          <li>A certificate that your own people can check.</li>
+        </ul></div>
+      </div>
+      <p class="soft" style="margin-top:28px">Prefer to keep the data in the house? I will send you a 30-day trial to install on your own computer.</p>
+      <div class="actions">
+        <a class="button" href="mailto:phanvantoan.contact@gmail.com?subject=Coilmin">Write an email</a>
+        <a class="plain" href="mailto:phanvantoan.contact@gmail.com?subject=Coilmin">phanvantoan.contact@gmail.com</a>
+        <a class="plain" href="tel:+84387517120">+84 387 517 120</a>
+      </div>
+    </div>
+  </div>
+  <footer class="wrap">Copyright © 2026 Phan Văn Toàn. Free for noncommercial use, <a href="https://github.com/givoxxs/coilmin">source code on GitHub</a>. Business use <a href="https://github.com/givoxxs/coilmin/blob/main/COMMERCIAL.md">needs a licence</a>.</footer>
+</body>
+</html>
